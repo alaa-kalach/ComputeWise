@@ -51,7 +51,40 @@ describe("C1: shell", () => {
   });
 });
 
+describe("Fixes from the Week 4 check", () => {
+  it("shows a student's new key once on the professor dashboard, with revoked keys behind a toggle", async () => {
+    world.keys = world.keys.map((k) => (k.id === "k1" ? { ...k, status: "disabled" as const } : k));
+    await signInAs(/Prof\. Karim Nassar/);
+    const section = (await screen.findByRole("heading", { name: "Keys and pods" })).closest("section") as HTMLElement;
+    expect(within(section).queryByText(/OpenRouter key · revoked/)).toBeNull();
+    await userEvent.click(within(section).getByRole("button", { name: "Show revoked keys (1)" }));
+    expect(within(section).getByText(/OpenRouter key · revoked/)).toBeInTheDocument();
+    await userEvent.click(within(section).getByRole("button", { name: "Hide revoked keys" }));
+    expect(within(section).queryByText(/OpenRouter key · revoked/)).toBeNull();
+  });
+
+  it("picks up someone else's change when the window gets focus again, without a reload", async () => {
+    await signInAs(/Sara Mansour/);
+    const fyp1 = (await screen.findByRole("heading", { name: "FYP Team 1" })).closest("section") as HTMLElement;
+    expect(within(fyp1).queryByRole("button", { name: "Get a new key" })).toBeNull();
+    // Karim revokes her key in another window
+    world.keys = world.keys.map((k) => (k.id === "k1" ? { ...k, status: "disabled" as const } : k));
+    window.dispatchEvent(new Event("focus"));
+    expect(await within(fyp1).findByRole("button", { name: "Get a new key" })).toBeInTheDocument();
+  });
+});
+
 describe("C4: user dashboard", () => {
+  it("lets a student whose key was revoked get a new one", async () => {
+    world.keys = world.keys.map((k) => (k.id === "k1" ? { ...k, status: "disabled" as const } : k));
+    await signInAs(/Sara Mansour/);
+    const fyp1 = (await screen.findByRole("heading", { name: "FYP Team 1" })).closest("section") as HTMLElement;
+    expect(within(fyp1).getByText(/revoked your previous key/)).toBeInTheDocument();
+    await userEvent.click(within(fyp1).getByRole("button", { name: "Get a new key" }));
+    expect(await screen.findByRole("dialog", { name: "Your OpenRouter key" })).toBeInTheDocument();
+    expect(screen.getByText(/^sk-or-v1-/)).toBeInTheDocument();
+  });
+
   it("shows each professor's budget separately", async () => {
     await signInAs(/Sara Mansour/);
     const hero = await screen.findByRole("heading", { level: 1 });

@@ -50,7 +50,7 @@ export function DepartmentDashboard() {
       listProfessors(), getSpendTrend(), getBillingReport(period), listCredentials(), listGroups(), getSyncStatus(),
     ]);
     return { professors, trend, billing, credentials, groups, sync };
-  }, [period]);
+  }, [period], { refreshEveryMs: 30_000 });
   const [syncing, setSyncing] = useState(false);
   const [synced, setSynced] = useState<{ kind: "info" | "error"; text: string } | null>(null);
   const [version, setVersion] = useState(0); // remounts the report sections after a sync

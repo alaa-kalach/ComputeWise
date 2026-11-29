@@ -79,6 +79,30 @@ def test_a_key_the_seed_already_issued_is_not_shown_again(client):
     assert get_key(client, "sara").status_code == 409
 
 
+def test_after_the_professor_revokes_a_lost_key_the_student_gets_a_new_one(client, session):
+    """The dashboard tells a student who lost his key to ask his professor to revoke it: the
+    revoked key must then stop blocking a new one, and the new key gets its own limit."""
+    approve_omar(session)
+    first = get_key(client).json()["resource_id"]
+    assert client.post(f"/keys/{first}/revoke", headers=auth("karim")).status_code == 204
+
+    r = get_key(client)
+    assert r.status_code == 201, r.text
+    assert r.json()["resource_id"] != first and r.json()["key"].startswith("sk-or-v1-")
+    assert session.get(IssuedResource, first).status == ResourceStatus.disabled  # the old one stays revoked
+    assert get_key(client).status_code == 409  # and only one live key at a time
+
+
+def test_a_capped_key_still_blocks_a_second_one(client, session):
+    """Capped is not revoked: the key re-opens after a top-up, so a second key would double his limit."""
+    approve_omar(session)
+    res = session.get(IssuedResource, get_key(client).json()["resource_id"])
+    res.status = ResourceStatus.capped
+    session.add(res)
+    session.flush()
+    assert get_key(client).status_code == 409
+
+
 @pytest.mark.parametrize(
     "who, group, code",
     [

@@ -28,6 +28,23 @@ React + Vite + shadcn/ui · FastAPI on Vercel · Supabase (Postgres, Auth, pg_cr
 | `evaluation/` | Scenarios, baselines, simulated world, results | Person 3 |
 | `demo/` | Demo scenarios | Person 2 |
 
+## Running the tests
+Backend (one command, from `backend/`):
+
+```bash
+pip install -e ".[dev]"   # once
+pytest -q
+```
+
+The tests need a **separate, throwaway** Postgres database in `TEST_DATABASE_URL` (in `.env` or the
+environment). They drop and recreate its schema with the real migrations and load the seed, so
+never point it at the shared Supabase database (the setup refuses if it equals `DATABASE_URL`).
+A local one is enough, e.g. `docker run -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgres:16`
+and `TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres`.
+
+Frontend (from `frontend/`): `npm ci`, then `npm run typecheck` and `npm test`.
+CI (`.github/workflows/ci.yml`) runs both on every push and pull request.
+
 ## Rules
 1. **Contract first.** `docs/contract/` and `backend/app/models/` change only through a PR the other two approve.
 2. **Mocks first.** Build against `adapters/mock.py` and the seed data.

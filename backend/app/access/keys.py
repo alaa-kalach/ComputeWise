@@ -59,11 +59,15 @@ def get_my_key(body: KeyRequest, scope: ScopeDep) -> IssuedKeyOut:
     group = scope.require_group(body.group_id)  # 404 outside scope
     require_approved_access(session, me.id, group.id, Provider.openrouter)  # 403
 
+    # One live key per student per group. A revoked (disabled) key doesn't count: revoking is
+    # how a professor lets a student who lost his key get a new one. A capped key is still
+    # live (it re-opens after a top-up), so it blocks a second key.
     already = session.exec(
         select(IssuedResource.id).where(
             IssuedResource.user_id == me.id,
             IssuedResource.group_id == group.id,
             IssuedResource.provider == Provider.openrouter,
+            IssuedResource.status.in_((ResourceStatus.active, ResourceStatus.capped)),  # type: ignore[attr-defined]
         )
     ).first()
     if already is not None:

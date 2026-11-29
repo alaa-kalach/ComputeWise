@@ -32,7 +32,7 @@ export function ProfessorDashboard() {
       keys: keys.filter((k) => ids.has(k.group_id)),
       pods: pods.filter((p) => ids.has(p.group_id)),
     };
-  }, [me?.professor_id]);
+  }, [me?.professor_id], { refreshEveryMs: 30_000 });
 
   useEffect(() => {
     const onChange = () => void reload();

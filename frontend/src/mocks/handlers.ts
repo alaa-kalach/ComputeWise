@@ -515,7 +515,10 @@ const routes: [string, RegExp, Route][] = [
     if (!isActive(p, body.group_id) || !approvedAccess(p, body.group_id, "openrouter")) {
       fail(403, "No approved OpenRouter access in this group");
     }
-    if (world.keys.some((k) => k.user === p.key && k.group_id === body.group_id)) fail(409, "Key already issued");
+    // Same rule as the backend: a revoked key doesn't block a new one, an active or capped key does.
+    if (world.keys.some((k) => k.user === p.key && k.group_id === body.group_id && k.status !== "disabled")) {
+      fail(409, "Key already issued");
+    }
     const limit = budgetFor(body.group_id, p).available;
     const id = `k${Date.now()}`;
     world.keys.push({

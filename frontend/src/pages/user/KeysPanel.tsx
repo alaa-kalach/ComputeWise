@@ -10,7 +10,7 @@ import { fraction, usd } from "../../lib/money";
 import { AccessState } from "./RequestAccess";
 import { hasApproved, latestRequest, type GroupData } from "./shared";
 
-const KEY_STATUS = { active: ["Active", "ok"], capped: ["Limit reached", "low"], disabled: ["Disabled", "out"] } as const;
+const KEY_STATUS = { active: ["Active", "ok"], capped: ["Limit reached", "low"], disabled: ["Revoked", "out"] } as const;
 
 export function KeysPanel({ group, onChange }: { group: GroupData; onChange: () => Promise<void> }) {
   const { membership, keys, requests } = group;
@@ -19,6 +19,9 @@ export function KeysPanel({ group, onChange }: { group: GroupData; onChange: () 
   const [issued, setIssued] = useState<IssuedKey | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // A revoked key no longer counts: the backend issues a new one while access is still approved.
+  const live = keys.filter((k) => k.status !== "disabled");
+  const revoked = keys.length > 0 && live.length === 0;
 
   const getKey = async () => {
     setBusy(true);
@@ -40,9 +43,9 @@ export function KeysPanel({ group, onChange }: { group: GroupData; onChange: () 
       </h3>
       <p className="muted">An OpenRouter key with a spending limit from this group's budget.</p>
 
-      {keys.length > 0 ? (
+      {live.length > 0 ? (
         <div className="panel-body">
-          {keys.map((k) => {
+          {live.map((k) => {
             const [text, tone] = KEY_STATUS[k.status];
             return (
               <div className="item" key={k.id}>
@@ -69,11 +72,15 @@ export function KeysPanel({ group, onChange }: { group: GroupData; onChange: () 
         </div>
       ) : approved ? (
         <div className="panel-body">
-          <p className="panel-empty">Your request was approved. Get your key now: it will be shown only once.</p>
+          <p className="panel-empty">
+            {revoked
+              ? "Your professor revoked your previous key. You can get a new one: it will be shown only once."
+              : "Your request was approved. Get your key now: it will be shown only once."}
+          </p>
           {error && <Notice kind="error">{error}</Notice>}
           <div>
             <Button variant="primary" busy={busy} onClick={getKey}>
-              Get my key
+              {revoked ? "Get a new key" : "Get my key"}
             </Button>
           </div>
         </div>

@@ -38,11 +38,12 @@ export function UserDashboard() {
       membership: m,
       budget: budgets[i],
       requests: mine.filter((r) => r.group_id === m.group_id),
-      keys: keys.filter((k) => k.group_id === m.group_id),
+      // GET /keys also lists a professor's students' keys; a user with both roles sees only his own here.
+      keys: keys.filter((k) => k.group_id === m.group_id && k.user_id === me?.id),
       pods: pods.filter((p) => p.group_id === m.group_id && p.user_id === me?.id),
     }));
     return { groups, notes: notes.filter((n) => !n.read) };
-  }, [me?.id]);
+  }, [me?.id], { refreshEveryMs: 30_000 });
 
   // Mock tools change the world behind our back: refresh when they do.
   useEffect(() => {

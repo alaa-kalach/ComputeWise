@@ -19,6 +19,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest>=8",
+    "python-dotenv>=1.0",  # tests/conftest.py and the probe scripts read .env
     "uvicorn>=0.32",
 ]
 

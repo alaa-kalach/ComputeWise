@@ -44,6 +44,9 @@ export function ResourcesSection({
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<{ where: string; text: string } | null>(null);
   const [confirm, setConfirm] = useState<Confirm | null>(null);
+  // Revoked keys are history: hidden unless asked for, so a student who got a new key after a
+  // revoke shows up once, not twice.
+  const [showRevoked, setShowRevoked] = useState(false);
 
   const teamName = (id: string) => teams.find((t) => t.id === id)?.name ?? "";
 
@@ -51,7 +54,10 @@ export function ResourcesSection({
     ...keys.map((k) => ({ kind: "key" as const, id: k.id, group_id: k.group_id, student: k.user_name, key: k })),
     ...pods.map((p) => ({ kind: "pod" as const, id: p.id, group_id: p.group_id, student: p.user_name, pod: p })),
   ]
-    .filter((r) => team === "all" || r.group_id === team)
+    .filter((r) => team === "all" || r.group_id === team);
+  const revokedCount = rows.filter((r) => r.kind === "key" && r.key.status === "disabled").length;
+  const shown = rows
+    .filter((r) => showRevoked || !(r.kind === "key" && r.key.status === "disabled"))
     .sort((a, b) => teamName(a.group_id).localeCompare(teamName(b.group_id)) || a.student.localeCompare(b.student));
 
   // Stop and Start run right away; their errors show under the row.
@@ -86,10 +92,10 @@ export function ResourcesSection({
         )}
       </div>
 
-      {rows.length === 0 ? (
-        <p className="panel-empty">No keys or pods yet.</p>
+      {shown.length === 0 ? (
+        <p className="panel-empty">{revokedCount > 0 ? "No active keys or pods." : "No keys or pods yet."}</p>
       ) : (
-        rows.map((r) => (
+        shown.map((r) => (
           <div key={`${r.kind}-${r.id}`} className="item">
             <div className="row">
               <div className="grow">
@@ -125,6 +131,14 @@ export function ResourcesSection({
             {error?.where === r.id && <Notice kind="error">{error.text}</Notice>}
           </div>
         ))
+      )}
+
+      {revokedCount > 0 && (
+        <div>
+          <Button size="sm" variant="quiet" onClick={() => setShowRevoked((v) => !v)}>
+            {showRevoked ? "Hide revoked keys" : `Show revoked keys (${revokedCount})`}
+          </Button>
+        </div>
       )}
 
       <ConfirmModal
