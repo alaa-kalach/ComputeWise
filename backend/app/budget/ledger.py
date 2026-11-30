@@ -194,6 +194,21 @@ def spend_entry(
                        credential_id=credential_id, resource_id=resource_id)
 
 
+def billing_correction_entry(
+    user_id: uuid.UUID, group_id: uuid.UUID, period: str, difference: Decimal, *,
+    provider: Provider, credential_id: uuid.UUID, resource_id: uuid.UUID, note: str,
+) -> LedgerEntry:
+    """D15: the provider's final bill minus what we recorded for one resource.
+    Kept as a spend line, so the team, the user and the billing reports all follow it:
+    a positive difference is more spend, a negative one gives the money back."""
+    difference = money(difference)
+    if difference == ZERO:
+        raise ValueError("a correction of 0 changes nothing")
+    return LedgerEntry(scope_type=ScopeType.user, scope_id=user_id, group_id=group_id, period=period,
+                       type=LedgerType.spend, amount=-difference, provider=provider,
+                       credential_id=credential_id, resource_id=resource_id, note=note)
+
+
 def adjustment_entry(
     scope_type: ScopeType, scope_id: uuid.UUID, period: str, amount: Decimal, *, note: str,
     group_id: uuid.UUID | None = None, created_by: uuid.UUID | None = None,

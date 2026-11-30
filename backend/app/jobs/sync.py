@@ -23,8 +23,9 @@ estimate only grows with the time between runs). A database lock stops two runs 
 overlapping. A provider that is down is skipped and retried next run; one failing
 credential never stops the others.
 
-Not done here: correcting the estimate DOWN when RunPod's bill turns out lower (D15's
-reconciliation). The total never drops below the bill, so the ledger never under-counts.
+4. Reconciliation (D15). Once a terminated pod's bill is final (12 hours after it ended),
+   the difference between RunPod's bill and what we recorded is written once, as a spend
+   line with the pod's credential: money back if our estimate was high, more spend if low.
 """
 
 from __future__ import annotations
@@ -33,7 +34,7 @@ import logging
 import uuid
 from collections import defaultdict
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 from decimal import Decimal
 
 from sqlalchemy import text
@@ -42,7 +43,7 @@ from sqlmodel import Session, select
 from app.access.credentials import adapter_for_credential
 from app.agent.tools.idle_pods import track_idle_pods
 from app.adapters import AdapterError, ResourceState
-from app.budget.ledger import ZERO, money, period_of, spend_entry, usage_delta
+from app.budget.ledger import ZERO, billing_correction_entry, money, period_of, spend_entry, usage_delta
 from app.core.audit import write_audit
 from app.jobs.watchdog import Lookup, WatchdogResult, enforce_budgets, last_snapshot, sweep_revoked
 from app.models import IssuedResource, Provider, ResourceStatus, UsageSnapshot
@@ -52,6 +53,8 @@ log = logging.getLogger(__name__)
 
 SYNC_LOCK_ID = 7301001  # any fixed number: every sync run asks for the same lock
 LIVE = (ResourceStatus.active, ResourceStatus.capped, ResourceStatus.running, ResourceStatus.stopped)
+RECONCILE_AFTER = timedelta(hours=12)  # RunPod's bill lagged up to ~7 hours in the probe
+BILLING_WINDOW = timedelta(days=30)    # fetch_usage reads the last 31 days of RunPod billing
 
 
 @dataclass
@@ -59,6 +62,7 @@ class SyncResult:
     resources_polled: int = 0
     spend_entries: int = 0
     skipped: bool = False  # another run held the lock
+    pods_reconciled: int = 0
     errors: list[str] = field(default_factory=list)
     watchdog: WatchdogResult = field(default_factory=WatchdogResult)
 
@@ -160,7 +164,57 @@ def run_sync(session: Session, now: datetime | None = None) -> SyncResult:
     lookup = Lookup(session)
     sweep_revoked(session, lookup, result.watchdog)
     enforce_budgets(session, period, lookup, result.watchdog)
+
+    # ---------------------------------------------------------------- 4. reconciliation (D15)
+    result.pods_reconciled = reconcile_terminated_pods(session, now, period)
     result.errors.extend(result.watchdog.errors)
 
     session.commit()
     return result
+
+def reconcile_terminated_pods(session: Session, now: datetime, period: str) -> int:
+    """D15: once a terminated pod's RunPod bill is final, make the ledger match it, once.
+
+    Only pods that ended at least RECONCILE_AFTER ago (the bill may still be arriving) and
+    started within BILLING_WINDOW (older bills fall outside what fetch_usage reads, so the
+    bill would look too low). No bill yet means try again next sync. The correction goes in
+    the current month: earlier months may already be rolled over."""
+    done = 0
+    pods = session.exec(select(IssuedResource).where(
+        IssuedResource.provider == Provider.runpod,
+        IssuedResource.status == ResourceStatus.terminated,
+    )).all()
+    for res in pods:
+        details = res.details or {}
+        if details.get("billing_reconciled_at"):
+            continue
+        if now - res.updated_at < RECONCILE_AFTER or now - res.created_at > BILLING_WINDOW:
+            continue
+        adapter = adapter_for_credential(session, res.credential_id)
+        if adapter is None:  # revoked credential: no way to read its bill
+            continue
+        try:
+            reading = adapter.fetch_usage([res.external_ref]).get(res.external_ref)
+        except AdapterError as e:
+            log.warning("reconcile: skipped pod %s (%s)", res.id, type(e).__name__)
+            continue
+        if reading is None or reading.cumulative_usd <= ZERO:
+            continue  # no bill yet
+
+        billed = money(reading.cumulative_usd)
+        last = last_snapshot(session, res.id)
+        recorded = last.cumulative_usd if last else ZERO
+        difference = billed - recorded
+        if difference != ZERO:
+            session.add(billing_correction_entry(
+                res.user_id, res.group_id, period, difference,
+                provider=res.provider, credential_id=res.credential_id, resource_id=res.id,
+                note=f"RunPod bill ${billed} vs ${recorded} recorded (D15 reconciliation)",
+            ))
+            session.add(UsageSnapshot(issued_resource_id=res.id, polled_at=now, cumulative_usd=billed))
+        res.details = {**details, "billing_reconciled_at": now.isoformat(), "billed_usd": str(billed)}
+        session.add(res)
+        write_audit(session, None, "pod.billing_reconcile", "issued_resource", res.id,
+                    {"group_id": res.group_id, "billed": billed, "recorded": recorded, "difference": difference})
+        done += 1
+    return done
