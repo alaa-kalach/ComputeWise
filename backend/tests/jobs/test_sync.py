@@ -132,3 +132,12 @@ def test_a_second_run_while_one_is_running_is_skipped(engine, session):
             assert run_sync(session).skipped is True
         finally:
             other.execute(text("SELECT pg_advisory_unlock(:id)"), {"id": SYNC_LOCK_ID})
+
+
+def test_every_sync_records_the_gpu_use_of_running_pods(session):
+    """list_idle_pods needs a history of GPU readings; the 5-minute sync takes one per running pod."""
+    at_provider(session, OMAR_POD, "12.3")  # no new spend, the pod is just running
+    run_sync(session)
+    details = session.get(IssuedResource, OMAR_POD).details or {}
+    assert details.get("gpu_util_checked_at")  # a reading was taken
+    assert details.get("gpu_idle_since")  # the mock GPU is at 0%, so the idle clock started

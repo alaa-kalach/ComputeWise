@@ -40,6 +40,7 @@ from sqlalchemy import text
 from sqlmodel import Session, select
 
 from app.access.credentials import adapter_for_credential
+from app.agent.tools.idle_pods import track_idle_pods
 from app.adapters import AdapterError, ResourceState
 from app.budget.ledger import ZERO, money, period_of, spend_entry, usage_delta
 from app.core.audit import write_audit
@@ -148,6 +149,12 @@ def run_sync(session: Session, now: datetime | None = None) -> SyncResult:
                 _follow_pod_state(session, r, reading.state, now)
 
     session.flush()
+
+    # ---------------------------------------------------------------- GPU readings (for the agent)
+    # list_idle_pods needs a history of GPU use: one reading per running pod each sync
+    # (every 5 minutes). Observation only; it never stops anything. A pod RunPod can't
+    # answer for keeps its history and is retried next time.
+    track_idle_pods(session, now)
 
     # ---------------------------------------------------------------- 2 and 3. the watchdog
     lookup = Lookup(session)
