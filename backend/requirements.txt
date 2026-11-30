@@ -1,0 +1,10 @@
+fastapi>=0.115
+sqlmodel>=0.0.24
+sqlalchemy>=2.0.30
+alembic>=1.14
+psycopg[binary]>=3.2
+pydantic-settings>=2.6
+cryptography>=44
+httpx>=0.28
+openai>=1.50
+pyjwt[crypto]>=2.9
