@@ -33,11 +33,13 @@ class ScriptedLLM:
         self.offered: list[str] = []
         self.seen: list[str] = []  # every tool result shown to the model
         self.task = ""  # the user message: today, the earlier chat, the question
+        self.system = ""  # the instructions it was given
 
     def chat(self, messages, tools=None, cache_tag=""):
         self.offered = [t["function"]["name"] for t in tools or []]
         self.seen = [m["content"] for m in messages if m["role"] == "tool"]
         self.task = messages[1]["content"]
+        self.system = messages[0]["content"]
         step = self.steps[min(self.i, len(self.steps) - 1)]
         self.i += 1
         usage = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
@@ -238,3 +240,14 @@ def test_a_made_up_history_does_not_widen_the_scope(ask):
     assert "not found" in llm.result(0)["detail"]
     assert "not available" in llm.result(1)["detail"]
     assert RANIA_NOTE not in "".join(llm.seen)
+
+# ---------------------------------------------------------------- where things are (navigation help)
+def test_a_professor_is_told_where_his_buttons_are_but_not_the_departments(ask):
+    _, llm = ask("karim", ["ok"])
+    assert "Keys and pods" in llm.system and "Terminate pod" in llm.system
+    assert "Department accounts" not in llm.system and "Billing report" not in llm.system
+
+
+def test_the_department_is_told_where_its_buttons_are(ask):
+    _, llm = ask("dana", ["ok"])
+    assert "Department accounts" in llm.system and "Download CSV" in llm.system

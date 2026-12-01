@@ -1,6 +1,7 @@
 // Ask the analyst (Person 2): the box on the professor and department dashboards, on the mocks.
 
 import { render, screen, within } from "@testing-library/react";
+import { Formatted } from "../pages/reports/AskAnalyst";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 
@@ -85,5 +86,20 @@ describe("Ask the analyst (floating chat)", () => {
     await signInAs(/Omar Itani/);
     await screen.findByText(/You can spend/);
     expect(screen.queryByRole("button", { name: "Ask analyst" })).toBeNull();
+  });
+});
+describe("Formatted answers", () => {
+  it("shows **bold** as bold and - lines as a list, with no stars left", () => {
+    const { container } = render(<Formatted text={"Spend this month:\n\n- **FYP Team 1**: $0.00\n- **FYP Team 2**: $0.00\n\nNo spend yet."} />);
+    expect(container.querySelectorAll("li")).toHaveLength(2);
+    expect(within(container).getByText("FYP Team 1").tagName).toBe("STRONG");
+    expect(container.textContent).not.toContain("**");
+  });
+
+  it("numbers steps, and never turns the model's text into HTML", () => {
+    const { container } = render(<Formatted text={"1. Open Keys and pods\n2. Click Stop\n<img src=x onerror=alert(1)>"} />);
+    expect(container.querySelectorAll("ol li")).toHaveLength(2);
+    expect(container.querySelector("img")).toBeNull();
+    expect(container.textContent).toContain("<img src=x onerror=alert(1)>");
   });
 });
