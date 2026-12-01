@@ -1,0 +1,261 @@
+"""The analyst's tools and the guard that keeps every answer inside the asker's scope.
+
+The model never touches the database: its only way to read anything is a tool, and every
+tool call goes through AnalystServer.call, which checks it in code before it runs.
+
+    who asks              tools                                   teams it may read
+    professor             TEAM_TOOLS                              his own teams
+    department admin      TEAM_TOOLS + DEPARTMENT_TOOLS           every team of his department(s)
+    student               (no access: the endpoint answers 403)
+
+  1. A tool outside the asker's set is refused (a professor has no department tools).
+  2. Every team_id / professor_id is checked against what the asker may see; anything else
+     is answered "not found", like the rest of the API (no hint that the id exists).
+  3. get_ledger and get_audit_trail only return rows of that one team and its keys and pods,
+     so department-level entries (credentials, grants, other professors) never appear.
+
+Read-only: there is no warn / propose / stop tool, and the endpoint rolls the session back
+after the run, so even a tool that wrote something by mistake would change nothing.
+"""
+from __future__ import annotations
+
+import uuid
+from collections import defaultdict
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
+from typing import Any, Callable
+
+from sqlalchemy import or_
+from sqlmodel import Session, select
+
+from app.agent.tools.anomalies import tool_detect_spend_anomalies
+from app.agent.tools.budgets import tool_get_budgets
+from app.agent.tools.department import tool_get_professor_budget
+from app.agent.tools.forecast import tool_forecast_spend
+from app.agent.tools.usage import tool_get_usage
+from app.budget.ledger import period_of
+from app.core.auth import CurrentUser
+from app.models import AuditLog, Group, IssuedResource, LedgerEntry, LedgerType, Professor, User
+
+MAX_LEDGER_ROWS = 100
+MAX_AUDIT_ROWS = 50
+MAX_AUDIT_DAYS = 90
+
+
+# ---------------------------------------------------------------- who may read what
+def allowed_group_ids(session: Session, me: CurrentUser) -> set[uuid.UUID]:
+    """Teams the asker reads as staff: his own as professor, his department's as admin.
+    Teams he is only a MEMBER of are not included."""
+    q = select(Group.id).join(Professor, Professor.id == Group.professor_id)
+    conds = []
+    if me.is_admin and me.admin_department_ids:
+        conds.append(Professor.department_id.in_(me.admin_department_ids))  # type: ignore[attr-defined]
+    if me.is_professor and me.professor_id:
+        conds.append(Group.professor_id == me.professor_id)
+    if not conds:
+        return set()
+    return set(session.exec(q.where(or_(*conds))).all())
+
+
+def allowed_professor_ids(session: Session, me: CurrentUser) -> set[uuid.UUID]:
+    """Professors the asker may see the department view of: department admins only."""
+    if not (me.is_admin and me.admin_department_ids):
+        return set()
+    return set(session.exec(
+        select(Professor.id).where(Professor.department_id.in_(me.admin_department_ids))  # type: ignore[attr-defined]
+    ).all())
+
+
+def can_ask(me: CurrentUser) -> bool:
+    return me.is_admin or me.is_professor
+
+
+# ---------------------------------------------------------------- new read tools
+def _names(session: Session, ids) -> dict[uuid.UUID, str]:
+    ids = {i for i in ids if i}
+    if not ids:
+        return {}
+    return {u.id: u.name for u in session.exec(select(User).where(User.id.in_(ids))).all()}  # type: ignore[attr-defined]
+
+
+def _money(d: Decimal) -> float:
+    return round(float(d), 2)
+
+
+def tool_list_my_teams(session: Session, allowed: set[uuid.UUID]) -> dict:
+    groups = session.exec(select(Group).where(Group.id.in_(allowed)).order_by(Group.name)).all() if allowed else []  # type: ignore[attr-defined]
+    profs = {p.id: p.user_id for p in session.exec(select(Professor)).all()} if groups else {}
+    names = _names(session, profs.values())
+    return {"status": "ok", "teams": [
+        {"id": str(g.id), "name": g.name, "professor": names.get(profs.get(g.professor_id))} for g in groups
+    ]}
+
+
+def tool_list_professors(session: Session, allowed: set[uuid.UUID]) -> dict:
+    profs = session.exec(select(Professor).where(Professor.id.in_(allowed))).all() if allowed else []  # type: ignore[attr-defined]
+    names = _names(session, [p.user_id for p in profs])
+    return {"status": "ok", "professors": sorted(
+        ({"id": str(p.id), "name": names.get(p.user_id)} for p in profs), key=lambda p: p["name"] or "")}
+
+
+def tool_get_ledger(session: Session, team_id: uuid.UUID, period: str | None = None) -> dict:
+    """One team's money for one month: every allocation, rollover and adjustment (top-ups and
+    corrections, with their notes), and the spend totalled per key or pod."""
+    period = period or period_of(datetime.now(timezone.utc))
+    if len(period) != 7 or period[4] != "-":
+        return {"status": "failed", "detail": "period must look like 2026-12"}
+    entries = session.exec(
+        select(LedgerEntry).where(LedgerEntry.group_id == team_id, LedgerEntry.period == period)
+        .order_by(LedgerEntry.created_at)  # type: ignore[arg-type]
+    ).all()
+    names = _names(session, [e.created_by for e in entries] + [e.scope_id for e in entries])
+    movements, spend = [], defaultdict(Decimal)
+    for e in entries:
+        if e.type == LedgerType.spend:
+            spend[e.resource_id] += -e.amount
+            continue
+        movements.append({
+            "date": e.created_at.date().isoformat(), "type": e.type.value, "amount_usd": _money(e.amount),
+            "for": "the team" if e.scope_id == team_id else names.get(e.scope_id, "a member"),
+            "note": e.note, "by": names.get(e.created_by, "system") if e.created_by else "system",
+        })
+    resources = {r.id: r for r in session.exec(
+        select(IssuedResource).where(IssuedResource.id.in_([k for k in spend if k]))).all()} if spend else {}  # type: ignore[attr-defined]
+    owners = _names(session, [r.user_id for r in resources.values()])
+    by_resource = sorted((
+        {"resource_id": str(rid) if rid else None,
+         "kind": resources[rid].provider.value if rid in resources else None,
+         "owner": owners.get(resources[rid].user_id) if rid in resources else None,
+         "spent_usd": _money(total)}
+        for rid, total in spend.items()), key=lambda r: -r["spent_usd"])
+    return {"status": "ok", "team_id": str(team_id), "period": period,
+            "movements": movements[-MAX_LEDGER_ROWS:], "spend_by_resource": by_resource,
+            "total_spent_usd": _money(sum(spend.values(), Decimal(0)))}
+
+
+def tool_get_audit_trail(session: Session, team_id: uuid.UUID, days: int = 30) -> dict:
+    """What happened to one team and its keys and pods: who stopped, capped, approved or
+    topped up what, and when. Newest first."""
+    days = max(1, min(int(days), MAX_AUDIT_DAYS))
+    since = datetime.now(timezone.utc) - timedelta(days=days)
+    resource_ids = [str(r) for r in session.exec(
+        select(IssuedResource.id).where(IssuedResource.group_id == team_id)).all()]
+    tid = str(team_id)
+    rows = session.exec(
+        select(AuditLog).where(
+            AuditLog.at >= since,
+            or_(
+                (AuditLog.target_type == "group") & (AuditLog.target_id == tid),
+                (AuditLog.target_type == "issued_resource") & (AuditLog.target_id.in_(resource_ids)),  # type: ignore[attr-defined]
+                AuditLog.details["group_id"].astext == tid,  # type: ignore[index]
+            ),
+        ).order_by(AuditLog.at.desc()).limit(MAX_AUDIT_ROWS)  # type: ignore[attr-defined]
+    ).all()
+    names = _names(session, [a.actor_id for a in rows])
+    return {"status": "ok", "team_id": tid, "days": days, "entries": [
+        {"at": a.at.isoformat(timespec="minutes"), "action": a.action,
+         "by": names.get(a.actor_id, "unknown") if a.actor_id else "system",
+         "target": f"{a.target_type} {a.target_id}",
+         "details": {k: v for k, v in (a.details or {}).items() if k != "group_id"}}
+        for a in rows]}
+
+
+# ---------------------------------------------------------------- the schemas the model sees
+def _fn(name: str, description: str, props: dict | None = None, required: list[str] | None = None) -> dict:
+    props = props or {}
+    return {"type": "function", "function": {
+        "name": name, "description": description,
+        "parameters": {"type": "object", "properties": props,
+                       "required": list(props) if required is None else required,
+                       "additionalProperties": False}}}
+
+
+_TEAM = {"team_id": {"type": "string", "description": "Team id from list_my_teams."}}
+SCHEMAS = {
+    "list_my_teams": _fn("list_my_teams", "The teams you can answer about, with their ids. Call it first when the question names a team."),
+    "get_budgets": _fn("get_budgets", "One team's budget this month: funded, spent, remaining, percent used.", _TEAM),
+    "get_usage": _fn("get_usage", "One team's spend per key and pod, the last 7 days and the biggest spend drivers.", _TEAM),
+    "forecast_spend": _fn("forecast_spend", "One team's projected spend at the end of the month and when money runs out.", _TEAM),
+    "detect_spend_anomalies": _fn("detect_spend_anomalies", "Keys or pods of one team whose latest day of spend jumped far above normal.", _TEAM),
+    "get_ledger": _fn("get_ledger", "One team's money for one month: allocations, rollovers, top-ups and corrections WITH their notes, and spend per key or pod.",
+                      {**_TEAM, "period": {"type": "string", "description": "Month as YYYY-MM. Leave it out for this month."}},
+                      required=["team_id"]),
+    "get_audit_trail": _fn("get_audit_trail", "What happened to one team and its keys and pods (stopped, capped, approved, topped up...), who did it and when. Newest first.",
+                           {**_TEAM, "days": {"type": "integer", "description": "How many days back, 1 to 90. Default 30."}},
+                           required=["team_id"]),
+    "list_professors": _fn("list_professors", "The professors of your department, with their ids."),
+    "get_professor_budget": _fn("get_professor_budget", "Department view of one professor: grant ceiling, given to his teams, spent, projected demand.",
+                                {"professor_id": {"type": "string", "description": "Professor id from list_professors."}}),
+}
+TEAM_TOOLS = ["list_my_teams", "get_budgets", "get_usage", "forecast_spend", "detect_spend_anomalies",
+              "get_ledger", "get_audit_trail"]
+DEPARTMENT_TOOLS = ["list_professors", "get_professor_budget"]
+
+
+def tool_names_for(me: CurrentUser) -> list[str]:
+    return TEAM_TOOLS + (DEPARTMENT_TOOLS if me.is_admin else [])
+
+
+# ---------------------------------------------------------------- the guard
+_TEAM_TOOL_FNS: dict[str, Callable[..., dict]] = {
+    "get_budgets": tool_get_budgets, "get_usage": tool_get_usage, "forecast_spend": tool_forecast_spend,
+    "detect_spend_anomalies": tool_detect_spend_anomalies,
+}
+
+
+def _uuid(value: Any) -> uuid.UUID | None:
+    try:
+        return uuid.UUID(str(value))
+    except ValueError:
+        return None
+
+
+class AnalystServer:
+    """server.call(name, **args) for the agent loop, with the scope checks in front."""
+
+    def __init__(self, session: Session, me: CurrentUser):
+        self.session = session
+        self.tools = set(tool_names_for(me))
+        self.groups = allowed_group_ids(session, me)
+        self.professors = allowed_professor_ids(session, me)
+
+    def schemas(self) -> list[dict]:
+        return [SCHEMAS[n] for n in tool_names_for_set(self.tools)]
+
+    def call(self, name: str, **args: Any) -> dict:
+        if name not in self.tools:
+            return {"status": "failed", "detail": f"tool '{name}' is not available to you"}
+        try:
+            return self._call(name, **args)
+        except TypeError:
+            raise  # bad arguments: the loop tells the model
+        except Exception as exc:  # a tool bug must not crash the answer
+            return {"status": "failed", "detail": f"{name} failed: {type(exc).__name__}"}
+
+    def _team(self, team_id: Any) -> uuid.UUID | None:
+        gid = _uuid(team_id)
+        return gid if gid in self.groups else None
+
+    def _call(self, name: str, **args: Any) -> dict:
+        if name == "list_my_teams":
+            return tool_list_my_teams(self.session, self.groups, **args)
+        if name == "list_professors":
+            return tool_list_professors(self.session, self.professors, **args)
+        if name == "get_professor_budget":
+            pid = _uuid(args.pop("professor_id", None))
+            if pid not in self.professors:
+                return {"status": "failed", "detail": "not found: no such professor in your department"}
+            return tool_get_professor_budget(self.session, str(pid), **args)
+
+        gid = self._team(args.pop("team_id", None))
+        if gid is None:
+            return {"status": "failed", "detail": "not found: no such team among the teams you can see. Call list_my_teams."}
+        if name == "get_ledger":
+            return tool_get_ledger(self.session, gid, **args)
+        if name == "get_audit_trail":
+            return tool_get_audit_trail(self.session, gid, **args)
+        return _TEAM_TOOL_FNS[name](self.session, str(gid), **args)
+
+
+def tool_names_for_set(tools: set[str]) -> list[str]:
+    return [n for n in TEAM_TOOLS + DEPARTMENT_TOOLS if n in tools]

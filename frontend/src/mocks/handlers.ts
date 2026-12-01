@@ -853,6 +853,17 @@ const routes: [string, RegExp, Route][] = [
       && (!status || e.status === status));
   }],
 
+  // Ask the analyst. No model in mock mode: a fixed answer that names only the caller's teams.
+  ["POST", /^\/analyst\/ask$/, (_m, body) => {
+    const p = me();
+    if (!p.admin && !p.professor_id) fail(403, "Only professors and the department can ask the analyst");
+    const question = String(body.question ?? "").trim();
+    if (!question || question.length > 500) fail(422, "The question must be 1 to 500 characters");
+    const teams = GROUPS.filter((g) => p.admin || ownsGroup(p, g.id)).map((g) => g.name);
+    return { answer: `(Mock answer) You asked: "${question}". I can see: ${teams.join(", ")}.`,
+      tools_used: ["list_my_teams"], stopped: "done" };
+  }],
+  
   ["POST", /^\/escalations\/([^/]+)\/(approve|reject)$/, (m, body) => {
     const p = me();
     const e = world.escalations.find((x) => x.id === m[1]);

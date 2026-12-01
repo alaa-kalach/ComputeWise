@@ -332,3 +332,10 @@ export interface Credential {
 export interface SyncStatus {
   last_synced_at: string | null;
 }
+
+// Ask the analyst (Person 2): read-only questions to the budget analyst.
+export interface AnalystAnswer {
+  answer: string;
+  tools_used: string[];
+  stopped: "done" | "max_steps";
+}

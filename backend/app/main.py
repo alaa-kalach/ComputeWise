@@ -8,6 +8,7 @@ from pydantic import BaseModel
 from sqlmodel import select
 
 from app.access import credentials, department, groups, keys, pods, requests
+from app.analyst import api as analyst_api
 from app.budget import api as budget_api
 from app.jobs import api as jobs_api
 from app.core.auth import Role
@@ -87,3 +88,4 @@ app.include_router(budget_api.router)
 app.include_router(jobs_api.router)
 app.include_router(agent_job.router)
 app.include_router(insight_api.router)
+app.include_router(analyst_api.router)

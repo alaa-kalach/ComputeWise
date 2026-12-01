@@ -15,6 +15,7 @@ import { usd } from "../../lib/money";
 import { useAsync } from "../../lib/useAsync";
 import { EscalationsSlot } from "../professor/EscalationsSlot";
 import { WeeklyReport } from "../reports/WeeklyReport";
+import { AskAnalyst } from "../reports/AskAnalyst";
 import { BillingSection } from "./BillingSection";
 import { CredentialsSection } from "./CredentialsSection";
 import { ProfessorsSection } from "./ProfessorsSection";
@@ -142,6 +143,8 @@ export function DepartmentDashboard() {
       <BillingSection key={`bill-${version}`} periods={periods} />
 
       <WeeklyReport key={`week-${version}`} />
+
+      <AskAnalyst />
     </>
   );
 }

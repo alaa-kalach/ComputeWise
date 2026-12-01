@@ -9,6 +9,7 @@ import { TeamCard } from "./TeamCard";
 import { ResourcesSection } from "./ResourcesSection";
 import { EscalationsSlot } from "./EscalationsSlot";
 import { WeeklyReport } from "../reports/WeeklyReport";
+import { AskAnalyst } from "../reports/AskAnalyst";
 
 export function ProfessorDashboard() {
   const { me } = useAuth();
@@ -65,6 +66,8 @@ export function ProfessorDashboard() {
       <EscalationsSlot />
 
       <WeeklyReport />
+
+      <AskAnalyst />
 
       <RequestsSection requests={data.requests} onChange={reload} />
 

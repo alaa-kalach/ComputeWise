@@ -34,6 +34,7 @@ import type {
   Grant,
   OwnerType,
   SyncStatus,
+  AnalystAnswer,
 } from "./types";
 
 const q = (params: Record<string, string | boolean | undefined>) => {
@@ -131,3 +132,5 @@ export const setGrantCeiling = (id: string, grant_id: string, ceiling_usd: Money
   api<Grant>("PATCH", `/credentials/${id}/grants/${grant_id}`, { ceiling_usd });
 /** End one professor's grant: same cut-off as revoking, for him only. */
 export const revokeGrant = (id: string, grant_id: string) => api<void>("DELETE", `/credentials/${id}/grants/${grant_id}`);
+//Ask the analyst a read-only question (professors and the department only).
+export const askAnalyst = (question: string) => api<AnalystAnswer>("POST", "/analyst/ask", { question });
