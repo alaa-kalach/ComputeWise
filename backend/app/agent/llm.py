@@ -1,7 +1,7 @@
-"""Model connection for the budget-analyst agent, through OpenRouter.
+"""Model connection for the budget-analyst agent, straight to OpenAI.
 
-OpenRouter speaks the OpenAI API, so we use the OpenAI SDK with a different
-base_url. Replies are cached on disk (same messages + same tools + same
+Uses the OpenAI SDK with OPENAI_API_KEY (model gpt-4o-mini unless OPENAI_MODEL
+says otherwise). Replies are cached on disk (same messages + same tools + same
 cache_tag = same reply), which makes re-runs free and repeatable. Use a
 different cache_tag per run (r1, r2, r3) to get three independent runs.
 """
@@ -13,8 +13,7 @@ import os
 import time
 
 CACHE_FILE = "agent_llm_cache.json"
-DEFAULT_MODEL = "openai/gpt-4o-mini"
-OPENROUTER_URL = "https://openrouter.ai/api/v1"
+DEFAULT_MODEL = "gpt-4o-mini"
 MAX_ATTEMPTS = 5
 EMPTY_REPLY_ATTEMPTS = 3
 
@@ -30,7 +29,7 @@ def _load_cache(path):
 class LLM:
     def __init__(self, model=None, temperature=0, use_cache=True, client=None,
                  cache_file=CACHE_FILE):
-        self.model = model or os.environ.get("OPENROUTER_MODEL", DEFAULT_MODEL)
+        self.model = model or os.environ.get("OPENAI_MODEL", DEFAULT_MODEL)
         self.temperature = temperature
         self.use_cache = use_cache
         self.cache_file = cache_file
@@ -79,10 +78,9 @@ class LLM:
     def _client_or_create(self):
         if self._client is None:
             from openai import OpenAI
-            if not os.environ.get("OPENROUTER_API_KEY"):
-                raise RuntimeError("set OPENROUTER_API_KEY first")
-            self._client = OpenAI(base_url=OPENROUTER_URL,
-                                  api_key=os.environ["OPENROUTER_API_KEY"])
+            if not os.environ.get("OPENAI_API_KEY"):
+                raise RuntimeError("set OPENAI_API_KEY first")
+            self._client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
         return self._client
 
     def _call_with_retries(self, messages, tools):

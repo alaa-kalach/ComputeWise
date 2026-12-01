@@ -2,7 +2,7 @@
 
 From the repo root:
     python3 -m evaluation.run_eval --system rule
-    export OPENROUTER_API_KEY=...
+    export OPENAI_API_KEY=...
     python3 -m evaluation.run_eval --system single --runs 3
     python3 -m evaluation.run_eval --system agent  --runs 3
     python3 -m evaluation.run_eval --system agent --runs 1 --area keys_pods

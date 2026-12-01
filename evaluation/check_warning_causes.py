@@ -4,7 +4,7 @@ For every tune scenario where the agent sends a warn_user, this compares the war
 the real top spend drivers of that team (from get_usage: the resources that spent the most in
 the last 7 days). A warning passes if it names at least one of the top 3 drivers.
 
-From the repo root, with OPENROUTER_API_KEY set:
+From the repo root, with OPENAI_API_KEY set:
     python3 -m evaluation.check_warning_causes
 Only the tune split is used. Replies are cached, so a re-run costs nothing.
 """
