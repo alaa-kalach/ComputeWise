@@ -56,11 +56,11 @@ describe("Fixes from the Week 4 check", () => {
     world.keys = world.keys.map((k) => (k.id === "k1" ? { ...k, status: "disabled" as const } : k));
     await signInAs(/Prof\. Karim Nassar/);
     const section = (await screen.findByRole("heading", { name: "Keys and pods" })).closest("section") as HTMLElement;
-    expect(within(section).queryByText(/OpenRouter key · revoked/)).toBeNull();
+    expect(within(section).queryByText("Revoked")).toBeNull();
     await userEvent.click(within(section).getByRole("button", { name: "Show revoked keys (1)" }));
-    expect(within(section).getByText(/OpenRouter key · revoked/)).toBeInTheDocument();
+    expect(within(section).getByText("Revoked")).toBeInTheDocument();
     await userEvent.click(within(section).getByRole("button", { name: "Hide revoked keys" }));
-    expect(within(section).queryByText(/OpenRouter key · revoked/)).toBeNull();
+    expect(within(section).queryByText("Revoked")).toBeNull();
   });
 
   it("picks up someone else's change when the window gets focus again, without a reload", async () => {

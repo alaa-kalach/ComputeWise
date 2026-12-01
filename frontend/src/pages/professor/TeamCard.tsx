@@ -6,7 +6,10 @@ import { budgetLevel, usd } from "../../lib/money";
 import { EditBudgetModal } from "./modals/EditBudgetModal";
 import { TopUpModal } from "./modals/TopUpModal";
 import { CorrectionModal } from "./modals/CorrectionModal";
+import { RowMenu } from "./RowMenu";
 
+/** One team: what it has left (the big number), the meter, models vs GPU pods, and the
+ *  actions. Top up and Members are buttons; the rarer ones are in the "⋯" menu. */
 export function TeamCard({
   group,
   budget,
@@ -24,25 +27,43 @@ export function TeamCard({
     await onChange();
   };
   const { team, by_provider, funding } = budget;
-  const out = budgetLevel(team.remaining, team.funded) === "out";
+  const level = budgetLevel(team.remaining, team.funded);
+  const out = level === "out";
 
   return (
-    <section className="group" aria-labelledby={`h-${group.id}`}>
-      <div className="group-head">
+    <article className="team" data-level={level} aria-labelledby={`h-${group.id}`}>
+      <header className="team-head">
         <Monogram name={group.name} />
-        <div className="group-title">
-          <h2 id={`h-${group.id}`}>{group.name}</h2>
+        <div className="team-title">
+          <h3 id={`h-${group.id}`}>{group.name}</h3>
           <span className="muted">{policyText(budget)}</span>
         </div>
         <BudgetTag remaining={team.remaining} funded={team.funded} />
-      </div>
+      </header>
+
+      <p className="team-left">
+        <span className="team-left-amount">{usd(team.remaining)}</span>
+        <span className="muted"> left of {usd(team.funded)}</span>
+      </p>
 
       <BudgetMeter {...team} />
 
-      <p className="muted" style={{ marginBottom: "var(--s3)" }}>
-        {usd(by_provider.openrouter)} on models · {usd(by_provider.runpod)} on GPU pods
-      {funding && ` · Paid by ${funding.label}${funding.billable === null ? "" : ` (${funding.billable ? "billable" : "observed"})`}`}
-      </p>
+      <dl className="team-split">
+        <div>
+          <dt>Models</dt>
+          <dd>{usd(by_provider.openrouter)}</dd>
+        </div>
+        <div>
+          <dt>GPU pods</dt>
+          <dd>{usd(by_provider.runpod)}</dd>
+        </div>
+      </dl>
+      {funding && (
+        <p className="team-funding">
+          Paid by {funding.label}
+          {funding.billable !== null && <> ({funding.billable ? "billable" : "observed"})</>}
+        </p>
+      )}
 
       {out && (
         <Notice kind="critical">
@@ -50,12 +71,14 @@ export function TeamCard({
         </Notice>
       )}
 
-      <div className="row" style={{ marginTop: "var(--s3)" }}>
+      <footer className="team-actions">
         <Button variant={out ? "primary" : "secondary"} onClick={() => setOpen("topup")}>Top up</Button>
-        <Button onClick={() => setOpen("edit")}>Edit budget</Button>
         <Button onClick={() => setOpen("members")}>Members</Button>
-        <Button variant="quiet" onClick={() => setOpen("correct")}>Adjust balance</Button>
-      </div>
+        <RowMenu label={`More for ${group.name}`} items={[
+          { label: "Edit budget", onSelect: () => setOpen("edit") },
+          { label: "Adjust balance", onSelect: () => setOpen("correct") },
+        ]} />
+      </footer>
 
       <TopUpModal open={open === "topup"} group={group} unallocated={unallocated}
         onClose={() => setOpen(null)} onDone={done} />
@@ -65,15 +88,14 @@ export function TeamCard({
         onClose={() => setOpen(null)} onChange={onChange} />
       <CorrectionModal open={open === "correct"} group={group} unallocated={unallocated}
         onClose={() => setOpen(null)} onDone={done} />
-    </section>
+    </article>
   );
 }
 
 function policyText(b: GroupBudget): string {
   if (!b.policy) return "No monthly budget set yet";
-  let text = `${usd(b.policy.monthly_amount)} monthly`;
-  if (Number(b.rolled_over) > 0) text += ` + ${usd(b.rolled_over)} rolled over from last month`;
-  if (!b.policy.rollover) text += " · no rollover";
-  else if (Number(b.rolled_over) <= 0) text += " · rollover on";
+  let text = `${usd(b.policy.monthly_amount)} a month`;
+  if (Number(b.rolled_over) > 0) text += `, plus ${usd(b.rolled_over)} rolled over`;
+  else if (!b.policy.rollover) text += ", no rollover";
   return text;
 }

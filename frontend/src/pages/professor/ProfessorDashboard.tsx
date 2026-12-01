@@ -4,13 +4,15 @@ import { Loading, Notice } from "../../components/ui";
 import { listPods, listMyKeys, listAccessRequests, getBudgetSummary, getGroupBudget, listGroups } from "../../lib/api/endpoints";
 import { useAuth } from "../../lib/auth";
 import { useAsync } from "../../lib/useAsync";
-import { SummaryRow } from "./SummaryRow";
+import { BudgetRibbon } from "./BudgetRibbon";
 import { TeamCard } from "./TeamCard";
 import { ResourcesSection } from "./ResourcesSection";
 import { EscalationsSlot } from "./EscalationsSlot";
 import { WeeklyReport } from "../reports/WeeklyReport";
 import { AskAnalyst } from "../reports/AskAnalyst";
 
+/** The professor's dashboard, in the order he uses it: how his money stands (the ribbon),
+ *  what waits for his decision, his teams, his students' keys and pods, then last week. */
 export function ProfessorDashboard() {
   const { me } = useAuth();
 
@@ -45,36 +47,61 @@ export function ProfessorDashboard() {
   if (!data) return <Loading what="your teams" />;
 
   return (
-    <>
-      <div className="hero-band">
+    <div className="prof">
+      <div className="hero-band prof-hero">
         <section className="hero" aria-busy={loading}>
           <h1>{monthName(data.summary.period)}</h1>
           <p>{syncedText(data.summary.last_synced_at)}</p>
         </section>
-        <SummaryRow summary={data.summary} />
+        <BudgetRibbon summary={data.summary} teams={data.teams} />
       </div>
 
-      {data.teams.length === 0 ? (
-        <p className="panel-empty">You have no teams yet. Create one to start giving budgets.</p>
-      ) : (
-        data.teams.map((t) => (
-          <TeamCard key={t.group.id} group={t.group} budget={t.budget}
-            unallocated={data.summary.unallocated} onChange={reload} />
-        ))
-      )}
+      <section className="prof-section" aria-labelledby="h-attention">
+        <div className="prof-section-head">
+          <div>
+            <h2 id="h-attention">Needs your attention</h2>
+            <p className="muted">Students waiting for access, and the budget assistant's suggestions</p>
+          </div>
+        </div>
+        <div className="prof-attention">
+          <RequestsSection requests={data.requests} onChange={reload} />
+          <EscalationsSlot />
+        </div>
+      </section>
 
-      <EscalationsSlot />
-
-      <WeeklyReport />
-
-      <AskAnalyst />
-
-      <RequestsSection requests={data.requests} onChange={reload} />
+      <section className="prof-section" aria-labelledby="h-teams">
+        <div className="prof-section-head">
+          <div>
+            <h2 id="h-teams">Your teams</h2>
+            <p className="muted">
+              {data.teams.length === 1 ? "1 team" : `${data.teams.length} teams`} this month
+            </p>
+          </div>
+        </div>
+        {data.teams.length === 0 ? (
+          <p className="panel-empty">You have no teams yet. Create one to start giving budgets.</p>
+        ) : (
+          <div className="team-grid">
+            {data.teams.map((t) => (
+              <TeamCard key={t.group.id} group={t.group} budget={t.budget}
+                unallocated={data.summary.unallocated} onChange={reload} />
+            ))}
+          </div>
+        )}
+      </section>
 
       <ResourcesSection teams={data.groups} keys={data.keys} pods={data.pods} onChange={reload} />
-    </>
+
+      <details className="prof-fold">
+        <summary>Last week's report</summary>
+        <WeeklyReport />
+      </details>
+
+      <AskAnalyst />
+    </div>
   );
 }
+
 function monthName(period: string): string {
   return new Date(`${period}-01T12:00:00`).toLocaleDateString("en-US", { month: "long", year: "numeric" });
 }

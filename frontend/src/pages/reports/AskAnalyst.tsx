@@ -1,75 +1,140 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 
-import { Button, Notice } from "../../components/ui";
+import { Button } from "../../components/ui";
+import { USE_MOCKS } from "../../lib/api/client";
 import { askAnalyst } from "../../lib/api/endpoints";
-import type { AnalystAnswer } from "../../lib/api/types";
+
+type Message = { role: "user" | "assistant"; text: string; tools?: string[]; failed?: boolean };
 
 const MAX = 500;
+const HISTORY = 6; // earlier messages sent with each question, so follow-ups make sense
 const EXAMPLES = [
-  "Why did FYP Team 1 spend so much this week?",
+  "How much has each of my teams spent this month?",
   "Who stopped pods in my teams this month, and why?",
   "Will any of my teams run out before the end of the month?",
 ];
 
-/** Ask the analyst: a read-only question about spend, answered from the ledger and audit log.
- *  On the professor and department dashboards. It can only read; it never changes anything. */
+/** Ask the analyst: a chat that floats over the professor and department dashboards. A button
+ *  stays in the bottom-right corner while you scroll; it opens the chat. The analyst only
+ *  reads. The chat lives in this page only: a refresh starts it empty. */
 export function AskAnalyst() {
-  const [question, setQuestion] = useState("");
-  const [asked, setAsked] = useState("");
-  const [answer, setAnswer] = useState<AnalystAnswer | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
+  const listRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
 
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    const q = question.trim();
-    if (!q || busy) return;
+  useEffect(() => {
+    if (open) inputRef.current?.focus();
+  }, [open]);
+
+  useEffect(() => {
+    const el = listRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [messages, busy, open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: globalThis.KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const send = async (text: string) => {
+    const question = text.trim();
+    if (!question || busy) return;
+    const history = messages
+      .filter((m) => !m.failed)
+      .slice(-HISTORY)
+      .map((m) => ({ role: m.role, content: m.text.slice(0, 2000) }));
+    setMessages((ms) => [...ms, { role: "user", text: question }]);
+    setDraft("");
     setBusy(true);
-    setError(null);
-    setAnswer(null);
-    setAsked(q);
     try {
-      setAnswer(await askAnalyst(q));
+      const a = await askAnalyst(question, history);
+      setMessages((ms) => [...ms, { role: "assistant", text: a.answer, tools: a.tools_used }]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "The analyst couldn't answer");
+      const why = err instanceof Error ? err.message : "The analyst couldn't answer";
+      setMessages((ms) => [...ms, { role: "assistant", text: why, failed: true }]);
     } finally {
       setBusy(false);
+      inputRef.current?.focus();
     }
   };
 
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    void send(draft);
+  };
+
+  const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      void send(draft);
+    }
+  };
+
+  const raised = USE_MOCKS ? " analyst-raised" : ""; // above the mock tools in mock mode
+
   return (
-    <section className="group" aria-labelledby="h-ask">
-      <div className="group-head">
-        <div className="group-title">
-          <h2 id="h-ask">Ask the analyst</h2>
-          <span className="muted">Questions about your teams' spend, answered from the records. It only reads.</span>
-        </div>
-      </div>
+    <>
+      {open && (
+        <div id="analyst-chat" className={`analyst-panel${raised}`} role="dialog" aria-label="Ask the analyst">
+          <div className="analyst-head">
+            <div>
+              <h2>Ask the analyst</h2>
+              <span className="muted">Answers from your teams' records. It only reads.</span>
+            </div>
+            <div className="analyst-head-actions">
+              {messages.length > 0 && (
+                <Button size="sm" variant="quiet" onClick={() => setMessages([])} disabled={busy}>Clear</Button>
+              )}
+              <Button size="sm" variant="quiet" aria-label="Close the chat" onClick={() => setOpen(false)}>✕</Button>
+            </div>
+          </div>
 
-      <form onSubmit={submit}>
-        <div className="field">
-          <label htmlFor="ask-question">Your question</label>
-          <textarea id="ask-question" className="textarea" maxLength={MAX} rows={2} value={question}
-            onChange={(e) => setQuestion(e.target.value)} placeholder={EXAMPLES[0]} />
-          <span className="hint">
-            For example: {EXAMPLES.slice(1).map((x) => `“${x}”`).join(" or ")}
-          </span>
-        </div>
-        <Button type="submit" variant="primary" busy={busy} disabled={!question.trim()}>
-          {busy ? "Thinking…" : "Ask"}
-        </Button>
-      </form>
+          <div className="analyst-list" ref={listRef} aria-live="polite">
+            {messages.length === 0 && (
+              <div className="analyst-empty">
+                <p>Ask anything about your teams' budgets and spend. For example:</p>
+                {EXAMPLES.map((x) => (
+                  <button key={x} type="button" className="analyst-example" onClick={() => void send(x)}>{x}</button>
+                ))}
+              </div>
+            )}
+            {messages.map((m, i) => (
+              <div key={i} className={`analyst-msg ${m.role}${m.failed ? " failed" : ""}`}>
+                <p>{m.text}</p>
+                {m.tools && m.tools.length > 0 && (
+                  <span className="analyst-tools">Looked at: {m.tools.map((t) => t.replace(/_/g, " ")).join(", ")}</span>
+                )}
+              </div>
+            ))}
+            {busy && <div className="analyst-msg assistant thinking">Thinking…</div>}
+          </div>
 
-      {error && <Notice kind="error">{error}</Notice>}
-      {answer && (
-        <div className="panel" aria-live="polite" style={{ marginTop: 12 }}>
-          <p className="muted" style={{ marginTop: 0 }}>{asked}</p>
-          <p style={{ whiteSpace: "pre-wrap" }}>{answer.answer}</p>
-          {answer.tools_used.length > 0 && (
-            <p className="hint">Looked at: {answer.tools_used.map((t) => t.replace(/_/g, " ")).join(", ")}</p>
-          )}
+          <form className="analyst-form" onSubmit={onSubmit}>
+            <label htmlFor="analyst-input" className="sr-only">Your question</label>
+            <textarea id="analyst-input" ref={inputRef} className="textarea" rows={2} maxLength={MAX}
+              value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={onKeyDown}
+              placeholder="Ask a question… (Enter to send)" />
+            <Button type="submit" variant="primary" busy={busy} disabled={!draft.trim()}>Send</Button>
+          </form>
         </div>
       )}
-    </section>
+
+      <button type="button" className={`analyst-fab${raised}`} aria-expanded={open} aria-controls="analyst-chat"
+        onClick={() => setOpen((o) => !o)}>
+        <span className="analyst-bubble" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+            strokeLinecap="round" strokeLinejoin="round">
+            <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />
+            <path d="M8.5 10.5h7M8.5 13.5h4" />
+          </svg>
+        </span>
+        <span className="analyst-label">Ask analyst</span>
+      </button>
+    </>
   );
 }

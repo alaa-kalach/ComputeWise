@@ -1,14 +1,17 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 
-import { Button, Notice } from "../../components/ui";
+import { Button, Notice, Tag } from "../../components/ui";
 import { revokeKey, startPod, stopPod, terminatePod } from "../../lib/api/endpoints";
 import type { Group, KeySummary, Pod } from "../../lib/api/types";
 import { perHour, usd } from "../../lib/money";
 import { ConfirmModal } from "./modals/ConfirmModal";
+import { RowMenu, type MenuItem } from "./RowMenu";
 
 type Row =
   | { kind: "key"; id: string; group_id: string; student: string; key: KeySummary }
   | { kind: "pod"; id: string; group_id: string; student: string; pod: Pod };
+
+type Kind = "all" | "key" | "pod";
 
 interface Confirm {
   title: string;
@@ -17,18 +20,9 @@ interface Confirm {
   action: () => Promise<unknown>;
 }
 
-const SELECT_STYLE = {
-  marginLeft: "auto",
-  maxWidth: 200,
-  cursor: "pointer",
-  appearance: "none" as const,
-  paddingRight: 36,
-  backgroundImage:
-    "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%23999' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")",
-  backgroundRepeat: "no-repeat",
-  backgroundPosition: "right 14px center",
-};
-
+/** Keys and pods: a table on wide screens, a list of small cards on a phone. Stop and Start are
+ *  buttons; Revoke and Terminate can't be undone, so they sit in the row's "⋯" menu and ask
+ *  for confirmation. */
 export function ResourcesSection({
   teams,
   keys,
@@ -41,6 +35,7 @@ export function ResourcesSection({
   onChange: () => Promise<void>;
 }) {
   const [team, setTeam] = useState("all");
+  const [kind, setKind] = useState<Kind>("all");
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<{ where: string; text: string } | null>(null);
   const [confirm, setConfirm] = useState<Confirm | null>(null);
@@ -53,8 +48,7 @@ export function ResourcesSection({
   const rows: Row[] = [
     ...keys.map((k) => ({ kind: "key" as const, id: k.id, group_id: k.group_id, student: k.user_name, key: k })),
     ...pods.map((p) => ({ kind: "pod" as const, id: p.id, group_id: p.group_id, student: p.user_name, pod: p })),
-  ]
-    .filter((r) => team === "all" || r.group_id === team);
+  ].filter((r) => (team === "all" || r.group_id === team) && (kind === "all" || r.kind === kind));
   const revokedCount = rows.filter((r) => r.kind === "key" && r.key.status === "disabled").length;
   const shown = rows
     .filter((r) => showRevoked || !(r.kind === "key" && r.key.status === "disabled"))
@@ -74,67 +68,102 @@ export function ResourcesSection({
     }
   };
 
+  const dangerItems = (r: Row): MenuItem[] => {
+    if (r.kind === "key" && r.key.status !== "disabled") {
+      return [{ label: "Revoke key", danger: true, onSelect: () => setConfirm({
+        title: `Revoke ${r.student}'s key?`,
+        text: "The key stops working right away and can't be turned back on.",
+        label: "Revoke",
+        action: () => revokeKey(r.id),
+      }) }];
+    }
+    if (r.kind === "pod" && r.pod.state === "stopped") {
+      return [{ label: "Terminate pod", danger: true, onSelect: () => setConfirm({
+        title: `Terminate ${r.student}'s pod?`,
+        text: "This deletes the pod and everything saved on its disk. It can't be undone.",
+        label: "Terminate",
+        action: () => terminatePod(r.id),
+      }) }];
+    }
+    return [];
+  };
+
   return (
-    <section className="group" aria-labelledby="h-resources">
-      <div className="group-head">
-        <div className="group-title">
+    <section className="prof-section" aria-labelledby="h-resources">
+      <div className="prof-section-head">
+        <div>
           <h2 id="h-resources">Keys and pods</h2>
-          <span className="muted">What your students are using this month</span>
+          <p className="muted">What your students are using this month</p>
         </div>
-        {teams.length > 1 && (
-          <select className="select" aria-label="Filter by team" value={team}
-            onChange={(e) => setTeam(e.target.value)} style={SELECT_STYLE}>
-            <option value="all">All teams</option>
-            {teams.map((t) => (
-              <option key={t.id} value={t.id}>{t.name}</option>
+        <div className="res-filters">
+          <div className="chips" role="group" aria-label="Show">
+            {([["all", "All"], ["key", "Keys"], ["pod", "Pods"]] as [Kind, string][]).map(([k, label]) => (
+              <button key={k} type="button" className="chip" aria-pressed={kind === k} onClick={() => setKind(k)}>
+                {label}
+              </button>
             ))}
-          </select>
-        )}
+          </div>
+          {teams.length > 1 && (
+            <select className="select res-team" aria-label="Filter by team" value={team} onChange={(e) => setTeam(e.target.value)}>
+              <option value="all">All teams</option>
+              {teams.map((t) => (
+                <option key={t.id} value={t.id}>{t.name}</option>
+              ))}
+            </select>
+          )}
+        </div>
       </div>
 
       {shown.length === 0 ? (
         <p className="panel-empty">{revokedCount > 0 ? "No active keys or pods." : "No keys or pods yet."}</p>
       ) : (
-        shown.map((r) => (
-          <div key={`${r.kind}-${r.id}`} className="item">
-            <div className="row">
-              <div className="grow">
-                <div className="item-title">{r.student} · {teamName(r.group_id)}</div>
-                <div className="item-meta">{r.kind === "key" ? keyText(r.key) : podText(r.pod)}</div>
-              </div>
-
-              {r.kind === "key" && r.key.status !== "disabled" && (
-                <Button size="sm" variant="danger" onClick={() => setConfirm({
-                  title: `Revoke ${r.student}'s key?`,
-                  text: "The key stops working right away and can't be turned back on.",
-                  label: "Revoke",
-                  action: () => revokeKey(r.id),
-                })}>Revoke</Button>
-              )}
-
-              {r.kind === "pod" && (r.pod.state === "running" || r.pod.state === "starting") && (
-                <Button size="sm" busy={busy === r.id} onClick={() => run(r.id, () => stopPod(r.id))}>Stop</Button>
-              )}
-
-              {r.kind === "pod" && r.pod.state === "stopped" && (
-                <>
-                  <Button size="sm" busy={busy === r.id} onClick={() => run(r.id, () => startPod(r.id))}>Start</Button>
-                  <Button size="sm" variant="danger" onClick={() => setConfirm({
-                    title: `Terminate ${r.student}'s pod?`,
-                    text: "This deletes the pod and everything saved on its disk. It can't be undone.",
-                    label: "Terminate",
-                    action: () => terminatePod(r.id),
-                  })}>Terminate</Button>
-                </>
-              )}
-            </div>
-            {error?.where === r.id && <Notice kind="error">{error.text}</Notice>}
-          </div>
-        ))
+        <table className="res-table">
+          <thead>
+            <tr>
+              <th scope="col">Student</th>
+              <th scope="col">Team</th>
+              <th scope="col">What</th>
+              <th scope="col" className="num">This month</th>
+              <th scope="col">Status</th>
+              <th scope="col"><span className="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {shown.map((r) => (
+              <Fragment key={`${r.kind}-${r.id}`}>
+                <tr>
+                  <th scope="row">{r.student}</th>
+                  <td data-label="Team">{teamName(r.group_id)}</td>
+                  <td data-label="What">{r.kind === "key" ? "OpenRouter key" : `GPU pod, ${r.pod.gpu_name}`}</td>
+                  <td data-label="This month" className="num">
+                    {r.kind === "key" ? keyMoney(r.key) : usd(r.pod.spent_this_month_usd)}
+                  </td>
+                  <td data-label="Status">
+                    {r.kind === "key" ? <KeyStatus k={r.key} /> : <PodStatus p={r.pod} />}
+                  </td>
+                  <td className="res-actions">
+                    {r.kind === "pod" && (r.pod.state === "running" || r.pod.state === "starting") && (
+                      <Button size="sm" busy={busy === r.id} onClick={() => run(r.id, () => stopPod(r.id))}>Stop</Button>
+                    )}
+                    {r.kind === "pod" && r.pod.state === "stopped" && (
+                      <Button size="sm" busy={busy === r.id} onClick={() => run(r.id, () => startPod(r.id))}>Start</Button>
+                    )}
+                    <RowMenu label={`More for ${r.student}'s ${r.kind === "key" ? "key" : "pod"}`} items={dangerItems(r)} />
+                  </td>
+                </tr>
+                {error?.where === r.id && (
+                  <tr className="res-error">
+                    <td colSpan={6}><Notice kind="error">{error.text}</Notice></td>
+                  </tr>
+                )}
+              </Fragment>
+            ))}
+          </tbody>
+        </table>
       )}
 
       {revokedCount > 0 && (
-        <div>
+        <div className="res-more">
           <Button size="sm" variant="quiet" onClick={() => setShowRevoked((v) => !v)}>
             {showRevoked ? "Hide revoked keys" : `Show revoked keys (${revokedCount})`}
           </Button>
@@ -159,22 +188,34 @@ export function ResourcesSection({
 }
 
 const STOPPED_BY: Record<string, string> = {
-  owner: " by the student",
-  professor: " by you",
-  watchdog: " automatically: budget used up",
+  owner: "by the student",
+  professor: "by you",
+  watchdog: "budget used up",
 };
 
-function keyText(k: KeySummary): string {
-  const used = `${usd(k.usage_usd)} used${k.limit_usd ? ` of ${usd(k.limit_usd)} limit` : ""}`;
-  if (k.status === "disabled") return `OpenRouter key · revoked · ${used}`;
-  if (k.status === "capped") return `OpenRouter key · capped, team budget used up · ${used}`;
-  return `OpenRouter key · active · ${used}`;
+function keyMoney(k: KeySummary): string {
+  return k.limit_usd ? `${usd(k.usage_usd)} of ${usd(k.limit_usd)}` : usd(k.usage_usd);
 }
 
-function podText(p: Pod): string {
-  const base = `GPU pod · ${p.gpu_name} · ${usd(p.spent_this_month_usd)} this month`;
-  if (p.state === "running") return `${base} · running at ${perHour(p.price_per_hour)}`;
-  if (p.state === "starting") return `${base} · starting…`;
+function KeyStatus({ k }: { k: KeySummary }) {
+  if (k.status === "disabled") return <span className="res-status"><Tag>Revoked</Tag></span>;
+  if (k.status === "capped") {
+    return <span className="res-status"><Tag tone="out">Capped</Tag><small>team budget used up</small></span>;
+  }
+  return <span className="res-status"><Tag tone="ok">Active</Tag></span>;
+}
+
+function PodStatus({ p }: { p: Pod }) {
+  if (p.state === "running") {
+    return <span className="res-status"><Tag tone="ok" busy>Running</Tag><small>{perHour(p.price_per_hour)}</small></span>;
+  }
+  if (p.state === "starting") return <span className="res-status"><Tag tone="low" busy>Starting</Tag></span>;
+  if (p.state === "terminated") return <span className="res-status"><Tag>Terminated</Tag></span>;
   const by = p.stopped_by ? STOPPED_BY[p.stopped_by] : "";
-  return `${base} · stopped${by} · disk kept, ${perHour(p.storage_per_hour)} storage`;
+  return (
+    <span className="res-status">
+      <Tag>Stopped</Tag>
+      <small>{by ? `${by}, ` : ""}disk {perHour(p.storage_per_hour)}</small>
+    </span>
+  );
 }

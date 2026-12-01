@@ -1,0 +1,87 @@
+// The professor dashboard after the redesign (Person 2): the ribbon, the team cards' menu, and
+// the keys-and-pods table with its filters and confirmations. On the mocks.
+
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it } from "vitest";
+
+import { App } from "../App";
+import { installMocks, resetWorld, setMockPersona } from "../mocks";
+
+beforeEach(() => {
+  installMocks();
+  resetWorld();
+  setMockPersona(null);
+  try {
+    localStorage.clear();
+    sessionStorage.clear();
+  } catch {
+    /* ignore */
+  }
+  window.history.pushState({}, "", "/");
+});
+
+async function asKarim() {
+  render(<App />);
+  await userEvent.click(await screen.findByRole("button", { name: /Prof\. Karim Nassar/ }));
+  await screen.findByRole("heading", { name: "Your teams" });
+}
+
+const section = (name: string) =>
+  screen.getByRole("heading", { name }).closest("section") as HTMLElement;
+
+describe("Professor dashboard", () => {
+  it("shows all of his money in the ribbon, with its numbers as the legend", async () => {
+    await asKarim();
+    expect(screen.getByRole("img", { name: /Your money this month\. FYP Team 1: \$20\.80 spent/ })).toBeInTheDocument();
+    const legend = (label: string) => screen.getByText(label).closest("div")!.querySelector("dd")!.textContent;
+    expect(legend("Spent by your teams")).toBe("$61.80");
+    expect(legend("Left in your teams")).toBe("$88.20");
+    expect(legend("Not given to a team yet")).toBe("$300.00");
+    expect(legend("Your budget from the department")).toBe("$400.00");
+  });
+
+  it("puts what needs a decision first", async () => {
+    await asKarim();
+    const attention = section("Needs your attention");
+    expect(within(attention).getByRole("heading", { name: "Access requests" })).toBeInTheDocument();
+    expect(within(attention).getByRole("button", { name: "Approve" })).toBeInTheDocument();
+  });
+
+  it("shows each team as a card, with the rarer actions in its menu", async () => {
+    await asKarim();
+    const card = screen.getByRole("heading", { name: "FYP Team 2" }).closest("article") as HTMLElement;
+    expect(within(card).getByText("$9.00", { selector: ".team-left-amount" })).toBeInTheDocument();
+    expect(within(card).getByText("Running low")).toBeInTheDocument();
+    expect(within(card).queryByRole("button", { name: "Edit budget" })).toBeNull();
+    await userEvent.click(within(card).getByRole("button", { name: "More for FYP Team 2" }));
+    expect(within(card).getByRole("menuitem", { name: "Adjust balance" })).toBeInTheDocument();
+    await userEvent.click(within(card).getByRole("menuitem", { name: "Edit budget" }));
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("filters keys and pods", async () => {
+    await asKarim();
+    const table = section("Keys and pods");
+    expect(within(table).getAllByRole("row")).toHaveLength(4); // header + 3
+    await userEvent.click(within(table).getByRole("button", { name: "Keys" }));
+    expect(within(table).getAllByRole("row")).toHaveLength(2);
+    expect(within(table).getByRole("rowheader", { name: "Sara Mansour" })).toBeInTheDocument();
+    await userEvent.click(within(table).getByRole("button", { name: "Pods" }));
+    expect(within(table).queryByRole("rowheader", { name: "Sara Mansour" })).toBeNull();
+  });
+
+  it("asks before terminating a stopped pod", async () => {
+    await asKarim();
+    const table = section("Keys and pods");
+    await userEvent.click(within(table).getByRole("button", { name: "More for Lina Saleh's pod" }));
+    await userEvent.click(within(table).getByRole("menuitem", { name: "Terminate pod" }));
+    expect(await screen.findByRole("dialog", { name: "Terminate Lina Saleh's pod?" })).toBeInTheDocument();
+  });
+
+  it("folds last week's report away until it is opened", async () => {
+    await asKarim();
+    const summary = screen.getByText("Last week's report");
+    expect(summary.closest("details")).not.toHaveAttribute("open");
+  });
+});

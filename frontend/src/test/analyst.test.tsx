@@ -25,38 +25,65 @@ async function signInAs(name: RegExp) {
   await userEvent.click(await screen.findByRole("button", { name }));
 }
 
-async function ask(question: string) {
-  const section = (await screen.findByRole("heading", { name: "Ask the analyst" })).closest("section") as HTMLElement;
-  await userEvent.type(within(section).getByLabelText("Your question"), question);
-  await userEvent.click(within(section).getByRole("button", { name: "Ask" }));
-  return section;
+async function openChat() {
+  await userEvent.click(await screen.findByRole("button", { name: "Ask analyst" }));
+  return screen.getByRole("dialog", { name: "Ask the analyst" });
 }
 
-describe("Ask the analyst", () => {
-  it("answers a professor about his own teams only", async () => {
+async function send(chat: HTMLElement, question: string) {
+  await userEvent.type(within(chat).getByLabelText("Your question"), question);
+  await userEvent.click(within(chat).getByRole("button", { name: "Send" }));
+}
+
+describe("Ask the analyst (floating chat)", () => {
+  it("opens from the corner button and answers a professor about his own teams only", async () => {
     await signInAs(/Prof\. Karim Nassar/);
-    const section = await ask("How is FYP Team 1 doing?");
-    const answer = await within(section).findByText(/Mock answer/);
+    const chat = await openChat();
+    await send(chat, "How is FYP Team 1 doing?");
+    const answer = await within(chat).findByText(/Mock answer/);
     expect(answer.textContent).toContain("FYP Team 1, FYP Team 2");
     expect(answer.textContent).not.toContain("Research Lab");
-    expect(within(section).getByText(/Looked at: list my teams/)).toBeInTheDocument();
+    expect(within(chat).getByText(/Looked at: list my teams/)).toBeInTheDocument();
+  });
+
+  it("keeps the conversation for follow-up questions, and Clear empties it", async () => {
+    await signInAs(/Prof\. Karim Nassar/);
+    const chat = await openChat();
+    await send(chat, "first question");
+    await within(chat).findByText(/You asked: "first question"/);
+    await send(chat, "and a follow-up");
+    await within(chat).findByText(/You asked: "and a follow-up"/);
+    expect(within(chat).getByText("first question")).toBeInTheDocument();
+    await userEvent.click(within(chat).getByRole("button", { name: "Clear" }));
+    expect(within(chat).queryByText("first question")).toBeNull();
+  });
+
+  it("sends with Enter and closes with the close button", async () => {
+    await signInAs(/Prof\. Karim Nassar/);
+    const chat = await openChat();
+    await userEvent.type(within(chat).getByLabelText("Your question"), "quick one{Enter}");
+    await within(chat).findByText(/You asked: "quick one"/);
+    await userEvent.click(within(chat).getByRole("button", { name: "Close the chat" }));
+    expect(screen.queryByRole("dialog", { name: "Ask the analyst" })).toBeNull();
+  });
+
+  it("starts empty with clickable examples", async () => {
+    await signInAs(/Prof\. Karim Nassar/);
+    const chat = await openChat();
+    await userEvent.click(within(chat).getByRole("button", { name: /Will any of my teams run out/ }));
+    expect(await within(chat).findByText(/Mock answer/)).toBeInTheDocument();
   });
 
   it("answers the department about every team", async () => {
     await signInAs(/Department admin/);
-    const section = await ask("Which team spends the most?");
-    expect((await within(section).findByText(/Mock answer/)).textContent).toContain("Research Lab");
+    const chat = await openChat();
+    await send(chat, "Which team spends the most?");
+    expect((await within(chat).findByText(/Mock answer/)).textContent).toContain("Research Lab");
   });
 
   it("is not on a student's dashboard", async () => {
     await signInAs(/Omar Itani/);
     await screen.findByText(/You can spend/);
-    expect(screen.queryByRole("heading", { name: "Ask the analyst" })).toBeNull();
-  });
-
-  it("does not send an empty question", async () => {
-    await signInAs(/Prof\. Karim Nassar/);
-    const section = (await screen.findByRole("heading", { name: "Ask the analyst" })).closest("section") as HTMLElement;
-    expect(within(section).getByRole("button", { name: "Ask" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Ask analyst" })).toBeNull();
   });
 });
