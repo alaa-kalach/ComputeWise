@@ -195,6 +195,7 @@ export type EscalationKind =
   | "propose_pod_stop"
   | "propose_key_disable"
   | "propose_budget_change"
+  | "propose_pod_terminate"
   | "escalate_to_department";
 
 export interface Escalation {

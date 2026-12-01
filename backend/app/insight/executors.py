@@ -2,6 +2,7 @@
 
     propose_pod_stop      target = the pod's id          -> stop the pod on RunPod
     propose_key_disable   target = the key's id          -> disable the key on OpenRouter
+    propose_pod_terminate target = a stopped pod's id    -> terminate it (pod and disk deleted)
     propose_budget_change payload = from_team_id, to_team_id, amount_usd
                                                          -> move budget between two teams
     escalate_to_department  has no action (approving it only acknowledges it)
@@ -80,7 +81,27 @@ def build_executors(session: Session, me) -> dict[str, Callable]:
         write_audit(session, me, "pod.stop", "issued_resource", res.id,
                     {"group_id": res.group_id, "user_id": res.user_id, "by": "escalation", "escalation_id": e.id})
         return {"stopped_pod": str(res.id)}
-
+    def terminate_pod(e) -> dict:
+        # Proposed by the sync job for a pod stopped 30 days. Only a stopped pod: if the
+        # student started it again since, it is in use and must not be deleted.
+        res = _resource(session, e.target, Provider.runpod)
+        _own_group(session, me, res.group_id)
+        if res.status != ResourceStatus.stopped:
+            raise RuntimeError(f"the pod is {res.status.value} now, not stopped, so it was not deleted")
+        adapter = adapter_for_credential(session, res.credential_id)
+        if adapter is None:
+            raise RuntimeError("the credential this pod was launched with was revoked")
+        try:
+            adapter.revoke(res.external_ref)  # terminate; already gone at RunPod is fine
+        except AdapterError as exc:
+            raise RuntimeError(f"RunPod refused: {exc}") from None
+        res.status = ResourceStatus.terminated
+        res.details = {**res.details, "ready": None}
+        session.add(res)
+        write_audit(session, me, "pod.terminate", "issued_resource", res.id,
+                    {"group_id": res.group_id, "user_id": res.user_id, "by": "escalation", "escalation_id": e.id})
+        return {"terminated_pod": str(res.id)}
+    
     def disable_key(e) -> dict:
         res = _resource(session, e.target, Provider.openrouter)
         _own_group(session, me, res.group_id)
@@ -129,5 +150,6 @@ def build_executors(session: Session, me) -> dict[str, Callable]:
     return {
         "propose_pod_stop": safely(stop_pod),
         "propose_key_disable": safely(disable_key),
+        "propose_pod_terminate": safely(terminate_pod),
         "propose_budget_change": safely(move_budget),
     }

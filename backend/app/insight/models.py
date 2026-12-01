@@ -18,7 +18,8 @@ FAILED = "failed"          # approved, but carrying out the action raised an err
 
 # What the agent can ask for (the propose_* tools and escalate_to_department)
 KINDS = ("propose_pod_stop", "propose_key_disable", "propose_budget_change",
-         "escalate_to_department")
+         "escalate_to_department",
+         "propose_pod_terminate")  # from the sync job (long-stopped pods), not the agent
 
 # Who decides
 PROFESSOR = "professor"

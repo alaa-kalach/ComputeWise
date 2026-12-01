@@ -9,6 +9,7 @@ const TITLE: Record<EscalationKind, string> = {
   propose_pod_stop: "Stop a pod",
   propose_key_disable: "Disable a key",
   propose_budget_change: "Move budget between teams",
+  propose_pod_terminate: "Delete a long-stopped pod",
   escalate_to_department: "Needs the department",
 };
 

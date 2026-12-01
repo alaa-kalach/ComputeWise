@@ -45,6 +45,7 @@ from app.agent.tools.idle_pods import track_idle_pods
 from app.adapters import AdapterError, ResourceState
 from app.budget.ledger import ZERO, billing_correction_entry, money, period_of, spend_entry, usage_delta
 from app.core.audit import write_audit
+from app.jobs.stale_pods import flag_long_stopped_pods
 from app.jobs.watchdog import Lookup, WatchdogResult, enforce_budgets, last_snapshot, sweep_revoked
 from app.models import IssuedResource, Provider, ResourceStatus, UsageSnapshot
 from app.models.base import utcnow
@@ -63,6 +64,7 @@ class SyncResult:
     spend_entries: int = 0
     skipped: bool = False  # another run held the lock
     pods_reconciled: int = 0
+    stale_pods: dict[str, int] = field(default_factory=dict)  # long-stopped pods warned / proposed
     errors: list[str] = field(default_factory=list)
     watchdog: WatchdogResult = field(default_factory=WatchdogResult)
 
@@ -169,8 +171,14 @@ def run_sync(session: Session, now: datetime | None = None) -> SyncResult:
     result.pods_reconciled = reconcile_terminated_pods(session, now, period)
     result.errors.extend(result.watchdog.errors)
 
+    # ---------------------------------------------------------------- 5. long-stopped pods
+    # Stopped 23 days: tell the team to save the files. 30 days: ask the professor to delete
+    # the pod. Only the professor's approval terminates anything.
+    result.stale_pods = flag_long_stopped_pods(session, now)
+
     session.commit()
     return result
+
 
 def reconcile_terminated_pods(session: Session, now: datetime, period: str) -> int:
     """D15: once a terminated pod's RunPod bill is final, make the ledger match it, once.
