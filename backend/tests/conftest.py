@@ -16,6 +16,7 @@ from pathlib import Path
 
 import jwt
 import pytest
+import time_machine
 from dotenv import dotenv_values
 
 BACKEND = Path(__file__).resolve().parents[1]
@@ -51,7 +52,15 @@ from app.main import app  # noqa: E402
 from scripts.seed import insert_seed, seed_id  # noqa: E402
 
 get_settings.cache_clear()
+# The seed is dated 2026-11-10 and the tests expect that month's budgets, so every test runs
+# with the app's clock on 2026-11-20 (it still ticks). Without this the tests break from Dec 1.
+TEST_NOW = datetime(2026, 11, 20, 12, 0, tzinfo=timezone.utc)
 
+
+@pytest.fixture(autouse=True, scope="session")
+def _test_clock() -> Iterator[None]:
+    with time_machine.travel(TEST_NOW, tick=True):
+        yield
 
 @pytest.fixture(scope="session")
 def engine() -> Iterator[Engine]:

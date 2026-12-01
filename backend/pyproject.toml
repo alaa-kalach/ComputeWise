@@ -20,6 +20,7 @@ dependencies = [
 dev = [
     "pytest>=8",
     "python-dotenv>=1.0",  # tests/conftest.py and the probe scripts read .env
+    "time-machine>=2.14",  # tests/conftest.py pins the clock to the seed's month
     "uvicorn>=0.32",
 ]
 
