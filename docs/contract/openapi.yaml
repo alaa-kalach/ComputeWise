@@ -501,9 +501,11 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [last_synced_at]
+                required: [last_synced_at, last_sync_run_at, sync_stale]
                 properties:
                   last_synced_at: {type: [string, "null"], format: date-time, description: null = never synced}
+                  last_sync_run_at: {type: [string, "null"], format: date-time, description: "newest finished sync run (audit sync.run); null = never"}
+                  sync_stale: {type: boolean, description: "no sync run finished in the last 15 minutes"}
         "401": {$ref: "#/components/responses/Unauthorized"}
         "403": {$ref: "#/components/responses/NotAllowed"}
     post:
@@ -1392,7 +1394,7 @@ components:
             - {type: "null"}
     ProfessorBudgetSummary:
       type: object
-      required: [period, ceiling, allocated, unallocated, spent, last_synced_at]
+      required: [period, ceiling, allocated, unallocated, spent, last_synced_at, last_sync_run_at, sync_stale]
       properties:
         period: {type: string}
         ceiling: {$ref: "#/components/schemas/MoneyOrNull", description: null = tracking only (D1)}
@@ -1400,6 +1402,8 @@ components:
         unallocated: {$ref: "#/components/schemas/MoneyOrNull", description: "ceiling - allocated; null = tracking only"}
         spent: {$ref: "#/components/schemas/Money"}
         last_synced_at: {type: [string, "null"], format: date-time}
+        last_sync_run_at: {type: [string, "null"], format: date-time, description: "newest finished sync run (audit sync.run); null = never"}
+        sync_stale: {type: boolean, description: "no sync run finished in the last 15 minutes"}
     MemberBudget:
       type: object
       required: [user_id, spent, limit]

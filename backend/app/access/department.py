@@ -42,6 +42,7 @@ from app.core.audit import write_audit
 from app.core.invite import send_invite
 from app.core.money import Money, NonNegativeMoney
 from app.core.scoping import Scope, ScopeDep
+from app.jobs.sync_health import last_sync_run_at, sync_is_stale
 from app.models import (
     BudgetPolicy,
     CredentialGrant,
@@ -375,6 +376,8 @@ class SyncNowOut(BaseModel):
 
 class SyncStatusOut(BaseModel):
     last_synced_at: datetime | None  # newest usage reading in the department; None = never synced
+    last_sync_run_at: datetime | None = None  # newest finished sync run (Fix 3); None = never
+    sync_stale: bool = True  # no run finished in the last 15 minutes
 
 
 @sync_router.get("/sync", response_model=SyncStatusOut)
@@ -388,7 +391,9 @@ def sync_status(scope: ScopeDep) -> SyncStatusOut:
         select(Group.id).join(Professor, Professor.id == Group.professor_id)
         .where(Professor.department_id.in_(scope.me.admin_department_ids))  # type: ignore[attr-defined]
     ).all())
-    return SyncStatusOut(last_synced_at=_last_synced(scope.session, groups))
+    run = last_sync_run_at(scope.session)
+    return SyncStatusOut(last_synced_at=_last_synced(scope.session, groups),
+                         last_sync_run_at=run, sync_stale=sync_is_stale(run))
 
 
 @sync_router.post("/sync", response_model=SyncNowOut)

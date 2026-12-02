@@ -45,6 +45,7 @@ from app.budget.topups import correction_entry, top_up_entry
 from app.core.audit import write_audit
 from app.core.money import Money, NonNegativeMoney, PositiveMoney
 from app.core.scoping import ScopeDep
+from app.jobs.sync_health import last_sync_run_at, sync_is_stale
 from app.models import (
     BudgetPolicy,
     CredentialGrant,
@@ -114,6 +115,8 @@ class BudgetSummaryOut(BaseModel):
     unallocated: Money | None
     spent: Money
     last_synced_at: datetime | None
+    last_sync_run_at: datetime | None = None  # newest finished sync run (Fix 3); None = never
+    sync_stale: bool = True  # no run finished in the last 15 minutes: the numbers may be old
 
 
 class MemberBudgetOut(BaseModel):
@@ -361,6 +364,8 @@ def budget_summary(scope: ScopeDep) -> BudgetSummaryOut:
         unallocated=totals.unallocated if has_ceiling else None,
         spent=totals.spent,
         last_synced_at=_last_synced(session, group_ids),
+        last_sync_run_at=(run := last_sync_run_at(session)),
+        sync_stale=sync_is_stale(run),
     )
 
 
