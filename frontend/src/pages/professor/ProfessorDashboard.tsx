@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { RequestsSection } from "./RequestsSection";
 import { Loading, Notice } from "../../components/ui";
+import { SyncStaleBanner } from "../../components/SyncStaleBanner";
 import { listPods, listMyKeys, listAccessRequests, getBudgetSummary, getGroupBudget, listGroups } from "../../lib/api/endpoints";
 import { useAuth } from "../../lib/auth";
 import { useAsync } from "../../lib/useAsync";
@@ -53,6 +54,7 @@ export function ProfessorDashboard() {
           <h1>{monthName(data.summary.period)}</h1>
           <p>{syncedText(data.summary.last_synced_at)}</p>
         </section>
+        <SyncStaleBanner stale={data.summary.sync_stale} lastRun={data.summary.last_sync_run_at} />
         <BudgetRibbon summary={data.summary} teams={data.teams} />
       </div>
 

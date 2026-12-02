@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { Button, Loading, Notice } from "../../components/ui";
+import { SyncStaleBanner } from "../../components/SyncStaleBanner";
 import {
   getBillingReport,
   getSpendTrend,
@@ -117,6 +118,7 @@ export function DepartmentDashboard() {
             </span>
           </div>
         </div>
+        <SyncStaleBanner stale={data.sync.sync_stale} lastRun={data.sync.last_sync_run_at} />
         {synced && (
           <div className="notices">
             <Notice kind={synced.kind}>{synced.text}</Notice>
