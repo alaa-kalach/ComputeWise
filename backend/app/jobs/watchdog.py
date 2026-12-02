@@ -41,6 +41,7 @@ from app.budget.ledger import (
     available_to_user,
     budget_status,
     key_limit,
+    key_share,
     team_totals,
     user_totals,
 )
@@ -333,6 +334,11 @@ def enforce_budgets(session: Session, period: str, lookup: Lookup, result: Watch
         team = team_totals(rows, group.id, period)
         _alert(session, group, team, budget_status(team), period, rows, result)
 
+        live_keys = sum(
+            1 for r in resources[group.id]
+            if r.provider is Provider.openrouter and lookup.cut_off_reason(r) is None
+        )
+        share = key_share(team, live_keys)  # None below 80%
         for res in resources[group.id]:
             if lookup.cut_off_reason(res) is not None:
                 continue  # sweep_revoked's job
@@ -341,6 +347,8 @@ def enforce_budgets(session: Session, period: str, lookup: Lookup, result: Watch
                 continue
             user = user_totals(rows, res.user_id, group.id, period) if (res.user_id, group.id) in with_user_budget else None
             available = available_to_user(team, user)
+            if share is not None and res.provider is Provider.openrouter:
+                available = min(available, share)
             try:
                 if res.provider is Provider.openrouter:
                     snap = last_snapshot(session, res.id)

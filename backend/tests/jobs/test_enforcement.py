@@ -34,6 +34,7 @@ from app.models import (
     LedgerEntry,
     LedgerType,
     Notification,
+    Provider,
     ResourceStatus,
 )
 from tests.conftest import auth, seed_id
@@ -249,6 +250,49 @@ def test_a_provider_outage_during_enforcement_is_retried_next_time(session):
     WORLD.outage = False
     run_sync(session)
     assert pod.state is ResourceState.disabled
+
+
+# ====================================================================== Fix 4: past 80%, what is left is split between the keys
+def three_keys_in_fyp2(session):
+    """FYP Team 2 has $50 and has spent $41 (82%), so $9 is left. Give it three live keys
+    with no usage yet, each already known to the mock provider."""
+    keys = []
+    for n, name in enumerate(("u_lina", "u_jad", "u_lina")):
+        res = IssuedResource(
+            user_id=seed_id(name), group_id=FYP2, provider=Provider.openrouter,
+            credential_id=seed_id("cred_dept_or"), external_ref=f"split-key-{n}",
+            current_limit=D("10"), status=ResourceStatus.active, details={"name": f"split-{n}"},
+        )
+        session.add(res)
+        WORLD.resources[res.external_ref] = MockResource(
+            provider=Provider.openrouter, name="split", user_id=str(res.user_id), group_id=str(FYP2),
+            state=ResourceState.active, total_usd=D(0), billed_usd=D(0), limit_usd=res.current_limit,
+            cost_per_hr=D(0), storage_cost_per_hr=D(0),
+        )
+        keys.append(res)
+    session.commit()
+    return keys
+
+
+def test_past_80_percent_what_is_left_is_split_between_the_keys(session):
+    keys = three_keys_in_fyp2(session)
+    run_sync(session)
+    for res in keys:  # $9 left, three keys: a third each, on top of the $0 each has used
+        assert WORLD.resources[res.external_ref].limit_usd == D("3")
+        assert resource(session, res.id).current_limit == D("3")
+        assert resource(session, res.id).status == ResourceStatus.active
+
+
+def test_the_split_is_recalculated_at_every_sync(session):
+    keys = three_keys_in_fyp2(session)
+    run_sync(session)
+    WORLD.resources[keys[0].external_ref].total_usd = D("3")  # the first key spends $3
+    WORLD.resources[keys[0].external_ref].billed_usd = D("3")
+    run_sync(session)
+    # $44 of $50 spent, $6 left, split three ways: $2 each on top of what each has used
+    assert WORLD.resources[keys[0].external_ref].limit_usd == D("5")
+    assert WORLD.resources[keys[1].external_ref].limit_usd == D("2")
+    assert WORLD.resources[keys[2].external_ref].limit_usd == D("2")
 
 
 # ====================================================================== B6: revocation cascade
