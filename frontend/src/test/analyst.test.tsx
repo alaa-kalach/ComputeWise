@@ -71,8 +71,15 @@ describe("Ask the analyst (floating chat)", () => {
   it("starts empty with clickable examples", async () => {
     await signInAs(/Prof\. Karim Nassar/);
     const chat = await openChat();
-    await userEvent.click(within(chat).getByRole("button", { name: /Will any of my teams run out/ }));
+    await userEvent.click(within(chat).getByRole("button", { name: /Which of my teams is running low/ }));
     expect(await within(chat).findByText(/Mock answer/)).toBeInTheDocument();
+  });
+
+  it("shows the department its own examples, about professors and accounts", async () => {
+    await signInAs(/Department admin/);
+    const chat = await openChat();
+    expect(within(chat).getByRole("button", { name: /How much has each professor spent/ })).toBeInTheDocument();
+    expect(within(chat).queryByRole("button", { name: /top-ups/ })).toBeNull();
   });
 
   it("answers the department about every team", async () => {

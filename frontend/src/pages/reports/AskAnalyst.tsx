@@ -8,16 +8,37 @@ type Message = { role: "user" | "assistant"; text: string; tools?: string[]; fai
 
 const MAX = 500;
 const HISTORY = 6; // earlier messages sent with each question, so follow-ups make sense
-const EXAMPLES = [
-  "How much has each of my teams spent this month?",
-  "Who stopped pods in my teams this month, and why?",
-  "Will any of my teams run out before the end of the month?",
-];
+export type AnalystRole = "professor" | "department";
+
+/** Example questions per dashboard. They never name a team: every account sees its own data. */
+export const EXAMPLES: Record<AnalystRole, string[]> = {
+  professor: [
+    "Who stopped pods in my teams this month, and why?",
+    "Which of my teams is running low, and why?",
+    "What top-ups did I make last month, and why?",
+  ],
+  department: [
+    "How much has each professor spent this month?",
+    "Which professors are close to their budget ceiling?",
+    "Which provider accounts pay for the most spend this month?",
+  ],
+};
+
+const WORDS: Record<AnalystRole, { records: string; ask: string }> = {
+  professor: {
+    records: "Answers from your teams' records. It only reads.",
+    ask: "Ask anything about your teams' budgets and spend.",
+  },
+  department: {
+    records: "Answers from the department's records. It only reads.",
+    ask: "Ask anything about the professors' budgets and spend and the provider accounts.",
+  },
+};
 
 /** Ask the analyst: a chat that floats over the professor and department dashboards. A button
  *  stays in the bottom-right corner while you scroll; it opens the chat. The analyst only
  *  reads. The chat lives in this page only: a refresh starts it empty. */
-export function AskAnalyst() {
+export function AskAnalyst({ role }: { role: AnalystRole }) {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState("");
@@ -84,7 +105,7 @@ export function AskAnalyst() {
           <div className="analyst-head">
             <div>
               <h2>Ask the analyst</h2>
-              <span className="muted">Answers from your teams' records. It only reads.</span>
+              <span className="muted">{WORDS[role].records}</span>
             </div>
             <div className="analyst-head-actions">
               {messages.length > 0 && (
@@ -97,8 +118,8 @@ export function AskAnalyst() {
           <div className="analyst-list" ref={listRef} aria-live="polite">
             {messages.length === 0 && (
               <div className="analyst-empty">
-                <p>Ask anything about your teams' budgets and spend. For example:</p>
-                {EXAMPLES.map((x) => (
+                <p>{WORDS[role].ask} For example:</p>
+                {EXAMPLES[role].map((x) => (
                   <button key={x} type="button" className="analyst-example" onClick={() => void send(x)}>{x}</button>
                 ))}
               </div>

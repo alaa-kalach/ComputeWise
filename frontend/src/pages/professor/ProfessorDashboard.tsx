@@ -99,7 +99,7 @@ export function ProfessorDashboard() {
         <WeeklyReport />
       </details>
 
-      <AskAnalyst />
+      <AskAnalyst role="professor" />
     </div>
   );
 }

@@ -146,7 +146,7 @@ export function DepartmentDashboard() {
 
       <WeeklyReport key={`week-${version}`} />
 
-      <AskAnalyst />
+      <AskAnalyst role="department" />
     </>
   );
 }
