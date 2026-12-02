@@ -21,7 +21,7 @@ import uuid
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date, datetime
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_DOWN, ROUND_HALF_UP, Decimal
 from typing import Protocol
 
 from app.models import LedgerEntry, LedgerType, Provider, ScopeType
@@ -157,6 +157,16 @@ def key_limit(key_usage: Decimal, available: Decimal) -> Decimal:
     """The design's formula: key limit = key usage so far + what the team has left.
     At 0 left, the limit equals the usage, which caps the key."""
     return money(key_usage + max(ZERO, available))
+
+
+def key_share(team: Totals, live_keys: int) -> Decimal | None:
+    """Past 80% of the team budget, what is left is split equally between the team's live
+    OpenRouter keys, so three students cannot each spend all of it. Below 80% it returns None
+    and every key keeps today's rule (usage + what the team has left). Rounded down, so the
+    shares never add up to more than what is left."""
+    if live_keys < 1 or team.used_fraction < WARN_AT:
+        return None
+    return (max(ZERO, team.remaining) / live_keys).quantize(CENT4, rounding=ROUND_DOWN)
 
 
 def usage_delta(previous_cumulative: Decimal | None, current_cumulative: Decimal) -> Decimal:
