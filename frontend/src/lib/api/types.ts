@@ -165,6 +165,8 @@ export interface ProfessorBudgetSummary {
   unallocated: Money | null; // null = tracking only
   spent: Money;
   last_synced_at: string | null;
+  last_sync_run_at: string | null; // the last finished sync run
+  sync_stale: boolean; // no run in the last 15 minutes
 }
 
 /** GET /groups/{group_id}/member-budgets */
@@ -331,6 +333,8 @@ export interface Credential {
 /** GET /department/sync */
 export interface SyncStatus {
   last_synced_at: string | null;
+  last_sync_run_at: string | null; // the last finished sync run
+  sync_stale: boolean; // no run in the last 15 minutes
 }
 
 // Ask the analyst (Person 2): read-only questions to the budget analyst.
