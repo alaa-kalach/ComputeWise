@@ -46,6 +46,7 @@ from app.adapters import AdapterError, ResourceState
 from app.budget.ledger import ZERO, billing_correction_entry, money, period_of, spend_entry, usage_delta
 from app.core.audit import write_audit
 from app.jobs.stale_pods import flag_long_stopped_pods
+from app.jobs.sync_health import SYNC_RUN_ACTION, last_sync_run_at, sync_is_stale  # noqa: F401  (re-exported)
 from app.jobs.watchdog import Lookup, WatchdogResult, enforce_budgets, last_snapshot, sweep_revoked
 from app.models import IssuedResource, Provider, ResourceStatus, UsageSnapshot
 from app.models.base import utcnow
@@ -175,6 +176,14 @@ def run_sync(session: Session, now: datetime | None = None) -> SyncResult:
     # Stopped 23 days: tell the team to save the files. 30 days: ask the professor to delete
     # the pod. Only the professor's approval terminates anything.
     result.stale_pods = flag_long_stopped_pods(session, now)
+
+    # ---------------------------------------------------------------- 6. the run is finished
+    # One entry per finished run, even one that polled nothing: the sync-health banner and the
+    # pre-launch check count these (app/jobs/sync_health.py). A run that skipped, because
+    # another run held the lock, returned above and writes nothing.
+    write_audit(session, None, SYNC_RUN_ACTION, "job", "sync",
+                {"resources_polled": result.resources_polled, "spend_entries": result.spend_entries,
+                 "errors": len(result.errors)})
 
     session.commit()
     return result
