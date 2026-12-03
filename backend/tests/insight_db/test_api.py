@@ -244,6 +244,67 @@ def test_reports_never_show_another_department(client, session):
     assert client.get("/reports/trend", headers=auth("dana")).json() == before["trend"]
 
 
+# ---------------------------------------------------------------- the weekly summary (task 7)
+class FakeLLM:
+    """Stands in for app.agent.llm.LLM. Its text has no numbers, so it passes the number check."""
+    calls: list = []
+    error: Exception | None = None
+
+    made_with: dict = {}
+
+    def __init__(self, **kwargs):
+        FakeLLM.made_with = kwargs
+
+    def chat(self, messages, tools=None, cache_tag=""):
+        FakeLLM.calls.append(messages[1]["content"])
+        if FakeLLM.error:
+            raise FakeLLM.error
+        return {"content": "Spending went up last week.", "tool_calls": [], "usage": {"total_tokens": 80}}
+
+
+@pytest.fixture
+def fake_llm(monkeypatch):
+    import app.agent.llm as llm_mod
+
+    FakeLLM.calls, FakeLLM.error = [], None
+    monkeypatch.setattr(llm_mod, "LLM", FakeLLM)
+    return FakeLLM
+
+
+def test_weekly_summary_for_the_department_is_made_once(client, fake_llm):
+    # The test clock is Fri 2026-11-20, so the last full week starts Mon 2026-11-09.
+    r = client.get("/reports/weekly/summary", headers=auth("dana"))
+    assert r.status_code == 200 and r.json() == {"week_start": "2026-11-09", "text": "Spending went up last week."}
+    assert "Karim Nassar" in fake_llm.calls[0] and "Rania Khoury" in fake_llm.calls[0]
+    assert fake_llm.made_with["max_attempts"] == 2  # a page can't wait through 5 attempts
+    again = client.get("/reports/weekly/summary?week_start=2026-11-09", headers=auth("dana"))
+    assert again.json()["text"] == "Spending went up last week." and len(fake_llm.calls) == 1
+
+
+def test_a_professors_summary_covers_only_his_teams(client, fake_llm):
+    r = client.get("/reports/weekly/summary", headers=auth("karim"))
+    assert r.json()["text"] == "Spending went up last week."
+    assert "Rania" not in fake_llm.calls[0] and "FYP Team 1" in fake_llm.calls[0]
+
+
+def test_no_summary_when_the_model_is_down(client, fake_llm):
+    fake_llm.error = TimeoutError()
+    r = client.get("/reports/weekly/summary", headers=auth("dana"))
+    assert r.status_code == 200 and r.json()["text"] is None
+
+
+def test_no_summary_for_a_week_that_is_not_over(client, fake_llm):
+    r = client.get("/reports/weekly/summary?week_start=2026-11-16", headers=auth("dana"))
+    assert r.json() == {"week_start": "2026-11-16", "text": None} and fake_llm.calls == []
+
+
+def test_weekly_summary_rules(client, fake_llm):
+    assert client.get("/reports/weekly/summary", headers=auth("omar")).status_code == 403
+    # Not a Monday: each date would be a new model call
+    assert client.get("/reports/weekly/summary?week_start=2026-11-10", headers=auth("dana")).status_code == 422
+    assert fake_llm.calls == []
+
+
 # ---------------------------------------------------------------- recent activity (professor dashboard)
 def _log(session, action, target_type, target_id, actor=None, details=None):
     from app.core.audit import write_audit

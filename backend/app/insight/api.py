@@ -194,11 +194,16 @@ def _billing_row(r: dict) -> dict:
     return out
 
 
+def _last_full_week() -> date:
+    """The Monday of the last full week."""
+    today = datetime.now(timezone.utc).date()
+    return today - timedelta(days=today.weekday() + 7)
+
+
 @router.get("/reports/weekly")
 def weekly(scope: ScopeDep, week_start: Optional[date] = None) -> dict:
-    if week_start is None:  # the Monday of the last full week
-        today = datetime.now(timezone.utc).date()
-        week_start = today - timedelta(days=today.weekday() + 7)
+    if week_start is None:
+        week_start = _last_full_week()
     actor = _actor(scope.me)
     try:
         mine = _service(scope).list_for(actor)
@@ -226,6 +231,37 @@ def weekly(scope: ScopeDep, week_start: Optional[date] = None) -> dict:
                    "change_pct": t["change_pct"]},
         "escalations": r["escalations"],
     }
+
+
+@router.get("/reports/weekly/summary")
+def weekly_summary(scope: ScopeDep, week_start: Optional[date] = None) -> dict:
+    """The LLM's short summary of the weekly report (task 7), or text null when there is none.
+    Separate from /reports/weekly so the report never waits for the model. Made once per week
+    and per department or professor, then reused (app/insight/summary_store.py)."""
+    from app.insight.summary_store import weekly_summary_for
+
+    if week_start is None:
+        week_start = _last_full_week()
+    if week_start.weekday() != 0:
+        # one summary per week, so a date can't be used to ask the model again and again
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "week_start must be a Monday")
+    me = scope.me
+    if me.is_admin:
+        audience = "department"
+        # An admin of several departments sees them all in one report; a summary is per department.
+        owner = next(iter(me.admin_department_ids)) if len(me.admin_department_ids) == 1 else None
+    elif me.professor_id:
+        audience, owner = "professor", me.professor_id
+    else:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "only professors and department admins can see weekly reports")
+    out = {"week_start": week_start.isoformat(), "text": None}
+    if owner is None or week_start + timedelta(days=7) > datetime.now(timezone.utc).date():
+        return out  # several departments, or the week isn't over yet: nothing to summarize
+    row = weekly_summary_for(scope.session, week_start, audience, owner)
+    text = row.text
+    scope.session.commit()
+    out["text"] = text
+    return out
 
 
 @router.get("/reports/billing")

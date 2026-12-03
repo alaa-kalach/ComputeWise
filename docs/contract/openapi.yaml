@@ -775,6 +775,26 @@ paths:
           content: {application/json: {schema: {$ref: "#/components/schemas/WeeklyReport"}}}
         "403": {$ref: "#/components/responses/NotAllowed"}
 
+  /reports/weekly/summary:
+    get:
+      tags: [reports]
+      summary: The LLM's short summary of the weekly report (task 7)
+      description: |
+        Two to four sentences written by the LLM from the weekly report's numbers, for the
+        caller's department (admin) or his own teams (professor). Every number in it was checked
+        against the report; when the check fails, the model is down, the week had no spend or is
+        not over yet, `text` is null and the page shows the report without it. Made once per
+        week and reused, so it can be slow only on the first call. Students get 403.
+      x-owner: person3
+      parameters:
+        - {name: week_start, in: query, required: false, description: "A Monday. Defaults to the Monday of the last full week. Format YYYY-MM-DD", schema: {type: string, format: date}}
+      responses:
+        "200":
+          description: The summary, or text null
+          content: {application/json: {schema: {$ref: "#/components/schemas/WeeklySummary"}}}
+        "403": {$ref: "#/components/responses/NotAllowed"}
+        "422": {description: week_start is not a Monday}
+
   /reports/billing:
     get:
       tags: [reports]
@@ -1344,6 +1364,13 @@ components:
         billable_usd: {$ref: "#/components/schemas/Money"}
         observed_usd: {$ref: "#/components/schemas/Money"}
         groups: {type: array, items: {$ref: "#/components/schemas/GroupWeek"}}
+    WeeklySummary:
+      type: object
+      required: [week_start, text]
+      properties:
+        week_start: {type: string, format: date}
+        text: {type: [string, "null"], description: "The summary, or null when there is none"}
+
     WeeklyReport:
       type: object
       required: [week_start, rows, totals, escalations]

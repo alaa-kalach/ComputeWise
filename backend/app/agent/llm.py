@@ -28,8 +28,10 @@ def _load_cache(path):
 
 class LLM:
     def __init__(self, model=None, temperature=0, use_cache=True, client=None,
-                 cache_file=CACHE_FILE):
+                 cache_file=CACHE_FILE, max_attempts=MAX_ATTEMPTS):
         self.model = model or os.environ.get("OPENAI_MODEL", DEFAULT_MODEL)
+        # A web request (the weekly summary) can't wait through 5 attempts and their back-off.
+        self.max_attempts = max_attempts
         self.temperature = temperature
         self.use_cache = use_cache
         self.cache_file = cache_file
@@ -94,11 +96,11 @@ class LLM:
             args["tools"] = tools
             args["parallel_tool_calls"] = False
 
-        for attempt in range(MAX_ATTEMPTS):
+        for attempt in range(self.max_attempts):
             try:
                 return self._client_or_create().chat.completions.create(**args)
             except retryable as exc:
-                if attempt == MAX_ATTEMPTS - 1:
+                if attempt == self.max_attempts - 1:
                     raise
                 wait = 2 ** attempt * 2
                 print(f"  (model API: {type(exc).__name__}, retrying in {wait}s)")

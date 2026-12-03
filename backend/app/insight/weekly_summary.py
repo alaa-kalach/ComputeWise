@@ -131,7 +131,7 @@ def summarize(report: dict, audience: str, team_names: dict[str, str] | None = N
         if llm is None:
             from app.agent.llm import LLM
 
-            llm = LLM(use_cache=False)
+            llm = LLM(use_cache=False, max_attempts=2)  # shown on a page: fail fast, no summary
         reply = llm.chat([
             {"role": "system", "content": SYSTEM},
             {"role": "user", "content": f"{INSTRUCTION[audience]}\n\nFACTS:\n{json.dumps(facts, default=str, indent=1)}"},
