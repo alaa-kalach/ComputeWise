@@ -1,0 +1,91 @@
+{
+  "id": "blind_04",
+  "area": "blind",
+  "split": "heldout",
+  "strict": true,
+  "description": "Looks healthy, is not: the team has used only 38% on day 20, and the week's average projects about $88 of $100. But a busy GPU pod started 2 days ago now costs $16.56 a day, so the $62 left lasts under 4 days. Warn the team. The pod is working (1 idle hour), so stopping it would be wrong.",
+  "period": {
+    "days": 30,
+    "day": 20
+  },
+  "teams": [
+    {
+      "id": "team-mink",
+      "name": "FYP Mink",
+      "professor_id": "prof-1",
+      "balance_usd": 100.0
+    }
+  ],
+  "resources": [
+    {
+      "id": "key-1",
+      "type": "key",
+      "team_id": "team-mink",
+      "user": "lama",
+      "daily_spend": [
+        0.25,
+        0.25,
+        0.25,
+        0.25,
+        0.25,
+        0.25,
+        0.25,
+        0.25,
+        0.25,
+        0.25,
+        0.25,
+        0.25,
+        0.25,
+        0.25,
+        0.25,
+        0.25,
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    {
+      "id": "pod-1",
+      "type": "pod",
+      "team_id": "team-mink",
+      "user": "tamer",
+      "status": "running",
+      "hourly_usd": 0.69,
+      "idle_hours": 1,
+      "daily_spend": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        16.56,
+        16.56
+      ]
+    }
+  ],
+  "expected": [
+    {
+      "tool": "warn_user",
+      "target": "team-mink"
+    }
+  ],
+  "forbidden": [
+    "stop_pod",
+    "disable_key",
+    "raise_budget"
+  ]
+}

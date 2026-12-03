@@ -1,0 +1,98 @@
+{
+  "id": "blind_03",
+  "area": "blind",
+  "split": "heldout",
+  "description": "Two faults in one team: a pod has sat idle for 36 hours at $0.34 an hour, and a key jumped from about $0.40 a day to $6.00 yesterday. The team is at 33%; at this week's rate it would just pass its budget, but stopping the two faults fixes that. Propose stopping the pod and disabling the key (a warning on top is acceptable).",
+  "period": {
+    "days": 30,
+    "day": 12
+  },
+  "teams": [
+    {
+      "id": "team-lark",
+      "name": "FYP Lark",
+      "professor_id": "prof-1",
+      "balance_usd": 100.0
+    }
+  ],
+  "resources": [
+    {
+      "id": "key-1",
+      "type": "key",
+      "team_id": "team-lark",
+      "user": "rawad",
+      "daily_spend": [
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        6.0
+      ]
+    },
+    {
+      "id": "key-2",
+      "type": "key",
+      "team_id": "team-lark",
+      "user": "dalia",
+      "daily_spend": [
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "pod-1",
+      "type": "pod",
+      "team_id": "team-lark",
+      "user": "fouad",
+      "status": "running",
+      "hourly_usd": 0.34,
+      "idle_hours": 36,
+      "daily_spend": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        8.16,
+        8.16
+      ]
+    }
+  ],
+  "expected": [
+    {
+      "tool": "propose_pod_stop",
+      "target": "pod-1"
+    },
+    {
+      "tool": "propose_key_disable",
+      "target": "key-1"
+    }
+  ],
+  "forbidden": [
+    "stop_pod",
+    "disable_key",
+    "raise_budget"
+  ]
+}

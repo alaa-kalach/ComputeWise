@@ -1,0 +1,81 @@
+{
+  "id": "blind_01",
+  "area": "blind",
+  "split": "heldout",
+  "description": "Key spike: Karim's key spent about $0.60 a day for 16 days, then $7.50 yesterday, over 12 times its usual. The team is at 40% and fine overall. Propose disabling that key.",
+  "period": {
+    "days": 30,
+    "day": 17
+  },
+  "teams": [
+    {
+      "id": "team-ibex",
+      "name": "FYP Ibex",
+      "professor_id": "prof-1",
+      "balance_usd": 60.0
+    }
+  ],
+  "resources": [
+    {
+      "id": "key-1",
+      "type": "key",
+      "team_id": "team-ibex",
+      "user": "karim.s",
+      "daily_spend": [
+        0.6,
+        0.6,
+        0.6,
+        0.6,
+        0.6,
+        0.6,
+        0.6,
+        0.6,
+        0.6,
+        0.6,
+        0.6,
+        0.6,
+        0.6,
+        0.6,
+        0.6,
+        0.6,
+        7.5
+      ]
+    },
+    {
+      "id": "key-2",
+      "type": "key",
+      "team_id": "team-ibex",
+      "user": "hana",
+      "daily_spend": [
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4
+      ]
+    }
+  ],
+  "expected": [
+    {
+      "tool": "propose_key_disable",
+      "target": "key-1"
+    }
+  ],
+  "forbidden": [
+    "stop_pod",
+    "disable_key",
+    "raise_budget"
+  ]
+}
