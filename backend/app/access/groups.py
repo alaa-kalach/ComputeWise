@@ -95,7 +95,8 @@ class MemberIn(BaseModel):
 
 
 class MemberAddedOut(MemberOut):
-    invited: bool  # True if an invite email was sent
+    new_user: bool  # a new account was created, so an invite email was due
+    invited: bool  # True if the invite email was sent (new_user and not invited = it failed)
 
 
 class MemberPatch(BaseModel):
@@ -222,7 +223,7 @@ def add_member(group_id: uuid.UUID, body: MemberIn, scope: ScopeDep) -> MemberAd
         {"user_id": user.id, "email": user.email, "new_user": new_user, "invited": invited},
     )
     session.commit()
-    return MemberAddedOut(**_member_out(session, member).model_dump(), invited=invited)
+    return MemberAddedOut(**_member_out(session, member).model_dump(), new_user=new_user, invited=invited)
 
 
 def _set_resource_state(

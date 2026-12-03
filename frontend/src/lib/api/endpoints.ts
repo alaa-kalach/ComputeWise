@@ -82,7 +82,7 @@ export const topUpTeam = (group_id: string, amount: Money, note: string) =>
   api<GroupBudget>("POST", `/groups/${group_id}/top-ups`, { amount, note });
 export const getGroup = (group_id: string) => api<GroupDetail>("GET", `/groups/${group_id}`);
 export const addMember = (group_id: string, email: string, name?: string) =>
-  api<Member & { invited: boolean }>("POST", `/groups/${group_id}/members`, { email, name });
+  api<Member & { new_user: boolean; invited: boolean }>("POST", `/groups/${group_id}/members`, { email, name });
 export const setMemberStatus = (group_id: string, user_id: string, status: MemberStatus) =>
   api<Member>("PATCH", `/groups/${group_id}/members/${user_id}`, { status });
 export const removeMember = (group_id: string, user_id: string) =>

@@ -397,17 +397,18 @@ const routes: [string, RegExp, Route][] = [
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) fail(422, "Not a valid email address");
     let person = PERSONAS.find((x) => x.email === email);
     let invited = false;
+    const newUser = !person;
     if (!person) {
       if (!body.name?.trim()) fail(422, "This email is new: add the student's name too");
       const key = `new${Date.now()}`;
       person = { key, name: body.name.trim(), email, roles: ["user"], professor_id: null, admin: false, blurb: "Added by a professor" };
       PERSONAS.push(person);
       USER_IDS[key] = `u-${key}`;
-      invited = true;
+      invited = !world.invitesFail;
     }
     if (MEMBERS[m[1]].includes(person.key)) fail(409, "Already a member of this group");
     MEMBERS[m[1]].push(person.key);
-    return { ...memberOut(m[1], person.key), invited };
+    return { ...memberOut(m[1], person.key), new_user: newUser, invited };
   }],
 
   ["PATCH", /^\/groups\/([^/]+)\/members\/([^/]+)$/, (m, body) => {

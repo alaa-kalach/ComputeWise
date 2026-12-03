@@ -100,3 +100,30 @@ describe("Professor dashboard", () => {
     expect(summary.closest("details")).not.toHaveAttribute("open");
   });
 });
+describe("Members: what happened to the invite email", () => {
+  async function addToFirstTeam(email: string, name = "") {
+    await asKarim();
+    await userEvent.click(screen.getAllByRole("button", { name: "Members" })[0]);
+    await userEvent.type(await screen.findByLabelText("Email"), email);
+    if (name) await userEvent.type(screen.getByLabelText("Name"), name);
+    await userEvent.click(screen.getByRole("button", { name: "Add" }));
+  }
+
+  it("a new person: says the invite was emailed", async () => {
+    await addToFirstTeam("new.one@students.example.edu", "New One");
+    expect(await screen.findByText(/New One was added, and an invite was emailed to new\.one@students\.example\.edu/))
+      .toBeInTheDocument();
+  });
+
+  it("a new person whose invite failed: warns, so it isn't silent", async () => {
+    world.invitesFail = true;
+    await addToFirstTeam("new.two@students.example.edu", "New Two");
+    const warning = await screen.findByText(/New Two was added, but the invite email to new\.two@students\.example\.edu couldn't be sent/);
+    expect(warning.closest(".notice")).toHaveClass("notice-warning");
+  });
+
+  it("someone with an account already: no email needed, and says so", async () => {
+    await addToFirstTeam("maya.aoun@students.example.edu");
+    expect(await screen.findByText(/Maya Aoun already had an account, so no email was sent/)).toBeInTheDocument();
+  });
+});

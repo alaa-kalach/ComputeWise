@@ -171,7 +171,8 @@ paths:
                   - {$ref: "#/components/schemas/Member"}
                   - type: object
                     properties:
-                      invited: {type: boolean, description: True if an invite email was sent}
+                      new_user: {type: boolean, description: A new account was created, so an invite email was due}
+                      invited: {type: boolean, description: True if the invite email was sent (new_user and not invited means it failed)}
         "403": {$ref: "#/components/responses/NotAllowed"}
         "404": {$ref: "#/components/responses/NotFound"}
         "409":

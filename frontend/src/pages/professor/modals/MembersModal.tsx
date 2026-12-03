@@ -8,6 +8,21 @@ import type { Group } from "../../../lib/api/types";
 import { usd } from "../../../lib/money";
 import { useAsync } from "../../../lib/useAsync";
 
+/** Tell the professor what happened to the invite email, so a failed one isn't silent. */
+function inviteNote(r: { name: string; email: string; new_user: boolean; invited: boolean }) {
+  if (!r.new_user) {
+    return { kind: "info" as const, text: `${r.name} already had an account, so no email was sent: they can sign in as usual.` };
+  }
+  if (r.invited) {
+    return { kind: "info" as const, text: `${r.name} was added, and an invite was emailed to ${r.email} to set a password.` };
+  }
+  return {
+    kind: "warning" as const,
+    text: `${r.name} was added, but the invite email to ${r.email} couldn't be sent, so they can't sign in yet. `
+      + "Ask your department admin to check the email setup and send the invite again.",
+  };
+}
+
 export function MembersModal({
   open,
   group,
@@ -26,6 +41,8 @@ export function MembersModal({
   const [limit, setLimit] = useState("");
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
+  // What happened to the invite email after the last add (the backend only sends one to a new person).
+  const [added, setAdded] = useState<{ kind: "info" | "warning"; text: string } | null>(null);
 
   const { data, reload } = useAsync(async () => {
     if (!open) return null;
@@ -49,8 +66,13 @@ export function MembersModal({
   };
 
   const add = async () => {
-    const ok = await run("add", "add", () => addMember(group.id, email.trim(), name.trim() || undefined));
-    if (ok) {
+    setAdded(null);
+    let result: Awaited<ReturnType<typeof addMember>> | null = null;
+    const ok = await run("add", "add", async () => {
+      result = await addMember(group.id, email.trim(), name.trim() || undefined);
+    });
+    if (ok && result) {
+      setAdded(inviteNote(result));
       setEmail("");
       setName("");
     }
@@ -142,6 +164,7 @@ export function MembersModal({
           <span className="hint">Only needed if this person doesn't have an account yet; they'll get an invite email.</span>
         </div>
         {errorAt("add")}
+        {added && <Notice kind={added.kind}>{added.text}</Notice>}
         <div className="row">
           <Button variant="primary" disabled={!email.trim()} busy={busy === "add"} onClick={add}>Add</Button>
         </div>

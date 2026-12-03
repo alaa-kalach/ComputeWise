@@ -92,7 +92,7 @@ def test_add_existing_user_from_another_professors_group(client, session, invite
     r = client.post(f"/groups/{FYP2}/members", headers=auth("karim"), json={"email": "Maya.Aoun@students.example.edu"})
     assert r.status_code == 201
     assert r.json() == {"user_id": str(MAYA), "name": "Maya Aoun", "email": "maya.aoun@students.example.edu",
-                        "status": "active", "invited": False}
+                        "status": "active", "new_user": False, "invited": False}
     assert invites == []  # she already has an account
     assert client.post(f"/groups/{FYP2}/members", headers=auth("karim"),
                        json={"email": "maya.aoun@students.example.edu"}).status_code == 409
@@ -105,7 +105,7 @@ def test_add_new_user_creates_account_and_invites(client, session, invites):
 
     r = client.post(f"/groups/{FYP1}/members", headers=auth("karim"),
                     json={"email": "New.Student@students.example.edu", "name": "New Student"})
-    assert r.status_code == 201 and r.json()["invited"] is True
+    assert r.status_code == 201 and r.json()["new_user"] is True and r.json()["invited"] is True
     assert invites == ["new.student@students.example.edu"]
     user = session.exec(select(User).where(User.email == "new.student@students.example.edu")).one()
     assert user.name == "New Student" and user.auth_id is None
@@ -118,7 +118,8 @@ def test_add_new_user_creates_account_and_invites(client, session, invites):
 def test_no_invite_without_service_key(client):
     # The real send_invite with no SUPABASE_SERVICE_ROLE_KEY sends nothing.
     r = client.post(f"/groups/{FYP1}/members", headers=auth("karim"), json={"email": "x@ex.edu", "name": "X"})
-    assert r.status_code == 201 and r.json()["invited"] is False
+    # new_user and not invited: the Members window warns that the email couldn't be sent.
+    assert r.status_code == 201 and r.json()["new_user"] is True and r.json()["invited"] is False
 
 
 @pytest.mark.parametrize("email", ["not-an-email", "a@b", ""])

@@ -98,6 +98,8 @@ export interface World {
   departments: PlatformDepartment[];
   escalations: Escalation[];
   lastSync: string;
+  /** Tests: make every invite email fail, as when the backend has no Supabase key. */
+  invitesFail?: boolean;
   /** Provider accounts, as in the backend seed. Secrets are never kept, not even in the mock. */
   credentials: Credential[];
   ledger: LedgerRow[];
