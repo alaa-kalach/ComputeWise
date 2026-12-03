@@ -13,6 +13,7 @@ from typing import Any, Optional
 
 from fastapi import APIRouter, HTTPException, Query, Response, status
 from pydantic import BaseModel
+from sqlalchemy import or_
 from sqlmodel import select
 
 from app.core.money import money_str
@@ -21,6 +22,7 @@ from app.insight import models as m
 from app.insight import reports as rep
 from app.insight.escalations import InvalidState, PermissionDenied
 from app.insight.wiring import escalation_service, report_service
+from app.models import AuditLog, Group, IssuedResource, User
 from app.models import Notification as NotificationRow
 
 router = APIRouter(tags=["insight"])
@@ -232,3 +234,89 @@ def trend(scope: ScopeDep) -> list[dict]:
     except PermissionDenied as exc:
         raise _forbidden(exc) from None
     return [{"period": x["period"], **{k: _m(x[k]) for k in ("billable", "observed", "unassigned", "total")}} for x in rows]
+
+
+# ====================================================================== recent activity
+# What a professor sees in "Recent activity": only actions worth a line, in plain words.
+# Anything not listed here (syncs, billing fixes, logins) is left out on purpose.
+ACTIVITY_TEXT = {
+    "access_request.create": "A student asked for access",
+    "access_request.approve": "An access request was approved",
+    "access_request.reject": "An access request was rejected",
+    "key.issue": "A key was issued",
+    "key.disable": "A key was disabled",
+    "key.revoke": "A key was revoked",
+    "pod.launch": "A pod was launched",
+    "pod.start": "A pod was started",
+    "pod.stop": "A pod was stopped",
+    "pod.terminate": "A pod was deleted",
+    "pod.stale_warn": "A stopped pod got a warning to save its files",
+    "ledger.adjustment": "A top-up or correction was added to the budget",
+    "budget.update": "The budget was changed",
+    "budget.new_month": "A new month's budget started",
+    "member.add": "A member joined the team",
+    "member.remove": "A member was removed",
+    "member.suspend": "A member was suspended",
+    "member.reactivate": "A member was reactivated",
+    "group.create": "The team was created",
+    "group.rename": "The team was renamed",
+    "escalation.create": "The budget assistant proposed an action",
+    "escalation.approve": "A proposal was approved",
+    "escalation.reject": "A proposal was rejected",
+    "notification.warn": "The team was warned about its budget",
+}
+ACTIVITY_DAYS = 30
+
+
+class ActivityOut(BaseModel):
+    id: uuid.UUID
+    at: datetime
+    text: str
+    group_id: Optional[uuid.UUID] = None
+    team_name: Optional[str] = None
+    by: str  # a person's name, or "the system"
+
+
+@router.get("/activity", response_model=list[ActivityOut])
+def recent_activity(scope: ScopeDep, limit: int = Query(15, ge=1, le=50)) -> list[ActivityOut]:
+    """The latest things that happened to the professor's own teams, newest first.
+    Professors only: the department admin and students get 403."""
+    me = scope.me
+    if me.professor_id is None:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Only professors can see recent activity")
+    session = scope.session
+    teams = {g.id: g.name for g in session.exec(
+        select(Group).where(Group.professor_id == me.professor_id, Group.id.in_(scope.group_ids()))).all()}
+    if not teams:
+        return []
+    gids = [str(g) for g in teams]
+    resource_group = {str(r.id): r.group_id for r in session.exec(
+        select(IssuedResource).where(IssuedResource.group_id.in_(list(teams)))).all()}
+    since = datetime.now(timezone.utc) - timedelta(days=ACTIVITY_DAYS)
+    rows = session.exec(
+        select(AuditLog).where(
+            AuditLog.at >= since,
+            AuditLog.action.in_(list(ACTIVITY_TEXT)),  # type: ignore[attr-defined]
+            or_(
+                (AuditLog.target_type == "group") & (AuditLog.target_id.in_(gids)),  # type: ignore[attr-defined]
+                (AuditLog.target_type == "issued_resource") & (AuditLog.target_id.in_(list(resource_group))),  # type: ignore[attr-defined]
+                AuditLog.details["group_id"].astext.in_(gids),  # type: ignore[index]
+            ),
+        ).order_by(AuditLog.at.desc()).limit(limit)  # type: ignore[attr-defined]
+    ).all()
+    actor_ids = {a.actor_id for a in rows if a.actor_id}
+    names = {u.id: u.name for u in session.exec(select(User).where(User.id.in_(actor_ids))).all()} if actor_ids else {}  # type: ignore[attr-defined]
+    out = []
+    for a in rows:
+        gid = None
+        if a.target_type == "group":
+            gid = uuid.UUID(a.target_id)
+        elif a.target_type == "issued_resource":
+            gid = resource_group.get(a.target_id)
+        if gid is None and (a.details or {}).get("group_id"):
+            gid = uuid.UUID(str(a.details["group_id"]))
+        out.append(ActivityOut(
+            id=a.id, at=_utc(a.at), text=ACTIVITY_TEXT[a.action], group_id=gid,
+            team_name=teams.get(gid) if gid else None,
+            by=names.get(a.actor_id, "someone") if a.actor_id else "the system"))
+    return out

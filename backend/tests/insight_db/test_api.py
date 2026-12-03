@@ -201,3 +201,40 @@ def test_trend_is_for_the_department_only(client):
     assert rows and all(MONEY.match(r["total"]) for r in rows)
     assert [r["period"] for r in rows] == sorted(r["period"] for r in rows)
     assert client.get("/reports/trend", headers=auth("karim")).status_code == 403
+
+
+# ---------------------------------------------------------------- recent activity (professor dashboard)
+def _log(session, action, target_type, target_id, actor=None, details=None):
+    from app.core.audit import write_audit
+
+    write_audit(session, actor, action, target_type, target_id, details or {})
+    session.flush()
+
+
+def test_activity_lists_only_my_teams_newest_first(client, session):
+    _log(session, "pod.stop", "group", FYP1, actor=seed_id("u_karim"))
+    _log(session, "ledger.adjustment", "group", FYP2, actor=seed_id("u_karim"), details={"group_id": str(FYP2)})
+    _log(session, "pod.stop", "group", LAB)  # Rania's team: not mine
+    r = client.get("/activity", headers=auth("karim"))
+    assert r.status_code == 200
+    rows = r.json()
+    # the seed already has some audit events, so look at the two newest rows only
+    assert [x["team_name"] for x in rows[:2]] == ["FYP Team 2", "FYP Team 1"]
+    assert rows[0]["text"].startswith("A top-up") and rows[0]["by"] == "Prof. Karim Nassar"
+    assert all(x["team_name"] != "Research Lab" for x in rows)
+
+
+def test_activity_leaves_out_noise_and_system_is_named(client, session):
+    _log(session, "pod.state_sync", "group", FYP1)
+    _log(session, "notification.warn", "group", FYP1)
+    rows = client.get("/activity", headers=auth("karim")).json()
+    assert rows[0]["text"] == "The team was warned about its budget"  # the newest; pod.state_sync is not shown
+    assert rows[0]["by"] == "the system"
+    from app.insight.api import ACTIVITY_TEXT
+
+    assert all(x["text"] in ACTIVITY_TEXT.values() for x in rows)
+
+
+def test_activity_is_for_professors_only(client, session):
+    assert client.get("/activity", headers=auth("omar")).status_code == 403
+    assert client.get("/activity", headers=auth("dana")).status_code == 403

@@ -651,6 +651,38 @@ paths:
           content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/Escalation"}}}}
         "401": {$ref: "#/components/responses/Unauthorized"}
 
+  /activity:
+    get:
+      tags: [escalations]
+      summary: Recent activity on my teams (professors only)
+      description: |
+        The latest things that happened to the professor's own teams in the last 30 days,
+        newest first, each as one plain sentence (a pod was stopped, a top-up was added,
+        a proposal was approved...). Read from the audit log; syncs and logins are left out.
+        The department admin and students get 403.
+      x-owner: person3
+      parameters:
+        - {name: limit, in: query, required: false, schema: {type: integer, minimum: 1, maximum: 50, default: 15}}
+      responses:
+        "200":
+          description: Activity
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [id, at, text, by]
+                  properties:
+                    id: {type: string, format: uuid}
+                    at: {type: string, format: date-time}
+                    text: {type: string}
+                    group_id: {type: [string, "null"], format: uuid}
+                    team_name: {type: [string, "null"]}
+                    by: {type: string, description: "A person's name, or \"the system\""}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/NotAllowed"}
+
   /escalations/{escalation_id}/approve:
     parameters: [{$ref: "#/components/parameters/EscalationId"}]
     post:
