@@ -167,8 +167,8 @@ def test_a_team_that_crosses_100_percent_has_its_pod_stopped_within_one_sync(ses
     assert resource(session, SARA_FYP1_KEY).status == ResourceStatus.capped
     assert audits(session, "key.cap", SARA_FYP1_KEY)
 
-    (alert,) = [n for n in notifications(session, FYP1) if n.level == "critical"]
-    assert "used all" in alert.message
+    (alert,) = [n for n in notifications(session, FYP1) if n.level == "critical"]  # one message, not two
+    assert "used all" in alert.message and "less than 5 minutes" in alert.message
     assert result.watchdog.pods_stopped == 1 and result.watchdog.keys_capped == 1
 
 
@@ -193,7 +193,21 @@ def test_team_pods_stop_with_less_than_5_minutes_of_them_left(session):
     (stop,) = audits(session, "pod.stop", MAYA_POD)
     assert stop.details["reason"] == "team budget: less than 5 minutes left"
     assert result.watchdog.pods_stopped == 1
-    assert [n.level for n in notifications(session, LAB)] == ["warning"]  # 99.9%: not yet "used all"
+    # 99.9% used: the 80% warning, and the team is told its pod was stopped (not yet "used all").
+    warning, stopped = sorted(notifications(session, LAB), key=lambda n: n.level != "warning")
+    assert warning.level == "warning" and stopped.level == "critical"
+    assert stopped.message == (
+        "Research Lab has less than 5 minutes of budget left ($0.10 of $152.00), so 1 running pod "
+        "was stopped before the budget ran out. Files on their volumes are kept; a top-up from your "
+        "professor lets you start them again."
+    )
+
+
+def test_the_team_is_told_once_not_at_every_sync(session):
+    lab_left(session, "0.10")
+    run_sync(session)
+    run_sync(session)  # the pod is already stopped: nothing new to say
+    assert len([n for n in notifications(session, LAB) if "less than 5 minutes" in n.message]) == 1
 
 
 def test_team_pods_keep_running_with_more_than_5_minutes_left(session):
@@ -222,6 +236,7 @@ def test_the_margin_counts_all_the_teams_running_pods(session):
     assert pod.state is ResourceState.disabled
     assert WORLD.resources[second.external_ref].state is ResourceState.disabled
     assert result.watchdog.pods_stopped == 2
+    assert any("2 running pods were stopped" in n.message for n in notifications(session, LAB))
 
 
 def test_a_user_out_of_his_own_budget_has_only_his_pod_stopped(session):

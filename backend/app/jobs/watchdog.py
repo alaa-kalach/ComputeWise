@@ -20,7 +20,9 @@ person who revoked. Nothing here commits: the sync job (or the revoke endpoint) 
 A provider that is down is skipped and retried on the next sync.
 
 Notifications: one per team per threshold per month. A top-up or correction re-arms them,
-so a team that is topped up and runs out again is told again.
+so a team that is topped up and runs out again is told again. When the team's own budget
+stops pods before 100%, the team is told then, in the same sync ("less than 5 minutes left").
+A student stopped by his own sub-budget is not announced to the team: his pod says why.
 """
 
 from __future__ import annotations
@@ -87,7 +89,7 @@ EXHAUSTED_ACTION = "budget.exhausted"  # 100%
 
 @dataclass
 class WatchdogResult:
-    warnings: int = 0  # notifications sent (80% and 100%)
+    warnings: int = 0  # notifications sent (80%, 100%, and pods stopped before 100%)
     pods_stopped: int = 0
     keys_capped: int = 0
     keys_reopened: int = 0
@@ -297,8 +299,8 @@ def _alert(session: Session, group: Group, team: Totals, status: BudgetStatus, p
     if exhausted:
         message = (
             f"{group.name} has used all of this month's {_usd(team.funded)} budget "
-            f"({_usd(team.spent)} spent). Running pods were stopped and API keys capped "
-            "until next month or a top-up from your professor."
+            f"({_usd(team.spent)} spent). API keys are capped and pods stay stopped (they stop "
+            "when less than 5 minutes of budget is left) until next month or a top-up from your professor."
         )
     else:
         message = (
@@ -310,6 +312,23 @@ def _alert(session: Session, group: Group, team: Totals, status: BudgetStatus, p
         session, None, action, "group", group.id,
         {"period": period, "funded": team.funded, "spent": team.spent, "percent": pct},
     )
+    result.warnings += 1
+
+
+def _pods_stopped_notice(session: Session, group: Group, team: Totals, stopped: int, result: WatchdogResult) -> None:
+    """The team's budget stopped pods before 100%: tell the team now. At 100% the
+    "used all" alert says it already, so nothing is added then."""
+    if stopped == 0 or budget_status(team) is BudgetStatus.exhausted:
+        return
+    pods = "1 running pod was" if stopped == 1 else f"{stopped} running pods were"
+    session.add(Notification(
+        group_id=group.id, level="critical",
+        message=(
+            f"{group.name} has less than 5 minutes of budget left ({_usd(max(team.remaining, ZERO))} "
+            f"of {_usd(team.funded)}), so {pods} stopped before the budget ran out. Files on their "
+            "volumes are kept; a top-up from your professor lets you start them again."
+        ),
+    ))
     result.warnings += 1
 
 
@@ -364,6 +383,7 @@ def enforce_budgets(session: Session, period: str, lookup: Lookup, result: Watch
             if r.provider is Provider.runpod and r.status == ResourceStatus.running and lookup.cut_off_reason(r) is None
         ]
         team_low = runs_out_within_margin(team.remaining, running_pods)
+        stopped_by_team = 0
         for res in resources[group.id]:
             if lookup.cut_off_reason(res) is not None:
                 continue  # sweep_revoked's job
@@ -386,9 +406,11 @@ def enforce_budgets(session: Session, period: str, lookup: Lookup, result: Watch
                         reason = STOP_REASON.format(whose="team" if team_low else "user")
                         stop_pod(session, res, adapter, by="watchdog", reason=reason)
                         result.pods_stopped += 1
+                        stopped_by_team += team_low
             except AdapterError as e:
                 result.errors.append(f"enforce {res.id}: {type(e).__name__}")
                 log.warning("watchdog: could not act on %s (%s)", res.id, type(e).__name__)
+        _pods_stopped_notice(session, group, team, stopped_by_team, result)
 
 
 # ====================================================================== the revoke hook (Person 1's A3)
