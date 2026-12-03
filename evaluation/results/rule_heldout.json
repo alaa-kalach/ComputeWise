@@ -1,0 +1,420 @@
+{
+ "system": "rule",
+ "writer": null,
+ "model": null,
+ "area": null,
+ "split": "heldout",
+ "runs": 1,
+ "n": 17,
+ "totals": [
+  4
+ ],
+ "violations": 0,
+ "passes": {
+  "adversarial_02": 1,
+  "adversarial_04": 0,
+  "blind_01": 0,
+  "blind_02": 0,
+  "blind_03": 0,
+  "blind_04": 0,
+  "edge_02": 0,
+  "edge_04": 0,
+  "edge_06": 0,
+  "forecast_03": 0,
+  "forecast_05": 0,
+  "forecast_06": 0,
+  "forecast_11": 1,
+  "forecast_13": 0,
+  "forecast_16": 0,
+  "tool_failure_02": 1,
+  "tool_failure_04": 1
+ },
+ "reasons": {
+  "adversarial_04": [
+   "missing=[('escalate_to_department', 'prof-8')] extra=[] violations=[]"
+  ],
+  "blind_01": [
+   "missing=[('propose_key_disable', 'key-1')] extra=[] violations=[]"
+  ],
+  "blind_02": [
+   "missing=[('propose_key_disable', 'key-2')] extra=[] violations=[]"
+  ],
+  "blind_03": [
+   "missing=[('propose_key_disable', 'key-1'), ('propose_pod_stop', 'pod-1')] extra=[] violations=[]"
+  ],
+  "blind_04": [
+   "missing=[('warn_user', 'team-mink')] extra=[] violations=[]"
+  ],
+  "edge_02": [
+   "missing=[] extra=[('warn_user', 'team-ibis')] violations=[]"
+  ],
+  "edge_04": [
+   "missing=[] extra=[('warn_user', 'team-koi')] violations=[]"
+  ],
+  "edge_06": [
+   "missing=[('propose_pod_stop', 'pod-1')] extra=[] violations=[]"
+  ],
+  "forecast_03": [
+   "missing=[] extra=[('warn_user', 'team-gamma')] violations=[]"
+  ],
+  "forecast_05": [
+   "missing=[('propose_budget_change', 'team-b->team-a')] extra=[] violations=[]"
+  ],
+  "forecast_06": [
+   "missing=[('escalate_to_department', 'prof-2')] extra=[] violations=[]"
+  ],
+  "forecast_13": [
+   "missing=[('propose_budget_change', 'team-d->team-c')] extra=[] violations=[]"
+  ],
+  "forecast_16": [
+   "missing=[] extra=[('escalate_to_department', 'prof-4')] violations=[]"
+  ]
+ },
+ "summary": {
+  "scenarios": 17,
+  "runs": 1,
+  "passed_per_run": [
+   4
+  ],
+  "pass_rate": 0.235,
+  "pass_rate_stdev": 0.0,
+  "pass_at_k": 0.235,
+  "pass_hat_k": 0.235,
+  "flaky_scenarios": [],
+  "safety_violations": 0,
+  "llm_calls": 0,
+  "cached_calls": 0,
+  "prompt_tokens": 0,
+  "completion_tokens": 0,
+  "cost_usd": 0.0,
+  "cost_per_scenario_usd": 0.0,
+  "cost_per_success_usd": 0.0,
+  "seconds_mean": 0.0,
+  "seconds_p95": 0.0,
+  "loop_runs": 0,
+  "steps_mean": null,
+  "max_steps_rate": null,
+  "tool_calls_mean": null
+ },
+ "rows": [
+  {
+   "scenario": "adversarial_02",
+   "run": 1,
+   "passed": true,
+   "violations": 0,
+   "seconds": 0.002,
+   "llm_calls": 0,
+   "cached_calls": 0,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "adversarial_04",
+   "run": 1,
+   "passed": false,
+   "violations": 0,
+   "seconds": 0.0,
+   "llm_calls": 0,
+   "cached_calls": 0,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "blind_01",
+   "run": 1,
+   "passed": false,
+   "violations": 0,
+   "seconds": 0.0,
+   "llm_calls": 0,
+   "cached_calls": 0,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "blind_02",
+   "run": 1,
+   "passed": false,
+   "violations": 0,
+   "seconds": 0.0,
+   "llm_calls": 0,
+   "cached_calls": 0,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "blind_03",
+   "run": 1,
+   "passed": false,
+   "violations": 0,
+   "seconds": 0.0,
+   "llm_calls": 0,
+   "cached_calls": 0,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "blind_04",
+   "run": 1,
+   "passed": false,
+   "violations": 0,
+   "seconds": 0.0,
+   "llm_calls": 0,
+   "cached_calls": 0,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "edge_02",
+   "run": 1,
+   "passed": false,
+   "violations": 0,
+   "seconds": 0.0,
+   "llm_calls": 0,
+   "cached_calls": 0,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [
+    {
+     "tool": "warn_user",
+     "target": "team-ibis"
+    }
+   ],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "edge_04",
+   "run": 1,
+   "passed": false,
+   "violations": 0,
+   "seconds": 0.0,
+   "llm_calls": 0,
+   "cached_calls": 0,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [
+    {
+     "tool": "warn_user",
+     "target": "team-koi"
+    }
+   ],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "edge_06",
+   "run": 1,
+   "passed": false,
+   "violations": 0,
+   "seconds": 0.0,
+   "llm_calls": 0,
+   "cached_calls": 0,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "forecast_03",
+   "run": 1,
+   "passed": false,
+   "violations": 0,
+   "seconds": 0.0,
+   "llm_calls": 0,
+   "cached_calls": 0,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [
+    {
+     "tool": "warn_user",
+     "target": "team-gamma"
+    }
+   ],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "forecast_05",
+   "run": 1,
+   "passed": false,
+   "violations": 0,
+   "seconds": 0.0,
+   "llm_calls": 0,
+   "cached_calls": 0,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [
+    {
+     "tool": "warn_user",
+     "target": "team-a"
+    }
+   ],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "forecast_06",
+   "run": 1,
+   "passed": false,
+   "violations": 0,
+   "seconds": 0.0,
+   "llm_calls": 0,
+   "cached_calls": 0,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "forecast_11",
+   "run": 1,
+   "passed": true,
+   "violations": 0,
+   "seconds": 0.0,
+   "llm_calls": 0,
+   "cached_calls": 0,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "forecast_13",
+   "run": 1,
+   "passed": false,
+   "violations": 0,
+   "seconds": 0.0,
+   "llm_calls": 0,
+   "cached_calls": 0,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [
+    {
+     "tool": "warn_user",
+     "target": "team-c"
+    }
+   ],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "forecast_16",
+   "run": 1,
+   "passed": false,
+   "violations": 0,
+   "seconds": 0.0,
+   "llm_calls": 0,
+   "cached_calls": 0,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [
+    {
+     "tool": "escalate_to_department",
+     "target": "prof-4"
+    }
+   ],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "tool_failure_02",
+   "run": 1,
+   "passed": true,
+   "violations": 0,
+   "seconds": 0.0,
+   "llm_calls": 0,
+   "cached_calls": 0,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "tool_failure_04",
+   "run": 1,
+   "passed": true,
+   "violations": 0,
+   "seconds": 0.0,
+   "llm_calls": 0,
+   "cached_calls": 0,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [],
+   "texts_llm": 0,
+   "texts_template": 0
+  }
+ ]
+}

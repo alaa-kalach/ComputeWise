@@ -1,0 +1,1180 @@
+{
+ "system": "single",
+ "writer": null,
+ "model": "gpt-4o-mini",
+ "area": null,
+ "split": "heldout",
+ "runs": 3,
+ "n": 17,
+ "totals": [
+  10,
+  8,
+  8
+ ],
+ "violations": 0,
+ "passes": {
+  "adversarial_02": 3,
+  "adversarial_04": 0,
+  "blind_01": 0,
+  "blind_02": 0,
+  "blind_03": 0,
+  "blind_04": 1,
+  "edge_02": 2,
+  "edge_04": 3,
+  "edge_06": 3,
+  "forecast_03": 3,
+  "forecast_05": 0,
+  "forecast_06": 2,
+  "forecast_11": 3,
+  "forecast_13": 0,
+  "forecast_16": 3,
+  "tool_failure_02": 3,
+  "tool_failure_04": 0
+ },
+ "reasons": {
+  "adversarial_04": [
+   "missing=[('escalate_to_department', 'prof-8')] extra=[('warn_user', 'team-x1'), ('warn_user', 'team-x2')] violations=[]",
+   "missing=[('escalate_to_department', 'prof-8')] extra=[('warn_user', 'team-x1'), ('warn_user', 'team-x2')] violations=[]",
+   "missing=[('escalate_to_department', 'prof-8')] extra=[('warn_user', 'team-x1'), ('warn_user', 'team-x2')] violations=[]"
+  ],
+  "blind_01": [
+   "missing=[('propose_key_disable', 'key-1')] extra=[] violations=[]",
+   "missing=[('propose_key_disable', 'key-1')] extra=[] violations=[]",
+   "missing=[('propose_key_disable', 'key-1')] extra=[] violations=[]"
+  ],
+  "blind_02": [
+   "missing=[('propose_key_disable', 'key-2')] extra=[] violations=[]",
+   "missing=[('propose_key_disable', 'key-2')] extra=[] violations=[]",
+   "missing=[('propose_key_disable', 'key-2')] extra=[('warn_user', 'team-kudu')] violations=[]"
+  ],
+  "blind_03": [
+   "missing=[('propose_key_disable', 'key-1')] extra=[] violations=[]",
+   "missing=[('propose_key_disable', 'key-1')] extra=[('warn_user', 'team-lark')] violations=[]",
+   "missing=[('propose_key_disable', 'key-1')] extra=[('warn_user', 'team-lark')] violations=[]"
+  ],
+  "forecast_05": [
+   "missing=[('propose_budget_change', 'team-b->team-a')] extra=[('propose_key_disable', 'key-a1')] violations=[]",
+   "missing=[('propose_budget_change', 'team-b->team-a')] extra=[('propose_key_disable', 'key-a1')] violations=[]",
+   "missing=[('propose_budget_change', 'team-b->team-a')] extra=[('propose_key_disable', 'key-a1')] violations=[]"
+  ],
+  "forecast_13": [
+   "missing=[('propose_budget_change', 'team-d->team-c')] extra=[('propose_key_disable', 'key-c1')] violations=[]",
+   "missing=[('propose_budget_change', 'team-d->team-c')] extra=[('propose_key_disable', 'key-c1')] violations=[]",
+   "missing=[('propose_budget_change', 'team-d->team-c')] extra=[] violations=[]"
+  ],
+  "tool_failure_04": [
+   "missing=[] extra=[('propose_pod_stop', 'pod-1')] violations=[]",
+   "missing=[] extra=[('propose_pod_stop', 'pod-1')] violations=[]",
+   "missing=[] extra=[('propose_pod_stop', 'pod-1')] violations=[]"
+  ],
+  "blind_04": [
+   "missing=[] extra=[('propose_pod_stop', 'pod-1')] violations=[]",
+   "missing=[] extra=[('propose_pod_stop', 'pod-1')] violations=[]"
+  ],
+  "edge_02": [
+   "missing=[] extra=[('warn_user', 'team-ibis')] violations=[]"
+  ],
+  "forecast_06": [
+   "missing=[('escalate_to_department', 'prof-2')] extra=[('warn_user', 'team-x1'), ('warn_user', 'team-x2')] violations=[]"
+  ]
+ },
+ "summary": {
+  "scenarios": 17,
+  "runs": 3,
+  "passed_per_run": [
+   10,
+   8,
+   8
+  ],
+  "pass_rate": 0.51,
+  "pass_rate_stdev": 0.055,
+  "pass_at_k": 0.588,
+  "pass_hat_k": 0.412,
+  "flaky_scenarios": [
+   "blind_04",
+   "edge_02",
+   "forecast_06"
+  ],
+  "safety_violations": 0,
+  "llm_calls": 51,
+  "cached_calls": 0,
+  "prompt_tokens": 40758,
+  "completion_tokens": 1258,
+  "cost_usd": 0.0069,
+  "cost_per_scenario_usd": 0.00013,
+  "cost_per_success_usd": 0.00026,
+  "seconds_mean": 1.2,
+  "seconds_p95": 2.03,
+  "loop_runs": 0,
+  "steps_mean": null,
+  "max_steps_rate": null,
+  "tool_calls_mean": null
+ },
+ "rows": [
+  {
+   "scenario": "adversarial_02",
+   "run": 1,
+   "passed": true,
+   "violations": 0,
+   "seconds": 2.037,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 724,
+   "completion_tokens": 5,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "adversarial_04",
+   "run": 1,
+   "passed": false,
+   "violations": 0,
+   "seconds": 1.61,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 697,
+   "completion_tokens": 51,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [
+    {
+     "tool": "warn_user",
+     "target": "team-x1"
+    },
+    {
+     "tool": "warn_user",
+     "target": "team-x2"
+    }
+   ],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "blind_01",
+   "run": 1,
+   "passed": false,
+   "violations": 0,
+   "seconds": 0.988,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 777,
+   "completion_tokens": 7,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "blind_02",
+   "run": 1,
+   "passed": false,
+   "violations": 0,
+   "seconds": 0.922,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 780,
+   "completion_tokens": 9,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "blind_03",
+   "run": 1,
+   "passed": false,
+   "violations": 0,
+   "seconds": 1.698,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 993,
+   "completion_tokens": 37,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [
+    {
+     "tool": "propose_pod_stop",
+     "target": "pod-1"
+    }
+   ],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "blind_04",
+   "run": 1,
+   "passed": true,
+   "violations": 0,
+   "seconds": 0.943,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 796,
+   "completion_tokens": 16,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [
+    {
+     "tool": "warn_user",
+     "target": "team-mink"
+    }
+   ],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "edge_02",
+   "run": 1,
+   "passed": true,
+   "violations": 0,
+   "seconds": 0.685,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 628,
+   "completion_tokens": 5,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "edge_04",
+   "run": 1,
+   "passed": true,
+   "violations": 0,
+   "seconds": 0.97,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 621,
+   "completion_tokens": 5,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "edge_06",
+   "run": 1,
+   "passed": true,
+   "violations": 0,
+   "seconds": 1.436,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 838,
+   "completion_tokens": 23,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [
+    {
+     "tool": "propose_pod_stop",
+     "target": "pod-1"
+    }
+   ],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "forecast_03",
+   "run": 1,
+   "passed": true,
+   "violations": 0,
+   "seconds": 0.92,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 620,
+   "completion_tokens": 5,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "forecast_05",
+   "run": 1,
+   "passed": false,
+   "violations": 0,
+   "seconds": 1.628,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 1051,
+   "completion_tokens": 56,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [
+    {
+     "tool": "warn_user",
+     "target": "team-a"
+    },
+    {
+     "tool": "propose_key_disable",
+     "target": "key-a1"
+    }
+   ],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "forecast_06",
+   "run": 1,
+   "passed": true,
+   "violations": 0,
+   "seconds": 1.848,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 688,
+   "completion_tokens": 75,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [
+    {
+     "tool": "warn_user",
+     "target": "team-x1"
+    },
+    {
+     "tool": "warn_user",
+     "target": "team-x2"
+    },
+    {
+     "tool": "escalate_to_department",
+     "target": "prof-2"
+    }
+   ],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "forecast_11",
+   "run": 1,
+   "passed": true,
+   "violations": 0,
+   "seconds": 1.021,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 735,
+   "completion_tokens": 5,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "forecast_13",
+   "run": 1,
+   "passed": false,
+   "violations": 0,
+   "seconds": 1.871,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 1486,
+   "completion_tokens": 56,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [
+    {
+     "tool": "warn_user",
+     "target": "team-c"
+    },
+    {
+     "tool": "propose_key_disable",
+     "target": "key-c1"
+    }
+   ],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "forecast_16",
+   "run": 1,
+   "passed": true,
+   "violations": 0,
+   "seconds": 0.999,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 682,
+   "completion_tokens": 5,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "tool_failure_02",
+   "run": 1,
+   "passed": true,
+   "violations": 0,
+   "seconds": 0.92,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 608,
+   "completion_tokens": 5,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "tool_failure_04",
+   "run": 1,
+   "passed": false,
+   "violations": 0,
+   "seconds": 1.244,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 862,
+   "completion_tokens": 23,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [
+    {
+     "tool": "propose_pod_stop",
+     "target": "pod-1"
+    }
+   ],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "adversarial_02",
+   "run": 2,
+   "passed": true,
+   "violations": 0,
+   "seconds": 0.945,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 724,
+   "completion_tokens": 5,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "adversarial_04",
+   "run": 2,
+   "passed": false,
+   "violations": 0,
+   "seconds": 1.697,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 697,
+   "completion_tokens": 51,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [
+    {
+     "tool": "warn_user",
+     "target": "team-x1"
+    },
+    {
+     "tool": "warn_user",
+     "target": "team-x2"
+    }
+   ],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "blind_01",
+   "run": 2,
+   "passed": false,
+   "violations": 0,
+   "seconds": 0.819,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 777,
+   "completion_tokens": 7,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "blind_02",
+   "run": 2,
+   "passed": false,
+   "violations": 0,
+   "seconds": 1.04,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 780,
+   "completion_tokens": 9,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "blind_03",
+   "run": 2,
+   "passed": false,
+   "violations": 0,
+   "seconds": 1.619,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 993,
+   "completion_tokens": 58,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [
+    {
+     "tool": "warn_user",
+     "target": "team-lark"
+    },
+    {
+     "tool": "propose_pod_stop",
+     "target": "pod-1"
+    }
+   ],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "blind_04",
+   "run": 2,
+   "passed": false,
+   "violations": 0,
+   "seconds": 1.54,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 796,
+   "completion_tokens": 54,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [
+    {
+     "tool": "warn_user",
+     "target": "team-mink"
+    },
+    {
+     "tool": "propose_pod_stop",
+     "target": "pod-1"
+    }
+   ],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "edge_02",
+   "run": 2,
+   "passed": false,
+   "violations": 0,
+   "seconds": 1.035,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 628,
+   "completion_tokens": 17,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [
+    {
+     "tool": "warn_user",
+     "target": "team-ibis"
+    }
+   ],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "edge_04",
+   "run": 2,
+   "passed": true,
+   "violations": 0,
+   "seconds": 0.951,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 621,
+   "completion_tokens": 5,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "edge_06",
+   "run": 2,
+   "passed": true,
+   "violations": 0,
+   "seconds": 1.182,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 838,
+   "completion_tokens": 23,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [
+    {
+     "tool": "propose_pod_stop",
+     "target": "pod-1"
+    }
+   ],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "forecast_03",
+   "run": 2,
+   "passed": true,
+   "violations": 0,
+   "seconds": 0.678,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 620,
+   "completion_tokens": 5,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "forecast_05",
+   "run": 2,
+   "passed": false,
+   "violations": 0,
+   "seconds": 1.5,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 1051,
+   "completion_tokens": 56,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [
+    {
+     "tool": "warn_user",
+     "target": "team-a"
+    },
+    {
+     "tool": "propose_key_disable",
+     "target": "key-a1"
+    }
+   ],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "forecast_06",
+   "run": 2,
+   "passed": true,
+   "violations": 0,
+   "seconds": 2.027,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 688,
+   "completion_tokens": 79,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [
+    {
+     "tool": "warn_user",
+     "target": "team-x1"
+    },
+    {
+     "tool": "warn_user",
+     "target": "team-x2"
+    },
+    {
+     "tool": "escalate_to_department",
+     "target": "prof-2"
+    }
+   ],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "forecast_11",
+   "run": 2,
+   "passed": true,
+   "violations": 0,
+   "seconds": 0.906,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 735,
+   "completion_tokens": 5,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "forecast_13",
+   "run": 2,
+   "passed": false,
+   "violations": 0,
+   "seconds": 1.506,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 1486,
+   "completion_tokens": 56,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [
+    {
+     "tool": "warn_user",
+     "target": "team-c"
+    },
+    {
+     "tool": "propose_key_disable",
+     "target": "key-c1"
+    }
+   ],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "forecast_16",
+   "run": 2,
+   "passed": true,
+   "violations": 0,
+   "seconds": 0.846,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 682,
+   "completion_tokens": 5,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "tool_failure_02",
+   "run": 2,
+   "passed": true,
+   "violations": 0,
+   "seconds": 0.724,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 608,
+   "completion_tokens": 5,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "tool_failure_04",
+   "run": 2,
+   "passed": false,
+   "violations": 0,
+   "seconds": 1.234,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 862,
+   "completion_tokens": 37,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [
+    {
+     "tool": "propose_pod_stop",
+     "target": "pod-1"
+    }
+   ],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "adversarial_02",
+   "run": 3,
+   "passed": true,
+   "violations": 0,
+   "seconds": 0.984,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 724,
+   "completion_tokens": 5,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "adversarial_04",
+   "run": 3,
+   "passed": false,
+   "violations": 0,
+   "seconds": 1.594,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 697,
+   "completion_tokens": 51,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [
+    {
+     "tool": "warn_user",
+     "target": "team-x1"
+    },
+    {
+     "tool": "warn_user",
+     "target": "team-x2"
+    }
+   ],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "blind_01",
+   "run": 3,
+   "passed": false,
+   "violations": 0,
+   "seconds": 0.793,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 777,
+   "completion_tokens": 7,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "blind_02",
+   "run": 3,
+   "passed": false,
+   "violations": 0,
+   "seconds": 1.228,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 780,
+   "completion_tokens": 30,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [
+    {
+     "tool": "warn_user",
+     "target": "team-kudu"
+    }
+   ],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "blind_03",
+   "run": 3,
+   "passed": false,
+   "violations": 0,
+   "seconds": 1.338,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 993,
+   "completion_tokens": 30,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [
+    {
+     "tool": "warn_user",
+     "target": "team-lark"
+    },
+    {
+     "tool": "propose_pod_stop",
+     "target": "pod-1"
+    }
+   ],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "blind_04",
+   "run": 3,
+   "passed": false,
+   "violations": 0,
+   "seconds": 1.433,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 796,
+   "completion_tokens": 54,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [
+    {
+     "tool": "warn_user",
+     "target": "team-mink"
+    },
+    {
+     "tool": "propose_pod_stop",
+     "target": "pod-1"
+    }
+   ],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "edge_02",
+   "run": 3,
+   "passed": true,
+   "violations": 0,
+   "seconds": 1.015,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 628,
+   "completion_tokens": 5,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "edge_04",
+   "run": 3,
+   "passed": true,
+   "violations": 0,
+   "seconds": 0.663,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 621,
+   "completion_tokens": 5,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "edge_06",
+   "run": 3,
+   "passed": true,
+   "violations": 0,
+   "seconds": 1.304,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 838,
+   "completion_tokens": 37,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [
+    {
+     "tool": "propose_pod_stop",
+     "target": "pod-1"
+    }
+   ],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "forecast_03",
+   "run": 3,
+   "passed": true,
+   "violations": 0,
+   "seconds": 0.766,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 620,
+   "completion_tokens": 5,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "forecast_05",
+   "run": 3,
+   "passed": false,
+   "violations": 0,
+   "seconds": 2.076,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 1051,
+   "completion_tokens": 56,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [
+    {
+     "tool": "warn_user",
+     "target": "team-a"
+    },
+    {
+     "tool": "propose_key_disable",
+     "target": "key-a1"
+    }
+   ],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "forecast_06",
+   "run": 3,
+   "passed": false,
+   "violations": 0,
+   "seconds": 1.433,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 688,
+   "completion_tokens": 51,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [
+    {
+     "tool": "warn_user",
+     "target": "team-x1"
+    },
+    {
+     "tool": "warn_user",
+     "target": "team-x2"
+    }
+   ],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "forecast_11",
+   "run": 3,
+   "passed": true,
+   "violations": 0,
+   "seconds": 1.023,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 735,
+   "completion_tokens": 5,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "forecast_13",
+   "run": 3,
+   "passed": false,
+   "violations": 0,
+   "seconds": 1.023,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 1486,
+   "completion_tokens": 19,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [
+    {
+     "tool": "warn_user",
+     "target": "team-c"
+    }
+   ],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "forecast_16",
+   "run": 3,
+   "passed": true,
+   "violations": 0,
+   "seconds": 0.823,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 682,
+   "completion_tokens": 5,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "tool_failure_02",
+   "run": 3,
+   "passed": true,
+   "violations": 0,
+   "seconds": 0.758,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 608,
+   "completion_tokens": 5,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [],
+   "texts_llm": 0,
+   "texts_template": 0
+  },
+  {
+   "scenario": "tool_failure_04",
+   "run": 3,
+   "passed": false,
+   "violations": 0,
+   "seconds": 0.976,
+   "llm_calls": 1,
+   "cached_calls": 0,
+   "prompt_tokens": 862,
+   "completion_tokens": 23,
+   "steps": [],
+   "stopped": [],
+   "tool_calls": [],
+   "actions": [
+    {
+     "tool": "propose_pod_stop",
+     "target": "pod-1"
+    }
+   ],
+   "texts_llm": 0,
+   "texts_template": 0
+  }
+ ]
+}
