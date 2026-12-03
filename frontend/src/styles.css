@@ -63,7 +63,8 @@ body {
   background: var(--bg);
   color: var(--ink);
   font: 400 15px/1.55 var(--font);
-  font-variant-numeric: tabular-nums;
+  /* No tabular-nums here or below: in Schibsted Grotesk it also widens . , : ; to a digit's
+     width, which put gaps in every sentence and amount ("you .", "$0 . 00"). */
   -webkit-font-smoothing: antialiased;
 }
 h1, h2, h3, p { margin: 0; }
@@ -406,7 +407,7 @@ dialog.modal::backdrop { background: rgba(14, 22, 30, 0.45); }
 .table thead th { border-top: 0; font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
 .table tbody th { font-weight: 600; }
 .table tfoot th, .table tfoot td { border-top: 2px solid var(--line-strong); font-weight: 700; }
-.table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.table .num { text-align: right; white-space: nowrap; }
 .table .actions { text-align: right; white-space: nowrap; }
 .table .actions .btn + .btn { margin-left: var(--s1); }
 
@@ -421,8 +422,8 @@ dialog.modal::backdrop { background: rgba(14, 22, 30, 0.45); }
 .chart-plot { position: relative; }
 .chart-plot svg { display: block; max-width: 100%; }
 .chart .grid { stroke: var(--line); stroke-width: 1; }
-.chart .tick { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
-.chart .value { fill: var(--ink); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.chart .tick { fill: var(--muted); font-size: 11px; }
+.chart .value { fill: var(--ink); font-size: 12px; font-weight: 600; }
 .chart .seg-billable { fill: var(--series-billable); }
 .chart .seg-observed { fill: var(--series-observed); }
 .chart .seg-unassigned { fill: var(--series-unassigned); }
@@ -436,7 +437,7 @@ dialog.modal::backdrop { background: rgba(14, 22, 30, 0.45); }
 .tooltip-right { transform: translateX(24px); }
 .tooltip-left { transform: translateX(calc(-100% - 24px)); }
 .tooltip-title { font-weight: 600; }
-.tooltip-row { display: flex; align-items: center; gap: var(--s2); font-variant-numeric: tabular-nums; }
+.tooltip-row { display: flex; align-items: center; gap: var(--s2); }
 .tooltip-row .grow { flex: 1; }
 .tooltip-total { border-top: 1px solid var(--line); padding-top: 4px; }
 @media (forced-colors: active) {
@@ -450,7 +451,7 @@ dialog.modal::backdrop { background: rgba(14, 22, 30, 0.45); }
 /* C6: department accounts and the wireframe extras */
 .panel h3 .grow { flex: 1; min-width: 0; }
 .gauge-split { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--s4); font-size: 15px; margin-top: 2px; }
-.gauge-split b { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+.gauge-split b { font-weight: 700; text-align: right; }
 .ceiling-use { display: grid; gap: 2px; margin-top: 4px; max-width: 140px; }
 .ceiling-use[data-level="low"] .usage > span { background: var(--low); }
 .ceiling-use[data-level="out"] .usage > span { background: var(--out); }
