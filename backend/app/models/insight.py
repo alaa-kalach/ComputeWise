@@ -1,7 +1,8 @@
-"""Agent escalations, team notifications (A6), and the log of every email sent (task 11)."""
+"""Agent escalations, team notifications (A6), the log of every email sent (task 11), and the
+weekly summaries the LLM wrote (task 7)."""
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
 import sqlalchemy as sa
@@ -73,3 +74,25 @@ class EmailLog(SQLModel, table=True):
     attempts: int = Field(default=0)
     error: str | None = Field(default=None, max_length=300)
     created_at: datetime = created_at_field()
+
+
+class WeeklySummary(SQLModel, table=True):
+    """The LLM's summary of one week's report for one department or one professor (task 7).
+    Kept so the page and the weekly email reuse one text instead of calling the model each time.
+    text is NULL when there is no summary (the number check failed, the model was down, or
+    there was no spend); `why` says which, and a failed one is tried again after an hour."""
+
+    __tablename__ = "weekly_summaries"
+    __table_args__ = (
+        sa.UniqueConstraint("week_start", "audience", "owner_id"),
+        sa.CheckConstraint("audience IN ('department', 'professor')", name="audience_valid"),
+    )
+
+    id: uuid.UUID = id_field()
+    week_start: date = Field(sa_type=sa.Date)  # a Monday
+    audience: str = Field(max_length=20)
+    owner_id: uuid.UUID  # a departments.id or a professors.id, depending on audience
+    text: str | None = Field(default=None, sa_type=sa.Text)
+    why: str | None = Field(default=None, max_length=100)
+    tokens: int = Field(default=0)
+    created_at: datetime = created_at_field()  # when it was written (or last tried)

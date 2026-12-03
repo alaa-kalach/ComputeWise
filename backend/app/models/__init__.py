@@ -19,7 +19,7 @@ from app.models.base import (
 )
 from app.models.budget import BudgetPolicy, LedgerEntry
 from app.models.credentials import CredentialGrant, ProfessorProviderBinding, ProviderCredential
-from app.models.insight import EmailLog, Escalation, Notification
+from app.models.insight import EmailLog, Escalation, Notification, WeeklySummary
 from app.models.org import Department, DepartmentAdmin, Group, GroupMember, PlatformAdmin, Professor, User
 
 # Tables a trigger keeps append-only (see the initial migration).
@@ -55,4 +55,5 @@ __all__ = [
     "ScopeType",
     "UsageSnapshot",
     "User",
+    "WeeklySummary",
 ]
