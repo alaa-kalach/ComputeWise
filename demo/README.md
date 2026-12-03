@@ -1,6 +1,6 @@
 # Demo scenarios (B9)
 
-Three scenarios, each under 2 minutes. Run them on the deployed app.
+Four scenarios, each under 3 minutes. Run them on the deployed app.
 Open three browser windows (or profiles): **Department admin**, **Professor**, **Student**.
 
 Before the demo:
@@ -78,3 +78,60 @@ curl -X POST "$API/jobs/rollover" -H "X-Job-Secret: $JOB_SECRET"
 
 Backup if the live data isn't ready: `cd backend && pytest -v tests/jobs/test_rollover.py`
 (shows "$50 unused in month 1 is $100 in month 2" and "running it twice adds nothing").
+
+---
+## 4. Ask the analyst, and a pod left stopped for weeks (~3 min)
+
+Shows: a professor gets answers from the real numbers (read-only), and a forgotten stopped pod is
+warned about, then proposed for deletion. Nothing is deleted until the professor approves.
+
+**Part A: the chat (live, about 1.5 min).** Sign in as the professor (Karim), open **Ask analyst**
+and click the three examples one after another:
+
+| # | Question (click the example) | What the audience sees |
+|---|---|---|
+| 1 | Who stopped pods in my teams this month, and why? | Which pod was stopped, by whom, and the reason, from the audit trail |
+| 2 | Which of my teams is running low, and why? | FYP Team 2 past 80%, with what is left |
+| 3 | What top-ups did I make last month, and why? | Says that none were made (a monthly allocation is not a top-up) |
+
+Under each answer the chat names the tools it looked at. Point to say: it can only read; if you ask it
+to change something, it gives the steps instead of doing it. The department admin's chat has its own
+three examples (spend per professor, who is near the ceiling, which accounts pay the most).
+
+**Part B: the long-stopped pod (about 1.5 min).** A stopped pod keeps its disk, and the disk is
+billed. Each sync checks every stopped pod:
+
+| Stopped for | What happens |
+|---|---|
+| 23 days | The team is told, naming the student: start the pod and save your files from `/workspace` |
+| 30 days | The professor gets a proposal to delete the pod. Approve = the pod is terminated. Reject = nothing happens and it is not asked again |
+
+It is rule-based on purpose: whether someone's files may be deleted must not depend on a model.
+We cannot wait 23 days on stage, so show it the same way as scenario 3, with the test that moves the clock:
+
+```bash
+cd backend && pytest -v tests/jobs/test_stale_pods.py
+```
+
+It shows: nothing before 23 days, one warning at 23 days, one deletion proposal at 30 days, a pod that
+was started again is not deleted, and another professor cannot approve it.
+
+Say: only a person terminates a pod (D3); the watchdog only stops.
+
+---
+## What changed in the last week (fixes 1 to 5)
+
+Each one is one sentence to say, with the decision that records it in `docs/decisions.md`.
+
+1. **Pods stop 5 minutes early (D4).** The sync only runs every 5 minutes, so waiting for 100% let pods
+   overrun. Pods now stop when less than 5 minutes of them is left, and the team is told.
+2. **Launch check counts running pods (D16).** A new pod can't be paid with money a running pod is about
+   to spend, and two launches at the same moment can't both pass.
+3. **Stale sync (D23).** If no sync finished in 15 minutes, the department and professor pages show a red
+   banner, and pod launches and starts are refused. It appears on its own whenever 15 minutes pass without a sync, and goes away after the next **Sync now**.
+4. **Key split (D22).** Past 80% of a team's budget, what is left is shared equally between its live
+   OpenRouter keys, so one key can't spend it all.
+5. **Account balances.** Every hour the system reads the real balance of each department account and warns
+   the department if the budgets handed out are bigger than the money. The balance is shown in the
+   department's Credentials section.
+
