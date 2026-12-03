@@ -32,11 +32,15 @@ const section = (name: string) =>
   screen.getByRole("heading", { name }).closest("section") as HTMLElement;
 
 describe("Professor dashboard", () => {
-  it("lists the latest changes to his teams under Recent activity", async () => {
+  it("lists the latest changes to his teams under Recent activity, folded until opened", async () => {
     await asKarim();
-    await screen.findByRole("heading", { name: "Recent activity" });
-    const list = within(section("Recent activity"));
-    expect(list.getAllByText("A pod was stopped").length).toBeGreaterThan(0);
+    const summary = screen.getByText("Recent activity");
+    const fold = summary.closest("details") as HTMLDetailsElement;
+    expect(fold.open).toBe(false); // folded like Last week's report, so it doesn't fill the page
+    await userEvent.click(summary);
+    expect(fold.open).toBe(true);
+    const list = within(fold);
+    expect((await list.findAllByText("A pod was stopped")).length).toBeGreaterThan(0);
     expect(list.getAllByText(/FYP Team 1/).length).toBeGreaterThan(0);
   });
 

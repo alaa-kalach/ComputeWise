@@ -660,6 +660,9 @@ dialog.modal::backdrop { background: rgba(14, 22, 30, 0.45); }
 .prof-fold > summary { padding: var(--s4) var(--s5); cursor: pointer; font-weight: 700; font-size: 17px; }
 .prof-fold[open] > summary { border-bottom: 1px solid var(--line); }
 .prof-fold > .group { border-top: 0; padding: var(--s4) var(--s5) var(--s5); }
+.activity-fold-body { padding: var(--s3) var(--s5) var(--s5); }
+.activity-fold-body > .muted { margin: 0 0 var(--s3); }
+.activity-fold + .prof-fold { margin-top: var(--s4); }  /* the two folds sit close together */
 
 /* Tablets and phones. */
 @media (max-width: 860px) {
