@@ -37,6 +37,14 @@ class Settings(BaseSettings):
     # link back here (it must also be in Supabase > Authentication > URL Configuration >
     # Redirect URLs). Empty = Supabase uses its Site URL.
     app_url: str = ""
+    # ---- Email (task 11): the provider's SMTP server, also used by Supabase (task 33) ----
+    # Empty SMTP_HOST or EMAIL_FROM = no email is sent (see app/email/sender.py).
+    smtp_host: str = ""
+    smtp_port: int = 587  # 587 = STARTTLS, 465 = SSL
+    smtp_user: str = ""
+    smtp_password: str = ""
+    email_from: str = ""  # the sender address, verified with the provider
+    email_from_name: str = "ComputeWise"
     # Shared secret for the job endpoints (/jobs/sync, /jobs/rollover). pg_cron sends it in
     # the X-Job-Secret header. Empty = the job endpoints refuse every call.
     job_secret: str = ""

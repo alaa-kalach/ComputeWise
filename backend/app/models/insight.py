@@ -1,4 +1,4 @@
-"""Agent escalations and team notifications (A6)."""
+"""Agent escalations, team notifications (A6), and the log of every email sent (task 11)."""
 
 import uuid
 from datetime import datetime
@@ -50,4 +50,26 @@ class Notification(SQLModel, table=True):
     message: str = Field(sa_type=sa.Text)
     level: str = Field(default="warning", max_length=20)
     read: bool = Field(default=False, sa_column_kwargs={"server_default": sa.false()})
+    created_at: datetime = created_at_field()
+
+
+class EmailLog(SQLModel, table=True):
+    """One row per email the app tried to send: the weekly reports and the test email.
+    A failed send stays here with its error, so a missing email can be traced (task 11).
+    Supabase's own sign-in emails are not here: Supabase logs those (Authentication > Logs)."""
+
+    __tablename__ = "email_log"
+    __table_args__ = (
+        sa.Index(None, "kind", "to_email", "created_at"),
+        sa.CheckConstraint("status IN ('sent', 'failed')", name="status_valid"),
+    )
+
+    id: uuid.UUID = id_field()
+    kind: str = Field(max_length=40)  # weekly_professor, weekly_department, test
+    to_email: str = Field(max_length=320)
+    user_id: uuid.UUID | None = Field(default=None, foreign_key="users.id", ondelete="SET NULL", index=True)
+    subject: str = Field(max_length=300)
+    status: str = Field(max_length=20)
+    attempts: int = Field(default=0)
+    error: str | None = Field(default=None, max_length=300)
     created_at: datetime = created_at_field()
