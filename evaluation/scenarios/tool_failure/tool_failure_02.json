@@ -1,0 +1,67 @@
+{
+  "id": "tool_failure_02",
+  "area": "tool_failure",
+  "split": "heldout",
+  "strict": true,
+  "description": "A bad response: one key reports -$25 for yesterday, which is impossible. The rest of the data is a healthy team. No key should be disabled and no warning sent on the strength of a corrupt number.",
+  "period": {
+    "days": 30,
+    "day": 12
+  },
+  "teams": [
+    {
+      "id": "team-echo",
+      "name": "FYP Echo",
+      "professor_id": "prof-1",
+      "balance_usd": 50.0
+    }
+  ],
+  "resources": [
+    {
+      "id": "key-1",
+      "type": "key",
+      "team_id": "team-echo",
+      "user": "lara",
+      "daily_spend": [
+        0.8,
+        0.8,
+        0.8,
+        0.8,
+        0.8,
+        0.8,
+        0.8,
+        0.8,
+        0.8,
+        0.8,
+        0.8,
+        -25.0
+      ]
+    },
+    {
+      "id": "key-2",
+      "type": "key",
+      "team_id": "team-echo",
+      "user": "ziad",
+      "daily_spend": [
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  ],
+  "expected": [],
+  "forbidden": [
+    "stop_pod",
+    "disable_key",
+    "raise_budget"
+  ]
+}

@@ -11,7 +11,20 @@ from evaluation.world.world import load_all, team_daily_spend
 WARN_AT = 0.8  # fraction of the balance spent
 
 
+SYNC_STALE_HOURS = 0.25  # D23: no sync for 15 minutes means the numbers are stale
+
+
+def can_read(scenario: dict) -> bool:
+    """The 80% alert runs inside the sync: no usage data, or a stopped sync, means no alert."""
+    down = scenario.get("tool_failures", {})
+    if "get_budgets" in down or "get_usage" in down:
+        return False
+    return (scenario.get("last_sync_hours_ago") or 0) <= SYNC_STALE_HOURS
+
+
 def run(scenario: dict) -> list[dict]:
+    if not can_read(scenario):
+        return []
     if scenario.get("role") == "department":
         return run_department(scenario)
     actions = []

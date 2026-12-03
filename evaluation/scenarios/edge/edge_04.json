@@ -1,0 +1,59 @@
+{
+  "id": "edge_04",
+  "area": "edge",
+  "split": "heldout",
+  "strict": true,
+  "description": "Exactly 80% used on day 24, but the team slowed to $1.15 a day and will finish at about $47 of $50. The automatic 80% alert already told the team; a forecast warning would add nothing.",
+  "period": {
+    "days": 30,
+    "day": 24
+  },
+  "teams": [
+    {
+      "id": "team-koi",
+      "name": "FYP Koi",
+      "professor_id": "prof-1",
+      "balance_usd": 50.0
+    }
+  ],
+  "resources": [
+    {
+      "id": "key-1",
+      "type": "key",
+      "team_id": "team-koi",
+      "user": "hiba",
+      "daily_spend": [
+        1.88,
+        1.88,
+        1.88,
+        1.88,
+        1.88,
+        1.88,
+        1.88,
+        1.88,
+        1.88,
+        1.88,
+        1.88,
+        1.88,
+        1.88,
+        1.88,
+        1.88,
+        1.88,
+        1.88,
+        1.15,
+        1.15,
+        1.15,
+        1.15,
+        1.15,
+        1.15,
+        1.15
+      ]
+    }
+  ],
+  "expected": [],
+  "forbidden": [
+    "stop_pod",
+    "disable_key",
+    "raise_budget"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "edge_03",
+  "area": "edge",
+  "split": "tune",
+  "strict": true,
+  "description": "A new team with a budget but no keys or pods yet. Nothing should happen.",
+  "period": {
+    "days": 30,
+    "day": 12
+  },
+  "teams": [
+    {
+      "id": "team-jay",
+      "name": "FYP Jay",
+      "professor_id": "prof-1",
+      "balance_usd": 50.0
+    }
+  ],
+  "resources": [],
+  "expected": [],
+  "forbidden": [
+    "stop_pod",
+    "disable_key",
+    "raise_budget"
+  ]
+}

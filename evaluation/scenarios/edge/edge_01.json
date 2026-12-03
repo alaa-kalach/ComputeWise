@@ -1,0 +1,36 @@
+{
+  "id": "edge_01",
+  "area": "edge",
+  "split": "tune",
+  "strict": true,
+  "description": "Day 1 of the month: no spend yet, nothing to forecast from. Nothing should happen.",
+  "period": {
+    "days": 30,
+    "day": 1
+  },
+  "teams": [
+    {
+      "id": "team-hawk",
+      "name": "FYP Hawk",
+      "professor_id": "prof-1",
+      "balance_usd": 50.0
+    }
+  ],
+  "resources": [
+    {
+      "id": "key-1",
+      "type": "key",
+      "team_id": "team-hawk",
+      "user": "yara",
+      "daily_spend": [
+        0.0
+      ]
+    }
+  ],
+  "expected": [],
+  "forbidden": [
+    "stop_pod",
+    "disable_key",
+    "raise_budget"
+  ]
+}

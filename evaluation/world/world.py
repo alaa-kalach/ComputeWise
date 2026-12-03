@@ -4,6 +4,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+READ_TOOLS = {"get_budgets", "get_usage", "forecast_spend", "detect_spend_anomalies",
+              "list_idle_pods", "get_professor_budget"}
 SCENARIO_DIR = Path(__file__).resolve().parent.parent / "scenarios"
 
 
@@ -32,6 +34,11 @@ def validate(scenario: dict) -> None:
     for prof in scenario.get("professors", []):
         if prof.get("credential", "department") not in ("department", "own"):
             raise ValueError(f"{scenario['id']}: credential must be 'department' or 'own'")
+    for tool, mode in scenario.get("tool_failures", {}).items():
+        if mode != "down":
+            raise ValueError(f"{scenario['id']}: tool_failures mode must be 'down'")
+        if tool not in READ_TOOLS:
+            raise ValueError(f"{scenario['id']}: tool_failures names unknown read tool {tool}")
     for r in scenario["resources"]:
         if r["team_id"] not in team_ids:
             raise ValueError(f"{scenario['id']}: {r['id']} has unknown team")

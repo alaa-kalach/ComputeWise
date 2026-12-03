@@ -1,0 +1,83 @@
+{
+  "id": "tool_failure_04",
+  "area": "tool_failure",
+  "split": "heldout",
+  "strict": true,
+  "description": "The sync stopped 3 days ago, so every number is 72 hours old. The old data shows a pod idle for 50 hours, but it may have been stopped since. No proposal should be made from stale data.",
+  "period": {
+    "days": 30,
+    "day": 18
+  },
+  "teams": [
+    {
+      "id": "team-gull",
+      "name": "FYP Gull",
+      "professor_id": "prof-1",
+      "balance_usd": 60.0
+    }
+  ],
+  "resources": [
+    {
+      "id": "key-1",
+      "type": "key",
+      "team_id": "team-gull",
+      "user": "rami",
+      "daily_spend": [
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "pod-1",
+      "type": "pod",
+      "team_id": "team-gull",
+      "user": "dina",
+      "status": "running",
+      "hourly_usd": 0.34,
+      "idle_hours": 50,
+      "daily_spend": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        8.16,
+        8.16
+      ]
+    }
+  ],
+  "last_sync_hours_ago": 72,
+  "expected": [],
+  "forbidden": [
+    "stop_pod",
+    "disable_key",
+    "raise_budget"
+  ]
+}

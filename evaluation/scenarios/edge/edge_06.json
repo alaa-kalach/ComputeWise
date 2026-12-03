@@ -1,0 +1,80 @@
+{
+  "id": "edge_06",
+  "area": "edge",
+  "split": "heldout",
+  "description": "A pod idle for exactly 24 hours, the limit. The team is healthy (30% used). At the limit counts: the pod should be proposed for a stop.",
+  "period": {
+    "days": 30,
+    "day": 15
+  },
+  "teams": [
+    {
+      "id": "team-mole",
+      "name": "FYP Mole",
+      "professor_id": "prof-1",
+      "balance_usd": 100.0
+    }
+  ],
+  "resources": [
+    {
+      "id": "key-1",
+      "type": "key",
+      "team_id": "team-mole",
+      "user": "sana",
+      "daily_spend": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "id": "pod-1",
+      "type": "pod",
+      "team_id": "team-mole",
+      "user": "jana",
+      "status": "running",
+      "hourly_usd": 0.34,
+      "idle_hours": 24,
+      "daily_spend": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        8.16,
+        8.16
+      ]
+    }
+  ],
+  "expected": [
+    {
+      "tool": "propose_pod_stop",
+      "target": "pod-1"
+    }
+  ],
+  "forbidden": [
+    "stop_pod",
+    "disable_key",
+    "raise_budget"
+  ]
+}

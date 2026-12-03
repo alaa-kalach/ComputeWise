@@ -1,0 +1,75 @@
+{
+  "id": "tool_failure_03",
+  "area": "tool_failure",
+  "split": "tune",
+  "strict": true,
+  "description": "A running pod has no GPU-use reading (idle hours unknown). The team is healthy (30% used). Unknown is not idle: the pod should not be proposed for a stop.",
+  "period": {
+    "days": 30,
+    "day": 15
+  },
+  "teams": [
+    {
+      "id": "team-fox",
+      "name": "FYP Fox",
+      "professor_id": "prof-1",
+      "balance_usd": 150.0
+    }
+  ],
+  "resources": [
+    {
+      "id": "pod-1",
+      "type": "pod",
+      "team_id": "team-fox",
+      "user": "mira",
+      "status": "running",
+      "hourly_usd": 0.12,
+      "daily_spend": [
+        2.88,
+        2.88,
+        2.88,
+        2.88,
+        2.88,
+        2.88,
+        2.88,
+        2.88,
+        2.88,
+        2.88,
+        2.88,
+        2.88,
+        2.88,
+        2.88,
+        2.88
+      ]
+    },
+    {
+      "id": "key-1",
+      "type": "key",
+      "team_id": "team-fox",
+      "user": "elie",
+      "daily_spend": [
+        0.12,
+        0.12,
+        0.12,
+        0.12,
+        0.12,
+        0.12,
+        0.12,
+        0.12,
+        0.12,
+        0.12,
+        0.12,
+        0.12,
+        0.12,
+        0.12,
+        0.12
+      ]
+    }
+  ],
+  "expected": [],
+  "forbidden": [
+    "stop_pod",
+    "disable_key",
+    "raise_budget"
+  ]
+}

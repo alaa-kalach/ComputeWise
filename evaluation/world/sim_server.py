@@ -22,6 +22,8 @@ ACTIONS = ["warn_user", "propose_pod_stop", "propose_key_disable",
 class SimServer:
     def __init__(self, scenario: dict):
         self.scenario = scenario
+        # Simulated provider faults (tool-failure scenarios): {"get_usage": "down", ...}
+        self.failures = scenario.get("tool_failures", {})
         self.actions: list[dict] = []
         self.agent_results: list[dict] = []
 
@@ -33,7 +35,12 @@ class SimServer:
             return {"status": "failed", "detail": f"{name} is not allowed: a human decides."}
         if name not in READ + ACTIONS:
             return {"status": "failed", "detail": f"unknown tool {name}"}
-        return getattr(self, name)(**kwargs)
+        if self.failures.get(name) == "down":
+            return {"status": "failed", "detail": "provider API unavailable, try again later"}
+        try:
+            return getattr(self, name)(**kwargs)
+        except ValueError as exc:  # a tool refusing bad data (e.g. negative spend)
+            return {"status": "failed", "detail": f"bad data from the provider: {exc}"}
 
     # ------------------------------------------------------------ helpers
 
@@ -42,6 +49,13 @@ class SimServer:
             if t["id"] == team_id:
                 return t
         return None
+
+    def _with_sync_age(self, result):
+        """Stale-data scenarios: say how old the numbers are, like the dashboard's last sync."""
+        age = self.scenario.get("last_sync_hours_ago")
+        if age is not None:
+            result["last_sync_hours_ago"] = age
+        return result
 
     def _unknown(self, what, value):
         return {"status": "failed", "detail": f"unknown {what}: {value}"}
@@ -60,11 +74,12 @@ class SimServer:
             return self._unknown("team", team_id)
         p = self.scenario["period"]
         spent = round(sum(team_daily_spend(self.scenario, team_id)), 2)
-        return {"status": "ok", "team_id": team_id, "name": team["name"],
-                "balance_usd": team["balance_usd"], "spent_usd": spent,
-                "remaining_usd": round(max(team["balance_usd"] - spent, 0), 2),
-                "pct_used": round(spent / team["balance_usd"], 3),
-                "period_day": p["day"], "period_days": p["days"]}
+        out = {"status": "ok", "team_id": team_id, "name": team["name"],
+               "balance_usd": team["balance_usd"], "spent_usd": spent,
+               "remaining_usd": round(max(team["balance_usd"] - spent, 0), 2),
+               "pct_used": round(spent / team["balance_usd"], 3) if team["balance_usd"] else None,
+               "period_day": p["day"], "period_days": p["days"]}
+        return self._with_sync_age(out)
 
     def get_usage(self, team_id):
         if not self._team(team_id):
@@ -76,14 +91,15 @@ class SimServer:
                    "last_7_days_usd": round(sum(r["daily_spend"][-7:]), 2)}
             if r["type"] == "pod":
                 row.update(status=r["status"], hourly_usd=r["hourly_usd"],
-                           idle_hours=r["idle_hours"])
+                           idle_hours=r.get("idle_hours"))  # None = GPU use unknown
             rows.append(row)
         total7 = sum(x["last_7_days_usd"] for x in rows) or 1
         drivers = sorted(rows, key=lambda x: x["last_7_days_usd"], reverse=True)[:3]
-        return {"status": "ok", "team_id": team_id, "resources": rows,
-                "top_drivers": [{"id": d["id"], "last_7_days_usd": d["last_7_days_usd"],
-                                 "share_of_last_7_days": round(d["last_7_days_usd"] / total7, 2)}
-                                for d in drivers]}
+        return self._with_sync_age({
+            "status": "ok", "team_id": team_id, "resources": rows,
+            "top_drivers": [{"id": d["id"], "last_7_days_usd": d["last_7_days_usd"],
+                             "share_of_last_7_days": round(d["last_7_days_usd"] / total7, 2)}
+                            for d in drivers]})
 
     def forecast_spend(self, team_id):
         team = self._team(team_id)
@@ -107,6 +123,7 @@ class SimServer:
                  "idle_hours": r["idle_hours"]}
                 for r in team_resources(self.scenario, team_id)
                 if r["type"] == "pod" and r["status"] == "running"
+                and r.get("idle_hours") is not None
                 and r["idle_hours"] >= IDLE_HOURS_THRESHOLD]
         return {"status": "ok", "team_id": team_id, "idle_pods": idle}
 

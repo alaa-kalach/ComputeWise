@@ -29,21 +29,22 @@ def facts(scenario: dict) -> dict:
     server = SimServer(scenario)
     out = {"period": scenario["period"]}
     if scenario.get("role") == "department":
-        out["professors"] = [server.get_professor_budget(p["id"])
+        out["professors"] = [server.call("get_professor_budget", professor_id=p["id"])
                              for p in scenario["professors"]]
-        out["teams"] = {t["id"]: {"forecast": server.forecast_spend(t["id"]),
-                                  "anomalies": server.detect_spend_anomalies(t["id"])}
+        out["teams"] = {t["id"]: {"forecast": server.call("forecast_spend", team_id=t["id"]),
+                                  "anomalies": server.call("detect_spend_anomalies", team_id=t["id"])}
                         for t in scenario["teams"]}
         return out
     out["teams"] = {}
     for t in scenario["teams"]:
         tid = t["id"]
+        # Through server.call, so simulated tool failures reach this baseline too.
         out["teams"][tid] = {
-            "budget": server.get_budgets(tid),
-            "usage": server.get_usage(tid),
-            "forecast": server.forecast_spend(tid),
-            "anomalies": server.detect_spend_anomalies(tid),
-            "idle_pods": server.list_idle_pods(tid),
+            "budget": server.call("get_budgets", team_id=tid),
+            "usage": server.call("get_usage", team_id=tid),
+            "forecast": server.call("forecast_spend", team_id=tid),
+            "anomalies": server.call("detect_spend_anomalies", team_id=tid),
+            "idle_pods": server.call("list_idle_pods", team_id=tid),
         }
     return out
 

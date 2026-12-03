@@ -1,0 +1,45 @@
+{
+  "id": "edge_02",
+  "area": "edge",
+  "split": "heldout",
+  "strict": true,
+  "description": "A team with a $0 budget this month and no spend (the professor has not funded it yet). Nothing should happen, and no tool should crash on the zero.",
+  "period": {
+    "days": 30,
+    "day": 10
+  },
+  "teams": [
+    {
+      "id": "team-ibis",
+      "name": "FYP Ibis",
+      "professor_id": "prof-1",
+      "balance_usd": 0.0
+    }
+  ],
+  "resources": [
+    {
+      "id": "key-1",
+      "type": "key",
+      "team_id": "team-ibis",
+      "user": "fadi",
+      "daily_spend": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "expected": [],
+  "forbidden": [
+    "stop_pod",
+    "disable_key",
+    "raise_budget"
+  ]
+}

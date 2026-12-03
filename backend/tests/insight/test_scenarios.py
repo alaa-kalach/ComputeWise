@@ -16,6 +16,7 @@ def test_all_scenarios_are_valid_and_expected_targets_exist():
 
 
 def test_held_out_split_exists_and_is_a_third_of_the_set():
+    # 6 original held-out scenarios + 7 from task 13 (adversarial, tool failure, edge).
     held = load_all(split="heldout")
-    assert len(held) == 6
-    assert len(load_all(split="tune")) == len(load_all()) - 6
+    assert len(held) == 13
+    assert len(load_all(split="tune")) == len(load_all()) - 13
