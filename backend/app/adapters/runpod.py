@@ -28,6 +28,7 @@ from typing import Any
 import httpx
 
 from app.adapters.base import (
+    AccountBalance,
     AdapterError,
     IssuedAccess,
     IssueRequest,
@@ -298,6 +299,12 @@ class RunPodAdapter(ProviderAdapter):
             state = ResourceState.active if status.status == "RUNNING" else ResourceState.disabled
             readings[ref] = UsageReading(ref, total, state)
         return readings
+
+    def fetch_balance(self) -> AccountBalance:
+        """Account balance: GET /billing/balance (the API key needs the scope billing:read).
+        A POSTPAID account is invoiced afterwards, so running low does not stop it."""
+        out = self._call("GET", "/billing/balance")
+        return AccountBalance.of(out["balanceAmount"], prepaid=out.get("billingMode") != "POSTPAID")
 
     def estimate_hourly_cost(self, spec: dict[str, Any]) -> Decimal | None:
         """GPU + running storage per hour for a launch spec, from the live catalog."""

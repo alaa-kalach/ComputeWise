@@ -22,6 +22,7 @@ from typing import Any
 import httpx
 
 from app.adapters.base import (
+    AccountBalance,
     AdapterError,
     IssuedAccess,
     IssueRequest,
@@ -120,6 +121,12 @@ class OpenRouterAdapter(ProviderAdapter):
     def set_limit(self, external_ref: str, limit_usd: Decimal) -> None:
         """Change the credit limit. Only `limit` is sent, so nothing else on the key changes."""
         self._call("PATCH", f"/keys/{external_ref}", {"limit": float(limit_usd)})
+
+    def fetch_balance(self) -> AccountBalance:
+        """Credits left on the account: GET /credits gives what was bought and what was used
+        (management key only; a normal key gets 403). Always prepaid."""
+        data = self._call("GET", "/credits")["data"]
+        return AccountBalance.of(Decimal(str(data["total_credits"])) - Decimal(str(data["total_usage"])))
 
 
 # (action, key_hash, details) -> None. In the app: lambda a, t, d: write_audit(session, actor, a, "key", t, d)
