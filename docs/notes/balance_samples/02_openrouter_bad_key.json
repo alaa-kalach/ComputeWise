@@ -1,0 +1,13 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "https://openrouter.ai/api/v1/credits"
+  },
+  "status": 401,
+  "response": {
+    "error": {
+      "message": "Missing Authentication header",
+      "code": "<number>"
+    }
+  }
+}

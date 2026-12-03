@@ -1,0 +1,13 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "https://openrouter.ai/api/v1/credits"
+  },
+  "status": 200,
+  "response": {
+    "data": {
+      "total_credits": "<number>",
+      "total_usage": "<number>"
+    }
+  }
+}

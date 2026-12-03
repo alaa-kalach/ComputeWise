@@ -1,0 +1,12 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "https://api.runpod.io/v2/billing/balance"
+  },
+  "status": 401,
+  "response": {
+    "detail": "Subject token is invalid or expired",
+    "status": "<number>",
+    "title": "Unauthorized"
+  }
+}

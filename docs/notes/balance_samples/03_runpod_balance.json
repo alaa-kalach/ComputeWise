@@ -1,0 +1,11 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "https://api.runpod.io/v2/billing/balance"
+  },
+  "status": 200,
+  "response": {
+    "balanceAmount": "<number>",
+    "billingMode": "PREPAID"
+  }
+}
