@@ -45,6 +45,7 @@ from app.agent.tools.idle_pods import track_idle_pods
 from app.adapters import AdapterError, ResourceState
 from app.budget.ledger import ZERO, billing_correction_entry, money, period_of, spend_entry, usage_delta
 from app.core.audit import write_audit
+from app.jobs.balances import check_account_balances
 from app.jobs.stale_pods import flag_long_stopped_pods
 from app.jobs.sync_health import SYNC_RUN_ACTION, last_sync_run_at, sync_is_stale  # noqa: F401  (re-exported)
 from app.jobs.watchdog import Lookup, WatchdogResult, enforce_budgets, last_snapshot, sweep_revoked
@@ -177,7 +178,12 @@ def run_sync(session: Session, now: datetime | None = None) -> SyncResult:
     # the pod. Only the professor's approval terminates anything.
     result.stale_pods = flag_long_stopped_pods(session, now)
 
-    # ---------------------------------------------------------------- 6. the run is finished
+    # ---------------------------------------------------------------- 6. account balances
+    # Once an hour per department account: read its real balance, and warn the department if
+    # the budgets handed out are bigger than the money on the accounts (app/jobs/balances.py).
+    check_account_balances(session, now)
+
+    # ---------------------------------------------------------------- 7. the run is finished
     # One entry per finished run, even one that polled nothing: the sync-health banner and the
     # pre-launch check count these (app/jobs/sync_health.py). A run that skipped, because
     # another run held the lock, returned above and writes nothing.
