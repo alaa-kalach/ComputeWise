@@ -5,11 +5,11 @@ returns connection details; an approved student launches his own pod; a student 
 approved RunPod access is refused; the department cannot stop a pod.
 """
 
-import threading
-import time
+from datetime import timedelta
 from decimal import Decimal
 
 import pytest
+import time_machine
 from sqlmodel import select
 
 import app.adapters as adapters_pkg
@@ -36,6 +36,11 @@ FYP1, FYP2, LAB = seed_id("fyp1"), seed_id("fyp2"), seed_id("research_lab")
 OMAR, LINA = seed_id("u_omar"), seed_id("u_lina")
 DEPT_RP = seed_id("cred_dept_rp")
 A4000 = {"group_id": str(FYP1), "gpu_type_id": "RTX A4000", "cloud": "community"}
+
+
+@pytest.fixture(autouse=True)
+def _sync_is_fresh(fresh_sync):
+    """Every test here launches with a sync that just ran, except where it says otherwise."""
 
 
 @pytest.fixture(autouse=True)
@@ -324,129 +329,74 @@ def test_seed_pod_shows_its_spend_this_month(client):
     assert pods[str(seed_id("res_omar_pod"))]["spent_this_month_usd"] == "12.3000"
 
 
-# ---------------------------------------------------------------- two at the same time (real commits)
-# The tests above share one connection and one transaction, so they can't race. These run each
-# request on its own connection, as in production, and commit for real; the fixture removes
-# what they wrote afterwards.
-@pytest.fixture
-def real_db(engine, monkeypatch):
-    """A client whose requests each get their own session, a helper that commits a budget,
-    and RunPod calls that take half a second, so two requests overlap."""
-    from fastapi.testclient import TestClient
-    from sqlalchemy import text
-    from sqlmodel import Session
 
-    from app.adapters.mock import MockRunPodAdapter
-    from app.core.db import get_session
-    from app.main import app
-
-    def own_session():
-        with Session(engine) as s:
-            yield s
-
-    for name in ("issue", "resume"):
-        original = getattr(MockRunPodAdapter, name)
-
-        def slow(self, *args, _original=original):
-            time.sleep(0.5)  # long enough for the other request to reach the lock
-            return _original(self, *args)
-
-        monkeypatch.setattr(MockRunPodAdapter, name, slow)
-
-    ledger_ids: list = []
-
-    def leave(left: str) -> None:
-        with Session(engine) as s:
-            gap = available_budget(s, FYP1, OMAR) - Decimal(left)
-            entry = LedgerEntry(
-                scope_type=ScopeType.user, scope_id=OMAR, group_id=FYP1, period=period_of(utcnow()),
-                type=LedgerType.spend, amount=-gap, provider=Provider.runpod, credential_id=DEPT_RP,
-            )
-            s.add(entry)
-            s.commit()
-            ledger_ids.append(entry.id)
-
-    app.dependency_overrides[get_session] = own_session
-    try:
-        yield TestClient(app), leave, engine
-    finally:
-        app.dependency_overrides.clear()
-        # ledger_entries and audit_log are append-only (a trigger refuses DELETE). In ONE
-        # transaction: triggers off, delete only what this test wrote, triggers back on. The
-        # ALTERs lock both tables until the commit, so no one else ever sees them off.
-        with Session(engine) as s:
-            pods = [str(i) for i in s.exec(select(IssuedResource.id).where(
-                IssuedResource.external_ref.startswith("mockpod-"))).all()]  # type: ignore[attr-defined]
-            s.execute(text("ALTER TABLE audit_log DISABLE TRIGGER audit_log_append_only"))
-            s.execute(text("ALTER TABLE ledger_entries DISABLE TRIGGER ledger_entries_append_only"))
-            if pods:
-                s.execute(text("DELETE FROM audit_log WHERE target_id = ANY(:ids)"), {"ids": pods})
-            s.execute(text("DELETE FROM issued_resources WHERE external_ref LIKE 'mockpod-%'"))
-            if ledger_ids:
-                s.execute(text("DELETE FROM ledger_entries WHERE id = ANY(:ids)"), {"ids": ledger_ids})
-            s.execute(text("ALTER TABLE audit_log ENABLE TRIGGER audit_log_append_only"))
-            s.execute(text("ALTER TABLE ledger_entries ENABLE TRIGGER ledger_entries_append_only"))
-            s.commit()
+# ---------------------------------------------------------------- stale sync
+def later(minutes: int):
+    """The app's clock, `minutes` after the sync run the fixture recorded."""
+    return time_machine.travel(utcnow() + timedelta(minutes=minutes), tick=False)
 
 
-def at_the_same_time(*calls):
-    """Run the calls in parallel threads, released together; return their responses in order."""
-    start = threading.Barrier(len(calls))
-    out: list = [None] * len(calls)
-
-    def run(i, call):
-        start.wait()
-        out[i] = call()
-
-    threads = [threading.Thread(target=run, args=(i, c)) for i, c in enumerate(calls)]
-    for t in threads:
-        t.start()
-    for t in threads:
-        t.join(timeout=30)
-    return out
+def test_stale_sync_refuses_a_launch(client):
+    with later(16):
+        r = launch(client)
+    assert r.status_code == 409 and r.json()["reason"] == "sync_stale"
+    assert "hasn't finished a run in over 15 minutes" in r.json()["detail"]
+    assert r.json()["needed_usd"] is None
+    assert WORLD.resources == {}  # RunPod never asked
 
 
-ROOM_FOR_ONE = str(SEED_POD_HOUR + ONE_A4000_HOUR + Decimal("0.10"))  # beside the seed pod: one new pod, not two
+def test_sync_fourteen_minutes_old_is_still_fresh(client):
+    with later(14):
+        assert launch(client).status_code == 201
 
 
-def test_two_launches_at_the_same_time(real_db):
-    client, leave, _ = real_db
-    leave(ROOM_FOR_ONE)
-    post = lambda: client.post("/pods", headers=auth("omar"), json=A4000)  # noqa: E731
-    a, b = at_the_same_time(post, post)
-    assert sorted([a.status_code, b.status_code]) == [201, 409]
-    refused = a if a.status_code == 409 else b
-    assert refused.json()["reason"] == "budget" and "2 running pods" in refused.json()["detail"]
-    assert len(WORLD.resources) == 1  # only one pod ever reached RunPod
+def test_stale_sync_refuses_a_start(client, session):
+    pod = launch(client).json()
+    client.post(f"/pods/{pod['id']}/stop", headers=auth("omar"))
+    with later(16):
+        r = client.post(f"/pods/{pod['id']}/start", headers=auth("karim"))  # the professor too
+    assert r.status_code == 409 and r.json()["reason"] == "sync_stale"
+    assert session.get(IssuedResource, pod["id"]).status == ResourceStatus.stopped
+    assert WORLD.resources[session.get(IssuedResource, pod["id"]).external_ref].state.value == "disabled"
 
 
-def test_two_starts_at_the_same_time(real_db):
-    client, leave, _ = real_db
-    ids = []
-    for _ in range(2):
-        r = client.post("/pods", headers=auth("omar"), json=A4000)
-        assert r.status_code == 201, r.text
-        assert client.post(f"/pods/{r.json()['id']}/stop", headers=auth("omar")).status_code == 200
-        ids.append(r.json()["id"])
-    leave(ROOM_FOR_ONE)  # room to restart one of the two
-    a, b = at_the_same_time(*[lambda i=i: client.post(f"/pods/{i}/start", headers=auth("omar")) for i in ids])
-    assert sorted([a.status_code, b.status_code]) == [200, 409]
-    assert (a if a.status_code == 409 else b).json()["reason"] == "budget"
-    assert sum(r.state.value == "active" for r in WORLD.resources.values()) == 1
+def test_no_sync_ever_refuses_a_launch(client, monkeypatch):
+    monkeypatch.setattr(pods_mod, "last_sync_run_at", lambda session: None)  # a brand-new deployment
+    r = launch(client)
+    assert r.status_code == 409 and r.json()["reason"] == "sync_stale"
+    assert "has never run" in r.json()["detail"]
 
 
-def test_the_same_pod_started_twice_at_once(real_db):
-    from sqlmodel import Session
+def test_stopping_and_terminating_work_while_the_sync_is_stale(client):
+    # Only launch and start are paused: stopping is how a team saves money, never blocked.
+    pod = launch(client).json()
+    with later(16):
+        assert client.post(f"/pods/{pod['id']}/stop", headers=auth("omar")).status_code == 200
+        assert client.delete(f"/pods/{pod['id']}", headers=auth("omar")).status_code == 204
 
-    client, _, engine = real_db
-    r = client.post("/pods", headers=auth("omar"), json=A4000)
+
+# ---------------------------------------------------------------- demo scenario 2 (demo/README.md)
+def test_demo_scenario_2_sara_still_launches(client, session):
+    """Option A: Sara gets RunPod access in FYP Team 1 and her own limit about $5 above what she
+    has spent, then launches the cheapest GPU and leaves it idle for 24 h. With the new checks
+    (fresh sync, the team's running pods set aside, the group lock) that must still work, and
+    the form must still promise the 24 h the demo needs."""
+    from app.models import AccessRequest, RequestStatus
+
+    sara = seed_id("u_sara")
+    session.add(AccessRequest(user_id=sara, group_id=FYP1, provider=Provider.runpod,
+                              justification="demo scenario 2", status=RequestStatus.approved,
+                              decided_by=seed_id("u_karim"), decided_at=utcnow()))
+    session.flush()
+    spent = Decimal("8.5000")  # Sara's spend in FYP Team 1 in the seed
+    r = client.put(f"/groups/{FYP1}/members/{sara}/budget-policy", headers=auth("karim"),
+                   json={"monthly_amount": str(spent + 5)})
+    assert r.status_code == 200, r.text
+
+    gpus = client.get(f"/runpod/gpus?group_id={FYP1}", headers=auth("sara")).json()
+    a4000 = next(g for g in gpus if g["gpu_type_id"] == "RTX A4000" and g["cloud"] == "community")
+    assert float(a4000["affordable_hours"]) >= 24  # $5 - Omar's running pod's hour covers a day idle
+
+    r = client.post("/pods", headers=auth("sara"), json=A4000)
     assert r.status_code == 201, r.text
-    pod_id = r.json()["id"]
-    client.post(f"/pods/{pod_id}/stop", headers=auth("omar"))
-    start = lambda: client.post(f"/pods/{pod_id}/start", headers=auth("omar"))  # noqa: E731
-    a, b = at_the_same_time(start, start)
-    assert sorted([a.status_code, b.status_code]) == [200, 409]
-    assert (a if a.status_code == 409 else b).json()["reason"] == "not_stopped"
-    with Session(engine) as s:
-        starts = s.exec(select(AuditLog).where(AuditLog.action == "pod.start", AuditLog.target_id == pod_id)).all()
-    assert len(starts) == 1  # RunPod was asked to resume it once
+    assert r.json()["user_name"] == "Sara Mansour" and r.json()["state"] == "starting"

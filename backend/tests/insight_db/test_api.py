@@ -101,6 +101,7 @@ def launch_pod(client, who="omar"):
     return r.json()["id"]
 
 
+@pytest.mark.usefixtures("fresh_sync")  # launching a pod needs a fresh sync
 def test_approving_a_pod_stop_stops_the_pod(client, session):
     pod_id = launch_pod(client)
     e = propose(session, "propose_pod_stop", pod_id)

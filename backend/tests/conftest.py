@@ -99,6 +99,18 @@ def client(session: Session) -> Iterator[TestClient]:
     app.dependency_overrides.clear()
 
 
+@pytest.fixture
+def fresh_sync(session: Session) -> None:
+    """A sync run that just finished. Launching and starting pods are refused while the sync is
+    stale (app/jobs/sync_health.py), and the seed has no sync run, so tests that launch or
+    start a pod use this."""
+    from app.core.audit import write_audit
+    from app.jobs.sync_health import SYNC_RUN_ACTION
+
+    write_audit(session, None, SYNC_RUN_ACTION, "job", "sync", {"test": True})
+    session.flush()
+
+
 def make_token(
     email: str,
     *,

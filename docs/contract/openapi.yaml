@@ -1209,7 +1209,7 @@ components:
       required: [detail, reason]
       properties:
         detail: {type: string}
-        reason: {type: string, enum: [budget, unavailable, no_capacity, not_stopped]}
+        reason: {type: string, enum: [budget, unavailable, no_capacity, not_stopped, sync_stale]}
         needed_usd: {$ref: "#/components/schemas/MoneyOrNull"}
         remaining_usd: {$ref: "#/components/schemas/MoneyOrNull"}
 

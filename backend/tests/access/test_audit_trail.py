@@ -31,6 +31,8 @@ from app.jobs.sync import run_sync
 from app.models import AccessRequest, AuditLog, IssuedResource, Provider, RequestStatus, ResourceStatus
 from tests.conftest import auth, seed_id
 
+pytestmark = pytest.mark.usefixtures("fresh_sync")  # pods are only launched while the sync is fresh
+
 FYP1, FYP2, LAB = seed_id("fyp1"), seed_id("fyp2"), seed_id("research_lab")
 OMAR, SARA, KARIM, RANIA, DANA = (seed_id(u) for u in ("u_omar", "u_sara", "u_karim", "u_rania", "u_dana"))
 PROF_A, PROF_B = seed_id("prof_a"), seed_id("prof_b")

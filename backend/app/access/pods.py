@@ -27,6 +27,10 @@ a Postgres advisory lock on the group (lock_group_for_launch). Without it, two r
 the same moment both pass the check before either pod is recorded. The lock is
 transaction-scoped: the commit (or a rollback on refusal) releases it.
 
+No launch or start while the sync is stale (no run finished in the last 15 minutes,
+app/jobs/sync_health.py): the budget is only as fresh as the last sync, and the watchdog that
+stops pods at 100% is the sync, so a pod started now might never be stopped.
+
 State: issued_resources.status is running/stopped/terminated. "starting" vs "running" is
 details["ready"], set the first time GET /pods/{id} sees the pod's runtime. The sync job
 (Person 2) is what moves pods to stopped/terminated when RunPod changes them on its own;
@@ -59,6 +63,7 @@ from app.budget.ledger import available_to_user, period_of, team_totals, user_to
 from app.core.audit import write_audit
 from app.core.money import Money, money_str, quantize
 from app.core.scoping import Scope, ScopeDep
+from app.jobs.sync_health import SYNC_STALE_AFTER, last_sync_run_at, sync_is_stale
 from app.models import (
     BudgetPolicy,
     GroupMember,
@@ -206,9 +211,25 @@ def lock_group_for_launch(session: Session, group_id: uuid.UUID) -> None:
     )
 
 
+def require_fresh_sync(session: Session) -> None:
+    """LaunchRefused("sync_stale") unless a sync run finished in the last 15 minutes."""
+    last = last_sync_run_at(session)
+    if not sync_is_stale(last):
+        return
+    minutes = int(SYNC_STALE_AFTER.total_seconds() // 60)
+    since = "has never run" if last is None else f"hasn't finished a run in over {minutes} minutes"
+    raise LaunchRefused(
+        "sync_stale",
+        f"Launching is paused: the spending sync {since}, so the budget can't be checked. "
+        "Try again in a few minutes, or ask your department admin to run Sync now.",
+    )
+
+
 def prelaunch_check(session: Session, group_id: uuid.UUID, user_id: uuid.UUID, hourly: Decimal) -> None:
-    """LaunchRefused("budget") unless the budget covers MIN_HOURS of this pod, after setting
-    aside MIN_HOURS of every pod the team already has running."""
+    """LaunchRefused("sync_stale") while the sync is stale; then LaunchRefused("budget") unless
+    the budget covers MIN_HOURS of this pod, after setting aside MIN_HOURS of every pod the
+    team already has running."""
+    require_fresh_sync(session)
     needed = hourly * MIN_HOURS
     reserved, running = running_pods_hourly(session, group_id)
     remaining = available_budget(session, group_id, user_id) - reserved * MIN_HOURS
@@ -625,4 +646,4 @@ def terminate_pod(pod_id: uuid.UUID, scope: ScopeDep) -> Response:
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-__all__ = ["LaunchRefused", "available_budget", "prelaunch_check", "router"]
+__all__ = ["LaunchRefused", "available_budget", "prelaunch_check", "require_fresh_sync", "router"]

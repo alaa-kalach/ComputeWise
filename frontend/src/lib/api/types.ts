@@ -81,7 +81,7 @@ export interface PodLaunch {
 
 export interface LaunchRefused {
   detail: string;
-  reason: "budget" | "unavailable" | "no_capacity" | "not_stopped";
+  reason: "budget" | "unavailable" | "no_capacity" | "not_stopped" | "sync_stale"; // sync_stale: no sync run in 15 min
   needed_usd: Money | null;
   remaining_usd: Money | null;
 }
