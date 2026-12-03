@@ -79,7 +79,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (active) setLoading(false);
     });
     const { data: sub } = sb.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_OUT") setMe(null);
+      if (event !== "SIGNED_OUT") return;
+      // Supabase tells EVERY tab of this site when any tab signs out, but each tab keeps its
+      // own login (sessionStorage, see supabase.ts). So a sign-out in Omar's tab must not
+      // close Dana's: leave only if THIS tab's login is gone (our own sign-out, or an expired
+      // session). setTimeout: Supabase calls must not run inside its own callback (deadlock).
+      setTimeout(async () => {
+        const { data } = await sb.auth.getSession();
+        if (active && !data.session) setMe(null);
+      }, 0);
     });
     return () => {
       active = false;
