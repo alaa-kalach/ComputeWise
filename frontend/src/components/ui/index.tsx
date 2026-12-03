@@ -202,6 +202,57 @@ export function Monogram({ name }: { name: string }) {
 
 const svg = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
 
+/** An eye: "show the password". */
+function IconEye() {
+  return (
+    <svg {...svg} aria-hidden="true">
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
+/** A crossed-out eye: "hide the password". */
+function IconEyeOff() {
+  return (
+    <svg {...svg} aria-hidden="true">
+      <path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6" />
+      <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+      <path d="M3 3l18 18" />
+    </svg>
+  );
+}
+
+/** A password field with an eye button, so people can check what they typed before signing in.
+ *  The button is type="button": it never submits the form. Hidden again on every new page. */
+export function PasswordInput({
+  id,
+  value,
+  onChange,
+  autoComplete = "current-password",
+  required,
+}: {
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+  autoComplete?: string;
+  required?: boolean;
+}) {
+  const [shown, setShown] = useState(false);
+  return (
+    <div className="password-field">
+      <input id={id} className="input" type={shown ? "text" : "password"} autoComplete={autoComplete}
+        required={required} spellCheck={false} autoCapitalize="off" autoCorrect="off"
+        value={value} onChange={(e) => onChange(e.target.value)} />
+      <button type="button" className="password-toggle" onClick={() => setShown((s) => !s)}
+        aria-label={shown ? "Hide password" : "Show password"} aria-pressed={shown} aria-controls={id}
+        title={shown ? "Hide password" : "Show password"}>
+        {shown ? <IconEyeOff /> : <IconEye />}
+      </button>
+    </div>
+  );
+}
+
 /** AI models: a speech bubble with a spark. */
 export function IconModels() {
   return (

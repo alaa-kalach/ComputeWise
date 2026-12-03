@@ -122,6 +122,17 @@ code, .mono { font-family: var(--mono); font-size: 13px; }
   background: var(--surface);
 }
 .textarea { min-height: 72px; resize: vertical; }
+/* Password with a show/hide eye (PasswordInput). */
+.password-field { position: relative; }
+.password-field .input { padding-right: 42px; }
+.password-field .input::-ms-reveal { display: none; } /* Edge's own eye: one eye, not two */
+.password-toggle {
+  position: absolute; top: 50%; right: 4px; transform: translateY(-50%);
+  width: 34px; height: 34px; display: grid; place-items: center;
+  border: 0; background: transparent; color: var(--muted); border-radius: var(--r-sm); cursor: pointer;
+}
+.password-toggle:hover { color: var(--ink); }
+.password-toggle svg { width: 18px; height: 18px; }
 
 /* ---------------------------------------------------------------- messages */
 .notice { padding: var(--s3) var(--s4); border-radius: var(--r-md); border-left: 4px solid; font-size: 14px; }

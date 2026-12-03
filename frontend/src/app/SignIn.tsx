@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 
-import { BrandMark, Button, Notice } from "../components/ui";
+import { BrandMark, Button, Notice, PasswordInput } from "../components/ui";
 import { USE_MOCKS } from "../lib/api/client";
 import { useAuth } from "../lib/auth";
 import { PERSONAS } from "../mocks/world";
@@ -72,8 +72,7 @@ export function SignIn() {
               </div>
               <div className="field">
                 <label htmlFor="password">Password</label>
-                <input id="password" className="input" type="password" autoComplete="current-password" required
-                  value={password} onChange={(e) => setPassword(e.target.value)} />
+                <PasswordInput id="password" required value={password} onChange={setPassword} />
               </div>
               <Button type="submit" variant="primary" busy={busy}>
                 Sign in
