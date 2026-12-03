@@ -30,6 +30,7 @@ interface AuthState {
   signOut: () => Promise<void>;
   passwordSetup: LinkKind | null; // came from an invite or reset link: must choose a password
   setNewPassword: (password: string) => Promise<string | null>; // an error message, or null
+  sendPasswordReset: (email: string) => Promise<string | null>; // an error message, or null
 }
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -153,6 +154,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setPasswordSetup(null);
   }, []);
 
+  // "Forgot password?": Supabase emails a one-time link back to this site; it lands on the
+  // set-password screen as a "recovery" link (authLink.ts). Supabase answers the same whether
+  // or not the email has an account, so the page never reveals who is registered.
+  const sendPasswordReset = useCallback(async (email: string) => {
+    const { error: err } = await supabase().auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+    if (!err) return null;
+    return err.status === 429 || /rate limit|security purposes/i.test(err.message)
+      ? "Too many emails were asked for just now. Wait a minute and try again."
+      : "Couldn't send the email. Try again in a minute.";
+  }, []);
+
   const setNewPassword = useCallback(async (password: string) => {
     const { error: err } = await supabase().auth.updateUser({ password });
     if (err) return err.message;
@@ -166,8 +178,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ me, loading, error, view, setView, signIn, signInAs, signOut, passwordSetup, setNewPassword }),
-    [me, loading, error, view, setView, signIn, signInAs, signOut, passwordSetup, setNewPassword],
+    () => ({ me, loading, error, view, setView, signIn, signInAs, signOut, passwordSetup, setNewPassword, sendPasswordReset }),
+    [me, loading, error, view, setView, signIn, signInAs, signOut, passwordSetup, setNewPassword, sendPasswordReset],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

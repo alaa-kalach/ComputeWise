@@ -340,6 +340,9 @@ dialog.modal::backdrop { background: rgba(14, 22, 30, 0.45); }
 .signin-help { color: var(--muted); font-size: 13px; line-height: 1.5; text-align: center; margin-top: 2px; }
 .signin-account { font-size: 14px; color: var(--muted); padding: 10px 12px; border-radius: var(--r-md); background: var(--bg); }
 .signin-account b { color: var(--ink); font-weight: 600; }
+.signin-label-row { display: flex; justify-content: space-between; align-items: baseline; }
+.signin-label-row .linklike { font-size: 13px; }
+.signin-sent { display: grid; gap: var(--s4); }
 .linklike { border: 0; padding: 0; background: none; color: var(--action); font: inherit; text-decoration: underline; cursor: pointer; }
 @media (max-width: 820px) {
   .signin { grid-template-columns: 1fr; }
