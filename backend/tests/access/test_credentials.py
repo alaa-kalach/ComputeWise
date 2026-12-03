@@ -18,6 +18,7 @@ from app.access.credentials import (
     resolve_credential,
 )
 from app.adapters import AdapterError, ProviderUnavailable
+from app.core.audit import write_audit
 from app.core.crypto import decrypt
 from app.models import (
     AuditLog,
@@ -403,3 +404,35 @@ def test_resolve_fails_when_grant_was_revoked_behind_the_binding(session):
     session.flush()
     with pytest.raises(CredentialUnavailable):
         resolve_credential(session, PROF_A, Provider.runpod)
+
+
+# ---------------------------------------------------------------- account balance (Fix 5)
+def _balance_check(session, credential_id, **details):
+    write_audit(session, None, "balance.check", "job", f"balance:{credential_id}",
+                {"credential_id": str(credential_id), "provider": "runpod",
+                 "checked_at": "2026-11-20T12:00:00+00:00", **details})
+    session.commit()
+
+
+def test_the_admin_sees_the_last_balance_of_a_department_account(client, session):
+    _balance_check(session, DEPT_RP, balance_usd="9.9986", prepaid=True)
+    dana = {c["id"]: c for c in client.get("/credentials", headers=auth("dana")).json()}
+    assert dana[str(DEPT_RP)]["balance_usd"] == "9.9986"
+    assert dana[str(DEPT_RP)]["balance_prepaid"] is True
+    assert dana[str(DEPT_RP)]["balance_checked_at"].startswith("2026-11-20T12:00:00")
+    # an account the provider has not answered for yet has no balance
+    assert dana[str(DEPT_OR)]["balance_usd"] is None
+
+
+def test_a_failed_check_does_not_replace_the_last_balance(client, session):
+    _balance_check(session, DEPT_RP, balance_usd="9.9986", prepaid=True)
+    _balance_check(session, DEPT_RP, error="ProviderUnavailable")
+    dana = {c["id"]: c for c in client.get("/credentials", headers=auth("dana")).json()}
+    assert dana[str(DEPT_RP)]["balance_usd"] == "9.9986"
+
+
+def test_professors_never_see_the_department_balance(client, session):
+    _balance_check(session, DEPT_RP, balance_usd="9.9986", prepaid=True)
+    for who in ("karim", "rania"):
+        for c in client.get("/credentials", headers=auth(who)).json():
+            assert c["balance_usd"] is None and c["balance_checked_at"] is None

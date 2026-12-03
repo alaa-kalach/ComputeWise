@@ -87,6 +87,11 @@ class CredentialOut(BaseModel):
     status: CredentialStatus
     created_at: datetime
     grants: list[GrantOut]
+    # The last balance the hourly check read. Only the department admin sees it, and only on his
+    # department's credentials; null if the provider has not answered yet.
+    balance_usd: Money | None = None
+    balance_prepaid: bool | None = None
+    balance_checked_at: datetime | None = None
 
 
 class CredentialIn(BaseModel):
@@ -335,19 +340,31 @@ def _credential_out(scope: Scope, creds: list[ProviderCredential]) -> list[Crede
             cred = by_id[grant.credential_id]
             if _admin_of(scope, cred) or grant.professor_id == scope.me.professor_id:
                 grants[grant.credential_id].append(_grant_out(grant, name))
-    return [
-        CredentialOut(
-            id=c.id,
-            owner_type=c.owner_type,
-            owner_id=c.owner_id,
-            provider=c.provider,
-            label=c.label,
-            status=c.status,
-            created_at=c.created_at,
-            grants=grants[c.id],
+    balances = {}
+    admin_ids = [c.id for c in creds if _admin_of(scope, c)]
+    if admin_ids:
+        from app.jobs.balances import latest_balances  # here, because balances imports this module
+
+        balances = latest_balances(scope.session, admin_ids)
+    out = []
+    for c in creds:
+        b = balances.get(c.id)
+        out.append(
+            CredentialOut(
+                id=c.id,
+                owner_type=c.owner_type,
+                owner_id=c.owner_id,
+                provider=c.provider,
+                label=c.label,
+                status=c.status,
+                created_at=c.created_at,
+                grants=grants[c.id],
+                balance_usd=b.balance_usd if b else None,
+                balance_prepaid=b.prepaid if b else None,
+                balance_checked_at=b.checked_at if b else None,
+            )
         )
-        for c in creds
-    ]
+    return out
 
 
 def _binding_out(session: Session, binding: ProfessorProviderBinding) -> BindingOut:

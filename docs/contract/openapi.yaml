@@ -1140,6 +1140,16 @@ components:
           description: Department credentials only; empty otherwise. A professor sees only his own grant.
           type: array
           items: {$ref: "#/components/schemas/Grant"}
+        balance_usd:
+          description: >-
+            The money left on the provider account, as the hourly check last read it. Only the
+            department admin gets it, and only on his department's accounts. Null until the
+            provider has answered once.
+          $ref: "#/components/schemas/MoneyOrNull"
+        balance_prepaid:
+          type: [boolean, "null"]
+          description: False for a postpaid account (invoiced afterwards; it cannot run dry).
+        balance_checked_at: {type: [string, "null"], format: date-time}
     Grant:
       type: object
       required: [id, credential_id, professor_id, professor_name, ceiling_usd, status]
