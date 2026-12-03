@@ -203,6 +203,47 @@ def test_trend_is_for_the_department_only(client):
     assert client.get("/reports/trend", headers=auth("karim")).status_code == 403
 
 
+def test_reports_never_show_another_department(client, session):
+    """A second department (as the platform admin can now enroll) with a professor who spent
+    $500: Dana, admin of Computer Science only, sees none of it in any report."""
+    from datetime import date, timedelta
+
+    from app.core.crypto import encrypt
+    from app.models import (Department, Group, LedgerEntry, LedgerType, OwnerType, Professor, Provider,
+                            ProviderCredential, ScopeType, User)
+
+    before = {
+        "billing": client.get("/reports/billing?period=2026-11", headers=auth("dana")).json(),
+        "trend": client.get("/reports/trend", headers=auth("dana")).json(),
+    }
+    physics = Department(name="Physics")
+    user = User(name="Prof. Physics", email="prof.physics@phys.example.edu")
+    session.add_all([physics, user])
+    session.flush()
+    prof = Professor(department_id=physics.id, user_id=user.id)
+    session.add(prof)
+    session.flush()
+    team = Group(professor_id=prof.id, name="Physics Team")
+    account = ProviderCredential(owner_type=OwnerType.department, owner_id=physics.id, provider=Provider.runpod,
+                                 secret_encrypted=encrypt("rpa_FAKE_physics"), label="Physics RunPod")
+    session.add_all([team, account])
+    session.flush()
+    session.add(LedgerEntry(scope_type=ScopeType.group, scope_id=team.id, group_id=team.id, period="2026-11",
+                            type=LedgerType.spend, amount=Decimal("-500"), provider=Provider.runpod,
+                            credential_id=account.id))
+    session.commit()
+
+    today = date(2026, 11, 20)
+    monday = (today - timedelta(days=today.weekday())).isoformat()
+    weekly = client.get(f"/reports/weekly?week_start={monday}", headers=auth("dana")).json()
+    assert str(prof.id) not in {r["professor_id"] for r in weekly["rows"]}
+    assert "Prof. Physics" not in str(weekly)
+    billing = client.get("/reports/billing?period=2026-11", headers=auth("dana")).json()
+    assert str(prof.id) not in {r["professor_id"] for r in billing["rows"]}
+    assert billing["totals"] == before["billing"]["totals"]
+    assert client.get("/reports/trend", headers=auth("dana")).json() == before["trend"]
+
+
 # ---------------------------------------------------------------- recent activity (professor dashboard)
 def _log(session, action, target_type, target_id, actor=None, details=None):
     from app.core.audit import write_audit

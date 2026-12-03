@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import timezone
-from typing import Callable, Optional
+from typing import Callable, Iterable, Optional
 
 from sqlmodel import Session, select
 
@@ -46,14 +46,19 @@ def escalation_service(session: Session, executors: Optional[dict] = None, **kwa
 
 
 # ---------------------------------------------------------------- A7: the ledger
-def spend_entries(session: Session) -> list[dict]:
+def spend_entries(session: Session, department_ids: Optional[Iterable[uuid.UUID]] = None) -> list[dict]:
     """Every spend row of the ledger as a report entry (see app/insight/reports.py).
-    The ledger stores spend as a negative number; reports use the positive cost."""
-    rows = session.exec(
+    The ledger stores spend as a negative number; reports use the positive cost.
+    With department_ids, only the spend of those departments' professors."""
+    query = (
         select(LedgerEntry, Group)
         .join(Group, Group.id == LedgerEntry.group_id)
         .where(LedgerEntry.type == LedgerType.spend)
-    ).all()
+    )
+    if department_ids is not None:
+        query = query.join(Professor, Professor.id == Group.professor_id).where(
+            Professor.department_id.in_(list(department_ids)))  # type: ignore[attr-defined]
+    rows = session.exec(query).all()
     return [
         {
             "period": e.period,
@@ -73,11 +78,17 @@ def credential_owners(session: Session) -> dict[str, str]:
     return {str(c.id): c.owner_type.value for c in session.exec(select(ProviderCredential)).all()}
 
 
-def professor_names(session: Session) -> dict[str, str]:
-    rows = session.exec(select(Professor, User).join(User, User.id == Professor.user_id)).all()
-    return {str(p.id): u.name for p, u in rows}
+def professor_names(session: Session, department_ids: Optional[Iterable[uuid.UUID]] = None) -> dict[str, str]:
+    query = select(Professor, User).join(User, User.id == Professor.user_id)
+    if department_ids is not None:
+        query = query.where(Professor.department_id.in_(list(department_ids)))  # type: ignore[attr-defined]
+    return {str(p.id): u.name for p, u in session.exec(query).all()}
 
 
-def report_service(session: Session) -> ReportService:
-    """Reports computed from the real ledger, with the role rules of ReportService."""
-    return ReportService(lambda: spend_entries(session), credential_owners(session), professor_names(session))
+def report_service(session: Session, department_ids: Optional[Iterable[uuid.UUID]] = None) -> ReportService:
+    """Reports computed from the real ledger, with the role rules of ReportService.
+    department_ids limits them to those departments: a department admin passes his own, so he
+    never sees another department's professors or spend. None = every department."""
+    depts = None if department_ids is None else frozenset(department_ids)
+    return ReportService(lambda: spend_entries(session, depts), credential_owners(session),
+                         professor_names(session, depts))

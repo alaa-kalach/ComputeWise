@@ -180,6 +180,13 @@ def _forbidden(exc: PermissionDenied) -> HTTPException:
     return HTTPException(status.HTTP_403_FORBIDDEN, str(exc))
 
 
+def _reports(scope):
+    """The report service limited to the caller's departments. A department admin sees only his
+    own departments; a professor's report is cut to his own row by ReportService anyway."""
+    depts = scope.me.admin_department_ids if scope.me.is_admin else None
+    return report_service(scope.session, depts)
+
+
 def _billing_row(r: dict) -> dict:
     out = {"professor_id": str(r["professor_id"]), "professor_name": r.get("professor_name", "")}
     for k in ("billable", "observed", "unassigned", "total", "openrouter", "runpod"):
@@ -195,7 +202,7 @@ def weekly(scope: ScopeDep, week_start: Optional[date] = None) -> dict:
     actor = _actor(scope.me)
     try:
         mine = _service(scope).list_for(actor)
-        r = report_service(scope.session).weekly_report(actor, week_start, escalations=mine)
+        r = _reports(scope).weekly_report(actor, week_start, escalations=mine)
     except PermissionDenied as exc:
         raise _forbidden(exc) from None
     rows = [
@@ -225,7 +232,7 @@ def weekly(scope: ScopeDep, week_start: Optional[date] = None) -> dict:
 def billing(scope: ScopeDep, period: str = Query(..., pattern=r"^\d{4}-\d{2}$"),
             format: str = Query("json", pattern="^(json|csv)$")):
     try:
-        r = report_service(scope.session).billing_report(_actor(scope.me), period)
+        r = _reports(scope).billing_report(_actor(scope.me), period)
     except PermissionDenied as exc:
         raise _forbidden(exc) from None
     if format == "csv":
@@ -239,7 +246,7 @@ def billing(scope: ScopeDep, period: str = Query(..., pattern=r"^\d{4}-\d{2}$"),
 @router.get("/reports/trend")
 def trend(scope: ScopeDep) -> list[dict]:
     try:
-        rows = report_service(scope.session).trend(_actor(scope.me))
+        rows = _reports(scope).trend(_actor(scope.me))
     except PermissionDenied as exc:
         raise _forbidden(exc) from None
     return [{"period": x["period"], **{k: _m(x[k]) for k in ("billable", "observed", "unassigned", "total")}} for x in rows]
