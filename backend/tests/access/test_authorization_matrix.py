@@ -34,13 +34,6 @@ from app.models import (
 )
 from tests.conftest import auth, seed_id
 
-ESCALATION_LEAK = pytest.mark.xfail(
-    strict=True,
-    reason="Person 3 (insight/api.py): someone else's escalation answers 403 but an unknown id 404, so "
-    "the status code reveals that the id exists. The design says 404 outside scope. When it is "
-    "changed, this case passes and strict xfail fails: remove the marker then.",
-)
-
 # (who, method, path, body, expected status). {names} are filled in by the `ids` fixture.
 OUTSIDE_SCOPE = [  # -> 404: the caller must not learn that the object exists
     # A professor reaching into another professor's group
@@ -66,8 +59,8 @@ OUTSIDE_SCOPE = [  # -> 404: the caller must not learn that the object exists
     ("karim", "DELETE", "/credentials/{cred_profb_or}", None),
     ("karim", "PUT", "/professors/{prof_b}/budget-setting", {"mode": "tracking", "monthly_amount": None}),
     ("karim", "POST", "/notifications/{note_lab}/read", None),
-    pytest.param("karim", "POST", "/escalations/{esc_lab}/approve", None, marks=ESCALATION_LEAK),
-    pytest.param("karim", "POST", "/escalations/{esc_lab}/reject", {"note": "x"}, marks=ESCALATION_LEAK),
+    ("karim", "POST", "/escalations/{esc_lab}/approve", None),
+    ("karim", "POST", "/escalations/{esc_lab}/reject", {"note": "x"}),
     # A student reaching into a group he is not in
     ("jad", "GET", "/groups/{fyp1}", None),
     ("jad", "GET", "/groups/{fyp1}/budget", None),

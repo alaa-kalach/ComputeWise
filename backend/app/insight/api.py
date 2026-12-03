@@ -101,9 +101,18 @@ def list_escalations(scope: ScopeDep, status_filter: Optional[str] = Query(None,
     return [_escalation_out(e) for e in svc.list_for(_actor(scope.me), status_filter)]
 
 
+def _in_scope(scope: Scope, team_id: str) -> bool:
+    visible = {str(g) for g in scope.session.exec(scope.group_ids()).all()}
+    return str(team_id) in visible
+
+
 def _decide(scope: Scope, escalation_id: uuid.UUID, action: str, note: str = "") -> EscalationOut:
     svc = _service(scope)
-    if svc.store.get_escalation(str(escalation_id)) is None:
+    found = svc.store.get_escalation(str(escalation_id))
+    # An escalation of a team outside the caller's scope answers 404, the same as an unknown id,
+    # so the status code does not reveal that it exists. Inside the scope, a caller who may not
+    # decide it (the department admin on a professor's decision) still gets 403.
+    if found is None or (found.team_id is not None and not _in_scope(scope, found.team_id)):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Escalation not found")
     actor = _actor(scope.me)
     try:
