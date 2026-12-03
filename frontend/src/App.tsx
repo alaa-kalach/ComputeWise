@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 
 import { Layout } from "./app/Layout";
+import { SetPassword } from "./app/SetPassword";
 import { SignIn } from "./app/SignIn";
 import { Loading } from "./components/ui";
 import type { Role } from "./lib/api/types";
@@ -21,7 +22,7 @@ function Guard({ role, children }: { role: Role; children: JSX.Element }) {
 }
 
 function Routed() {
-  const { me, loading, view } = useAuth();
+  const { me, loading, view, passwordSetup } = useAuth();
   const { pathname } = useLocation();
   if (loading) {
     return (
@@ -36,6 +37,8 @@ function Routed() {
     if (pathname !== "/") return <Navigate to="/" replace />;
     return <SignIn />;
   }
+  // Opened from an invite or reset email: a password first, then the dashboard.
+  if (passwordSetup) return <SetPassword />;
   return (
     <Routes>
       <Route path="/me" element={<Guard role="user"><UserDashboard /></Guard>} />

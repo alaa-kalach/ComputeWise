@@ -22,6 +22,41 @@ function IconCheck() {
   );
 }
 
+/** The red panel on the left of the sign-in and set-password pages. */
+export function SignInHero() {
+  return (
+    <section className="signin-hero">
+      <div className="signin-name">ComputeWise</div>
+      <div>
+        <h1>
+          Lab compute,
+          <br />
+          kept inside
+          <br />
+          the budget.
+        </h1>
+        <ul className="signin-points">
+          {POINTS.map((point) => (
+            <li key={point}>
+              <IconCheck />
+              {point}
+            </li>
+          ))}
+        </ul>
+      </div>
+      {/* Spending climbs month by month and stops just under the limit: what the app does. */}
+      <div className="signin-chart" aria-hidden="true">
+        <div className="signin-limit">
+          <span>Monthly limit</span>
+        </div>
+        {[22, 34, 41, 55, 63, 78, 86].map((h, i) => (
+          <span key={i} className={i === 6 ? "bar last" : "bar"} style={{ height: `${h}%` }} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export function SignIn() {
   const { signIn, signInAs, error } = useAuth();
   const [email, setEmail] = useState("");
@@ -37,35 +72,7 @@ export function SignIn() {
 
   return (
     <main className="signin">
-      <section className="signin-hero">
-        <div className="signin-name">ComputeWise</div>
-        <div>
-          <h1>
-            Lab compute,
-            <br />
-            kept inside
-            <br />
-            the budget.
-          </h1>
-          <ul className="signin-points">
-            {POINTS.map((point) => (
-              <li key={point}>
-                <IconCheck />
-                {point}
-              </li>
-            ))}
-          </ul>
-        </div>
-        {/* Spending climbs month by month and stops just under the limit: what the app does. */}
-        <div className="signin-chart" aria-hidden="true">
-          <div className="signin-limit">
-            <span>Monthly limit</span>
-          </div>
-          {[22, 34, 41, 55, 63, 78, 86].map((h, i) => (
-            <span key={i} className={i === 6 ? "bar last" : "bar"} style={{ height: `${h}%` }} />
-          ))}
-        </div>
-      </section>
+      <SignInHero />
       <section className="signin-side">
         <div className="signin-card">
           <div className="signin-title">

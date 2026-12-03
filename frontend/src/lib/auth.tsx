@@ -6,12 +6,17 @@
 //
 // `role` comes from /me; a person with several roles (D21) switches view with setView, and
 // the choice is remembered in this browser.
+//
+// Arriving from an invite or password-reset email (authLink.ts), the person is signed in by
+// the link but has no password yet (or forgot it): `passwordSetup` says so, and the app shows
+// the set-password screen until setNewPassword succeeds.
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { ApiError, USE_MOCKS, setTokenGetter } from "./api/client";
 import { getMe } from "./api/endpoints";
 import type { Me, Role } from "./api/types";
+import { clearLinkFromAddress, readAuthLink, type LinkKind } from "./authLink";
 import { supabase } from "./supabase";
 
 interface AuthState {
@@ -23,6 +28,8 @@ interface AuthState {
   signIn: (email: string, password: string) => Promise<void>;
   signInAs: (personaKey: string) => Promise<void>; // mock mode only
   signOut: () => Promise<void>;
+  passwordSetup: LinkKind | null; // came from an invite or reset link: must choose a password
+  setNewPassword: (password: string) => Promise<string | null>; // an error message, or null
 }
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -51,6 +58,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [view, setViewState] = useState<Role | null>(null);
+  // Read before the Supabase client exists (it is created in the effect below), because the
+  // client clears the address once it has read the link.
+  const [link] = useState(() => (USE_MOCKS ? { kind: null, error: null } : readAuthLink()));
+  const [passwordSetup, setPasswordSetup] = useState<LinkKind | null>(link.kind);
 
   const loadMe = useCallback(async () => {
     try {
@@ -61,6 +72,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setError(null);
     } catch (e) {
       setMe(null);
+      setPasswordSetup(null);
       setError(e instanceof ApiError && e.status === 403 ? e.message : "Couldn't load your account. Try again.");
       if (!USE_MOCKS) await supabase().auth.signOut();
     }
@@ -74,11 +86,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const sb = supabase();
     setTokenGetter(async () => (await sb.auth.getSession()).data.session?.access_token ?? null);
     let active = true;
+    if (link.error) {
+      setError(link.error);
+      clearLinkFromAddress();
+    }
     sb.auth.getSession().then(async ({ data }) => {
       if (data.session) await loadMe();
+      else setPasswordSetup(null); // the link didn't sign anyone in: plain sign-in page
       if (active) setLoading(false);
     });
     const { data: sub } = sb.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") setPasswordSetup("recovery");
       if (event !== "SIGNED_OUT") return;
       // Supabase tells EVERY tab of this site when any tab signs out, but each tab keeps its
       // own login (sessionStorage, see supabase.ts). So a sign-out in Omar's tab must not
@@ -86,14 +104,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // session). setTimeout: Supabase calls must not run inside its own callback (deadlock).
       setTimeout(async () => {
         const { data } = await sb.auth.getSession();
-        if (active && !data.session) setMe(null);
+        if (active && !data.session) {
+          setMe(null);
+          setPasswordSetup(null);
+        }
       }, 0);
     });
     return () => {
       active = false;
       sub.subscription.unsubscribe();
     };
-  }, [loadMe]);
+  }, [loadMe, link]);
 
   const signIn = useCallback(
     async (email: string, password: string) => {
@@ -103,6 +124,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setError(err.message === "Invalid login credentials" ? "Wrong email or password." : err.message);
         return;
       }
+      setPasswordSetup(null); // signed in with a password: nothing to set
       await loadMe();
     },
     [loadMe],
@@ -128,6 +150,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     rememberView(null);
     setMe(null);
     setViewState(null);
+    setPasswordSetup(null);
+  }, []);
+
+  const setNewPassword = useCallback(async (password: string) => {
+    const { error: err } = await supabase().auth.updateUser({ password });
+    if (err) return err.message;
+    setPasswordSetup(null);
+    return null;
   }, []);
 
   const setView = useCallback((role: Role) => {
@@ -136,8 +166,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ me, loading, error, view, setView, signIn, signInAs, signOut }),
-    [me, loading, error, view, setView, signIn, signInAs, signOut],
+    () => ({ me, loading, error, view, setView, signIn, signInAs, signOut, passwordSetup, setNewPassword }),
+    [me, loading, error, view, setView, signIn, signInAs, signOut, passwordSetup, setNewPassword],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
