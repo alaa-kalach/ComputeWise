@@ -1,12 +1,13 @@
 // Task 30: the platform admin enrolls a department and invites its admin. He sees departments and
 // their admins, nothing about professors, teams or spend.
 
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { App } from "../App";
 import { installMocks, resetWorld, setMockPersona } from "../mocks";
+import { world } from "../mocks/world";
 
 beforeEach(() => {
   installMocks();
@@ -74,6 +75,23 @@ describe("Task 30: platform admin", () => {
     await userEvent.type(within(dialog).getByLabelText("Admin's university email"), "deputy@cs.example.edu");
     await userEvent.click(within(dialog).getByRole("button", { name: "Add admin" }));
     expect(await screen.findByText(/Deputy Head is now an admin of Computer Science/)).toBeInTheDocument();
+  });
+
+  it("drops the Invited tag once the admin has signed in, without a reload", async () => {
+    await openAsNadim();
+    await userEvent.click(screen.getByRole("button", { name: "New department" }));
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.type(within(dialog).getByLabelText("Department name"), "Electrical Engineering");
+    await userEvent.type(within(dialog).getByLabelText("Admin's name"), "Dr. Hala Mansour");
+    await userEvent.type(within(dialog).getByLabelText("Admin's university email"), "hala.mansour@ee.example.edu");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Create department" }));
+    const row = () => within(section()).getByRole("rowheader", { name: /Electrical Engineering/ }).closest("tr") as HTMLElement;
+    expect(await within(row()).findByText("Invited")).toBeInTheDocument();
+
+    // She opens the invite email in another tab, sets her password and signs in
+    world.departments = world.departments.map((d) => ({ ...d, admins: d.admins.map((a) => ({ ...a, signed_in: true })) }));
+    window.dispatchEvent(new Event("focus"));
+    await waitFor(() => expect(within(row()).queryByText("Invited")).toBeNull());
   });
 
   it("the department admin gets no platform view", async () => {

@@ -8,7 +8,9 @@ import { useAsync } from "../../lib/useAsync";
 /** Task 30: the platform admin enrolls departments and invites their first admin.
  *  He sees each department's name and admins, never its professors, teams, budgets or spend. */
 export function PlatformDashboard() {
-  const { data, error, loading, reload } = useAsync(() => listDepartments(), []);
+  // Refreshes in the background like the other dashboards, so "Invited" goes away soon after
+  // the admin sets his password and signs in, without reloading the page.
+  const { data, error, loading, reload } = useAsync(() => listDepartments(), [], { refreshEveryMs: 30_000 });
   const [creating, setCreating] = useState(false);
   const [addingTo, setAddingTo] = useState<PlatformDepartment | null>(null);
   const [note, setNote] = useState<string | null>(null);
