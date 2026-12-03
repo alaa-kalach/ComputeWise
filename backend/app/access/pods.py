@@ -22,6 +22,11 @@ The team's pods already running have not been billed for the coming hour yet (th
 records spend every 5 minutes), so 1 hour of each of them (GPU + running storage) is set
 aside first: a second pod can't be paid for with money the first one is about to spend.
 
+One launch or start at a time per group: the check, the RunPod call and the commit run under
+a Postgres advisory lock on the group (lock_group_for_launch). Without it, two requests at
+the same moment both pass the check before either pod is recorded. The lock is
+transaction-scoped: the commit (or a rollback on refusal) releases it.
+
 State: issued_resources.status is running/stopped/terminated. "starting" vs "running" is
 details["ready"], set the first time GET /pods/{id} sees the pod's runtime. The sync job
 (Person 2) is what moves pods to stopped/terminated when RunPod changes them on its own;
@@ -43,7 +48,7 @@ from typing import Any, Literal
 from fastapi import APIRouter, HTTPException, Response, status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import func
+from sqlalchemy import func, text
 from sqlmodel import Session, select
 
 from app.access.credentials import adapter_for_credential, resolve_credential
@@ -71,6 +76,9 @@ log = logging.getLogger(__name__)
 router = APIRouter(tags=["pods"])
 
 MIN_HOURS = Decimal("1")  # D16: RunPod's own minimum credit to start a pod
+# Two-key advisory lock (namespace, hash of the group id): one lock per group, and a key space
+# of its own, so it never meets the sync's or the rollover's single-key locks (7301001/2).
+POD_LAUNCH_LOCK_NS = 7301003
 GPU_CACHE_SECONDS = 300
 Cloud = Literal["secure", "community"]
 PodState = Literal["starting", "running", "stopped", "terminated"]
@@ -186,6 +194,16 @@ def running_pods_hourly(session: Session, group_id: uuid.UUID) -> tuple[Decimal,
         )
     ).all()
     return sum((_hourly(p) for p in pods), Decimal(0)), len(pods)
+
+
+def lock_group_for_launch(session: Session, group_id: uuid.UUID) -> None:
+    """Wait for any other launch or start in this group to commit or give up, then hold the
+    group until this transaction ends. Take it BEFORE prelaunch_check, keep it through the
+    RunPod call, and end with commit (or rollback on refusal)."""
+    session.execute(
+        text("SELECT pg_advisory_xact_lock(:ns, hashtext(:group_id))"),
+        {"ns": POD_LAUNCH_LOCK_NS, "group_id": str(group_id)},
+    )
 
 
 def prelaunch_check(session: Session, group_id: uuid.UUID, user_id: uuid.UUID, hourly: Decimal) -> None:
@@ -394,6 +412,9 @@ def launch_pod(body: PodLaunchIn, scope: ScopeDep) -> Any:
         if offer.availability == "none":
             raise LaunchRefused("unavailable", f"No {offer.name} is available on {body.cloud} cloud right now.")
         rates = hourly_rates(offer.price_per_hour, body.gpu_count, body.container_disk_gb, body.volume_gb)
+        # Held from here to the commit below: a launch or start arriving meanwhile in this
+        # group waits, then sees this pod as running.
+        lock_group_for_launch(session, group.id)
         prelaunch_check(session, group.id, me.id, rates.running)
 
         spec = {
@@ -403,12 +424,16 @@ def launch_pod(body: PodLaunchIn, scope: ScopeDep) -> Any:
         name = f"cw-{str(group.id)[:8]}-{str(me.id)[:8]}"  # D17
         issued = adapter.issue(IssueRequest(name=name, user_id=str(me.id), group_id=str(group.id), spec=spec))
     except LaunchRefused as refused:
+        session.rollback()  # nothing to save; releases the group lock now
         return refused.response()
     except NoCapacity:
+        session.rollback()
         return LaunchRefused("no_capacity", "RunPod has no GPU of this type free right now. Try another GPU or cloud.").response()
     except InsufficientBalance:
+        session.rollback()
         return LaunchRefused("budget", "The RunPod account behind this group's credential has no credit left. Tell your professor.").response()
     except AdapterError as exc:
+        session.rollback()
         raise _provider_error(exc) from None
 
     now = utcnow()
@@ -537,20 +562,29 @@ def start_pod(pod_id: uuid.UUID, scope: ScopeDep) -> Any:
         require_approved_access(session, scope.me.id, res.group_id, Provider.runpod)
     adapter = _adapter_for(session, res)
     try:
+        # Same lock as a launch, held to the commit below.
+        lock_group_for_launch(session, res.group_id)
+        session.refresh(res)  # a start of this same pod may have committed while we waited
+        if res.status != ResourceStatus.stopped:
+            raise LaunchRefused("not_stopped", "Only a stopped pod can be started.")
         prelaunch_check(session, res.group_id, res.user_id, _hourly(res))
         adapter.resume(res.external_ref)
     except LaunchRefused as refused:
+        session.rollback()  # nothing to save; releases the group lock now
         return refused.response()
     except NoCapacity:
+        session.rollback()
         return LaunchRefused(
             "no_capacity",
             "The machine this pod lives on has no GPU free right now. Try again later.",
         ).response()
     except InsufficientBalance:
+        session.rollback()
         return LaunchRefused("budget", "The RunPod account behind this pod has no credit left.").response()
     except ResourceNotFound:
-        raise _gone(session, scope, res, "start") from None
+        raise _gone(session, scope, res, "start") from None  # commits, which releases the lock
     except AdapterError as exc:
+        session.rollback()
         raise _provider_error(exc) from None
 
     by = "owner" if ctx.as_owner else "professor"
