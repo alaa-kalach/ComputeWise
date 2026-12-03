@@ -165,3 +165,17 @@ describe("Members: a student's limit vs what the team has left", () => {
     expect(within(dialog).queryByText(/Saved\. FYP Team 1 has only/)).toBeNull();
   });
 });
+
+describe("Budget ribbon: last month's rollover", () => {
+  it("says how much the teams carried over, so spent + left + not given = budget + rolled over", async () => {
+    await asKarim();
+    const note = await screen.findByText(/^\+ \$[\d.,]+ rolled over from [A-Z][a-z]+, already in your teams$/);
+    const amount = (text: string) => Number(text.replace(/[^\d.]/g, ""));
+    const figure = (label: string) =>
+      amount(screen.getByText(label).closest("div")!.querySelector("dd")!.textContent!);
+
+    const rolled = amount(note.textContent!.split(" rolled")[0]);
+    const shown = figure("Spent by your teams") + figure("Left in your teams") + figure("Not given to a team yet");
+    expect(shown).toBeCloseTo(figure("Your budget from the department") + rolled, 2);
+  });
+});

@@ -6,6 +6,12 @@ type Team = { group: Group; budget: GroupBudget };
 const pos = (m: string | null | undefined) => Math.max(0, Number(m ?? 0));
 const money = (n: number) => usd(n.toFixed(4));
 
+/** "2026-12" -> "November": the month the rollover came from. */
+function previousMonth(period: string): string {
+  const [y, m] = period.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 2, 1)).toLocaleString("en-US", { month: "long", timeZone: "UTC" });
+}
+
 /** All of the professor's money in one bar: one stretch per team (what it spent, solid, and
  *  what it has left, faded), then the part not given to any team yet (hatched). The numbers
  *  underneath are its legend. */
@@ -20,6 +26,10 @@ export function BudgetRibbon({ summary, teams }: { summary: ProfessorBudgetSumma
   const unallocated = tracking ? 0 : pos(summary.unallocated);
   const spent = parts.reduce((s, p) => s + p.spent, 0);
   const left = parts.reduce((s, p) => s + p.left, 0);
+  // Unused money the teams carried over from last month (D2). It is in their "spent" and "left",
+  // but not part of this month's budget from the department, so without it the numbers
+  // wouldn't add up: spent + left + not given = budget + rolled over.
+  const rolledOver = teams.reduce((s, t) => s + pos(t.budget.rolled_over), 0);
   const total = spent + left + unallocated || 1;
   const pct = (x: number) => `${(x / total) * 100}%`;
 
@@ -68,6 +78,11 @@ export function BudgetRibbon({ summary, teams }: { summary: ProfessorBudgetSumma
             <div className="ribbon-ceiling">
               <dt>Your budget from the department</dt>
               <dd>{usd(summary.ceiling)}</dd>
+              {rolledOver > 0 && (
+                <p className="ribbon-note">
+                  + {money(rolledOver)} rolled over from {previousMonth(summary.period)}, already in your teams
+                </p>
+              )}
             </div>
           </>
         )}

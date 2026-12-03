@@ -548,6 +548,8 @@ dialog.modal::backdrop { background: rgba(14, 22, 30, 0.45); }
 .ribbon-legend dd { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
 .ribbon-legend .ribbon-ceiling { margin-left: auto; text-align: right; }
 .ribbon-legend .ribbon-ceiling dd { font-weight: 500; opacity: 0.9; }
+.ribbon-note { margin-top: 4px; font-size: 13px; opacity: 0.85; }
+.ribbon-legend .ribbon-ceiling dt { justify-content: flex-end; } /* the label sits over the amount */
 .swatch { width: 12px; height: 12px; border-radius: 3px; flex: none; }
 .swatch-spent { background: #ffffff; }
 .swatch-left { background: rgba(255, 255, 255, 0.32); }
@@ -667,6 +669,7 @@ dialog.modal::backdrop { background: rgba(14, 22, 30, 0.45); }
   .prof-hero h1 { font-size: 26px; }
   .ribbon-legend { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); }
   .ribbon-legend .ribbon-ceiling { margin-left: 0; text-align: left; }
+  .ribbon-legend .ribbon-ceiling dt { justify-content: flex-start; }
   .ribbon-legend dd { font-size: 22px; }
   .ribbon-names { display: none; }
   .prof-section { margin-top: var(--s6); }
