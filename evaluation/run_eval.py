@@ -6,6 +6,7 @@ From the repo root:
     python3 -m evaluation.run_eval --system single --runs 3
     python3 -m evaluation.run_eval --system agent  --runs 3
     python3 -m evaluation.run_eval --system agent --runs 1 --area keys_pods
+    python3 -m evaluation.run_eval --system workflow            # rules in code, no model, one run
 
 Each run also writes evaluation/results/<system>[_<area>][_<split>].json with the summary and
 one row per scenario per run (use --no-save to skip). Numbers are explained in metrics.py.
@@ -34,8 +35,12 @@ def actions_for(system, scenario, k, llm):
     if system == "single":
         from evaluation.baselines import single_llm_call
         return single_llm_call.run(scenario, llm, cache_tag=f"single-r{k}"), []
-    from app.agent.agent import solve
     server = SimServer(scenario)
+    if system == "workflow":
+        from app.workflow.server_review import solve as solve_workflow
+        solve_workflow(server, scenario)
+        return server.actions, []
+    from app.agent.agent import solve
     solve(server, scenario, llm=llm, cache_tag=f"r{k}")
     return server.actions, server.agent_results
 
@@ -118,7 +123,7 @@ def print_report(res):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--system", choices=["rule", "single", "agent"], required=True)
+    parser.add_argument("--system", choices=["rule", "single", "agent", "workflow"], required=True)
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--area", default=None)
     parser.add_argument("--split", choices=["tune", "heldout"], default=None,
@@ -126,9 +131,10 @@ def main():
     parser.add_argument("--no-save", action="store_true", help="don't write evaluation/results/")
     args = parser.parse_args()
 
-    runs = 1 if args.system == "rule" else args.runs
+    deterministic = args.system in ("rule", "workflow")  # no model: every run gives the same result
+    runs = 1 if deterministic else args.runs
     llm = None
-    if args.system != "rule":
+    if not deterministic:
         from app.agent.llm import LLM
         llm = LLM()
     res = evaluate(args.system, runs, args.area, llm, args.split)
