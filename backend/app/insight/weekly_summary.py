@@ -1,0 +1,152 @@
+"""The LLM's short summary at the top of "Last week" (task 7), also used in the weekly emails.
+
+Code computes the report (reports.weekly_report); the model only words it. It gets the
+report's numbers as FACTS, with names instead of ids, and no tools. Its text must then pass the
+same number check as the workflow's warnings (app.workflow.writer): every number in the text
+appears in the facts, and no id appears at all. If the check fails, the model is down, or it
+answers nothing, there is NO summary (text None) and the report is shown without one: a
+wrong number in a summary is worse than no summary.
+
+    result = summarize(report, audience="department", team_names={...})
+    result.text      # the summary, or None
+    result.why       # None, "number_check", "format_check", "empty" or "llm_error: ..."
+"""
+from __future__ import annotations
+
+import json
+import time
+from dataclasses import dataclass, field
+from datetime import date, timedelta
+from typing import Any
+
+from app.workflow.writer import NUMBER, TOLERANCE, UUID, _numbers_in
+
+AUDIENCES = ("department", "professor")
+MAX_CHARS = 700
+
+SYSTEM = (
+    "You write the short weekly spending summary for ComputeWise, a budget tool for a university lab. "
+    "You get FACTS as JSON. Use only the facts. Every number you write must appear in the facts exactly "
+    "as given: write money as a dollar amount with two decimals (42.5 is $42.50), percentages exactly as "
+    "change_pct, and never add, subtract, "
+    "round, convert or make up numbers, dates or names. Never write an id. Plain words, no markdown, no "
+    "lists, no greeting, no advice beyond what the facts say."
+)
+INSTRUCTION = {
+    "department": (
+        "Write 2 to 4 sentences for the department admin about last week: total spend and how it changed, "
+        "which professors spent the most or changed the most, and how many proposals are waiting for a "
+        "decision if any."
+    ),
+    "professor": (
+        "Write 2 to 4 sentences for the professor about his teams last week: his total spend and how it "
+        "changed, which teams spent the most or changed the most, and how many proposals are waiting for "
+        "his decision if any."
+    ),
+}
+
+
+@dataclass
+class SummaryResult:
+    text: str | None
+    why: str | None = None  # why there is no summary
+    problems: list[str] = field(default_factory=list)
+    tokens: int = 0
+    seconds: float = 0.0
+
+    @property
+    def source(self) -> str:
+        return "llm" if self.text else "none"
+
+
+def build_facts(report: dict, audience: str, team_names: dict[str, str] | None = None) -> dict:
+    """The report as the model sees it: names, not ids, and only what the summary may use."""
+    if audience not in AUDIENCES:
+        raise ValueError(f"unknown audience: {audience}")
+    names = team_names or {}
+    start = date.fromisoformat(report["week_start"])
+    professors = [
+        {
+            "name": r.get("professor_name") or "Unnamed professor",
+            "this_week_usd": r["this_week_usd"],
+            "week_before_usd": r["last_week_usd"],
+            "change_pct": r["change_pct"],
+            "billed_usd": r["billable_usd"],
+            "own_account_usd": r["observed_usd"],
+            "teams": [
+                {
+                    "name": names.get(str(t["team_id"])) or "Unassigned",
+                    "this_week_usd": t["this_week_usd"],
+                    "week_before_usd": t["last_week_usd"],
+                    "change_pct": t["change_pct"],
+                }
+                for t in r["teams"]
+                if t["this_week_usd"] or t["last_week_usd"]
+            ],
+        }
+        for r in report["rows"]
+    ]
+    facts: dict[str, Any] = {
+        "week": {"from": start.isoformat(), "to": (start + timedelta(days=6)).isoformat()},
+        "total": {
+            "this_week_usd": report["totals"]["this_week_usd"],
+            "week_before_usd": report["totals"]["last_week_usd"],
+            "change_pct": report["totals"]["change_pct"],
+        },
+        "proposals_this_week": {k: v for k, v in report.get("escalations", {}).items() if v},
+    }
+    if audience == "department":
+        facts["professors"] = professors
+    else:
+        facts["teams"] = professors[0]["teams"] if professors else []
+    return facts
+
+
+def check_summary(facts: dict, text: str) -> list[str]:
+    """What is wrong with the summary, as short messages. An empty list means it passes."""
+    if not (text or "").strip():
+        return ["empty text"]
+    problems: list[str] = []
+    allowed: set[float] = set()
+    _numbers_in(facts, allowed)
+    for u in UUID.findall(text):
+        problems.append(f"id in the text: {u}")
+    for n in NUMBER.findall(UUID.sub(" ", text)):
+        value = float(n.replace(",", ""))
+        if not any(abs(value - a) <= TOLERANCE for a in allowed):
+            problems.append(f"number not in the facts: {n}")
+    if len(text) > MAX_CHARS:
+        problems.append(f"too long: {len(text)} characters")
+    return problems
+
+
+def summarize(report: dict, audience: str, team_names: dict[str, str] | None = None, llm: Any = None) -> SummaryResult:
+    """Ask the model for the summary and check it. Never raises: a failure is text=None."""
+    facts = build_facts(report, audience, team_names)
+    if not report["rows"] or not (facts["total"]["this_week_usd"] or facts["total"]["week_before_usd"]):
+        return SummaryResult(text=None, why="no spend")  # nothing to summarize, no model call
+    start = time.time()
+    result = SummaryResult(text=None)
+    try:
+        if llm is None:
+            from app.agent.llm import LLM
+
+            llm = LLM(use_cache=False)
+        reply = llm.chat([
+            {"role": "system", "content": SYSTEM},
+            {"role": "user", "content": f"{INSTRUCTION[audience]}\n\nFACTS:\n{json.dumps(facts, default=str, indent=1)}"},
+        ])
+        text = (reply.get("content") or "").strip()
+        result.tokens = (reply.get("usage") or {}).get("total_tokens", 0)
+        problems = check_summary(facts, text)
+        if not text:
+            result.why = "empty"
+        elif problems:
+            result.problems = problems
+            result.why = "number_check" if all(p.startswith(("number", "id")) for p in problems) else "format_check"
+        else:
+            result.text = text
+    except Exception as exc:  # the model being down must never break the report
+        result.why = f"llm_error: {type(exc).__name__}"
+    result.seconds = round(time.time() - start, 2)
+    return result
