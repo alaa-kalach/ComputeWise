@@ -18,7 +18,7 @@ from __future__ import annotations
 import abc
 import enum
 from dataclasses import dataclass, field
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
 from app.models import Provider
@@ -71,6 +71,21 @@ class UsageReading:
     limit_usd: Decimal | None = None
 
 
+@dataclass(frozen=True)
+class AccountBalance:
+    """What is left on the provider ACCOUNT behind a credential (not on one key or pod).
+
+    prepaid=False means the account is invoiced afterwards, so a low balance does not stop it."""
+
+    balance_usd: Decimal
+    prepaid: bool = True
+
+    @classmethod
+    def of(cls, amount: object, *, prepaid: bool = True) -> "AccountBalance":
+        """Build from the provider's number (a float in JSON), rounded to 4 decimals like all money."""
+        return cls(Decimal(str(amount)).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP), prepaid)
+
+
 class ProviderAdapter(abc.ABC):
     provider: Provider
     supports_limits: bool = False
@@ -102,6 +117,10 @@ class ProviderAdapter(abc.ABC):
     def set_limit(self, external_ref: str, limit_usd: Decimal) -> None:
         """Set a key's spending limit. Providers without per-resource limits raise NotSupported."""
         raise NotSupported(f"{self.provider.value} has no per-resource spend limit")
+
+    def fetch_balance(self) -> AccountBalance:
+        """Money left on the provider account this credential belongs to. Read-only."""
+        raise NotSupported(f"{self.provider.value} adapter cannot read the account balance")
 
     def estimate_hourly_cost(self, spec: dict[str, Any]) -> Decimal | None:
         """Pre-launch check: expected USD per hour for a pod, or None when cost isn't time-based."""

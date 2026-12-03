@@ -17,6 +17,7 @@ from typing import Literal
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app.adapters.base import (
+    AccountBalance,
     AdapterError,
     IssuedAccess,
     IssueRequest,
@@ -65,6 +66,7 @@ def get_adapter(provider: Provider, secret: str, *, mode: Mode | None = None) ->
 
 
 __all__ = [
+    "AccountBalance",
     "AdapterError",
     "IssueRequest",
     "IssuedAccess",

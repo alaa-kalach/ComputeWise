@@ -32,6 +32,7 @@ from decimal import Decimal
 from typing import Any
 
 from app.adapters.base import (
+    AccountBalance,
     IssuedAccess,
     IssueRequest,
     NotSupported,
@@ -88,6 +89,11 @@ class MockWorld:
     now: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     outage: bool = False
     lagging_billing: bool = False
+    # Money on each fake provider ACCOUNT, for fetch_balance. Tests change these.
+    balances: dict[Provider, Decimal] = field(
+        default_factory=lambda: {Provider.openrouter: Decimal("100000"), Provider.runpod: Decimal("100000")}
+    )
+    postpaid: set[Provider] = field(default_factory=set)
 
     def spend(self, external_ref: str, usd: Decimal | int | str) -> Decimal:
         """Generate usage now. Returns what was actually charged: a key can't go past its
@@ -125,6 +131,8 @@ class MockWorld:
         self.resources.clear()
         self.outage = False
         self.lagging_billing = False
+        self.balances = {Provider.openrouter: Decimal("100000"), Provider.runpod: Decimal("100000")}
+        self.postpaid = set()
 
     def get(self, external_ref: str) -> MockResource:
         try:
@@ -165,6 +173,10 @@ class _MockBase(ProviderAdapter):
                 total = r.billed_usd if self.usage_lags else r.total_usd
                 out[ref] = UsageReading(ref, total, r.state, r.limit_usd)
         return out
+
+    def fetch_balance(self) -> AccountBalance:
+        self._world.check()
+        return AccountBalance.of(self._world.balances[self.provider], prepaid=self.provider not in self._world.postpaid)
 
     def revoke(self, external_ref: str) -> None:
         self._world.check()
