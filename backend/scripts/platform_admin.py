@@ -47,11 +47,12 @@ def main() -> int:
         return 2
     with Session(get_engine()) as session:
         user, added, invited = make_platform_admin(session, args.email, args.name)
+        email = user.email  # read before commit: committing expires the row's attributes
         session.commit()
     if not added:
-        print(f"{user.email} is already a platform admin.")
+        print(f"{email} is already a platform admin.")
     else:
-        print(f"{user.email} is now a platform admin." + (" Invite sent." if invited else ""))
+        print(f"{email} is now a platform admin." + (" Invite sent." if invited else ""))
     return 0
 
 
