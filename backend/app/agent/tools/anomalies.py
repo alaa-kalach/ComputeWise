@@ -19,6 +19,8 @@ def detect_spend_anomalies(
     baseline_days: int = 7,
     factor: float = 3.0,
     min_jump_usd: float = 1.0,
+    climb_days: int = 5,
+    climb_factor: float = 2.0,
 ) -> list[dict]:
     """Return resources whose latest day is far above their recent baseline.
 
@@ -27,6 +29,11 @@ def detect_spend_anomalies(
     exceeds the baseline by at least `min_jump_usd`. The second condition
     stops tiny amounts (a $0.02 key jumping to $0.10) from raising alarms.
     Resources with fewer than 3 days of history are skipped.
+
+    It is also flagged as a CLIMB (a slow leak or a runaway script) when its spend rose on each
+    of the last `climb_days` days, the latest day is at least `climb_factor` times the day
+    before the climb started, and the rise is at least `min_jump_usd`. A climb never triples
+    in one day, so the jump check alone misses it.
     """
     flagged = []
     for resource_id, series in daily_spend_by_resource.items():
@@ -42,11 +49,27 @@ def detect_spend_anomalies(
             flagged.append(
                 {
                     "resource_id": resource_id,
+                    "kind": "spike",
                     "latest_usd": round(latest, 2),
                     "baseline_usd": round(baseline, 2),
                     "ratio": round(ratio, 1) if ratio != float("inf") else None,
                 }
             )
+        elif len(series) > climb_days:
+            start = series[-climb_days - 1]  # the day before the climb
+            window = series[-climb_days - 1:]
+            rising = all(b > a for a, b in zip(window, window[1:]))
+            if rising and start > 0 and latest >= climb_factor * start and latest - start >= min_jump_usd:
+                flagged.append(
+                    {
+                        "resource_id": resource_id,
+                        "kind": "climb",
+                        "latest_usd": round(latest, 2),
+                        "baseline_usd": round(start, 2),  # the day before the climb started
+                        "ratio": round(latest / start, 1),
+                        "rising_days": climb_days,
+                    }
+                )
     flagged.sort(key=lambda a: a["latest_usd"] - a["baseline_usd"], reverse=True)
     return flagged
 

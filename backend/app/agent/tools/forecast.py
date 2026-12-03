@@ -62,6 +62,9 @@ def forecast_spend(
         "projected_total_usd": projected_total,
         "will_exceed": will_exceed,
         "days_until_runout": days_until_runout,
+        # What the team spent in the last 3 days. $0 means the spending has stopped, even when
+        # the 7-day rate above still projects an overrun (a burst of work that has ended).
+        "last_3_days_usd": round(sum(list(daily_spend)[-3:]), 2),
     }
 
 

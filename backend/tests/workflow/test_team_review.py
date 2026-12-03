@@ -118,6 +118,24 @@ def test_a_small_faulty_thing_does_not_fix_a_big_overrun():
     assert kinds(decide_team(f)) == ["propose_pod_stop", "warn_user"]
 
 
+def test_no_warning_when_the_last_three_days_cost_nothing():
+    """A burst of work that has ended: the 7-day rate still projects an overrun, but nothing was
+    spent in the last 3 days, so there is nothing to warn about."""
+    f = {**forecast(projected=150.0), "days_elapsed": 14, "last_3_days_usd": 0.0}
+    assert decide_team(facts(forecast=f)) == []
+    f["last_3_days_usd"] = 4.0  # still spending: the warning stays
+    assert kinds(decide_team(facts(forecast=f))) == ["warn_user"]
+
+
+def test_a_slow_climb_on_a_key_is_proposed_for_disabling():
+    climb = {"resource_id": "key-1", "kind": "climb", "latest_usd": 2.45, "baseline_usd": 0.66,
+             "ratio": 3.7, "rising_days": 5}
+    actions = decide_team(facts(anomalies=[climb]))
+    assert kinds(actions) == ["propose_key_disable"]
+    text = templates.write("propose_key_disable", actions[0].facts)
+    assert "every day for 5 days" in text and reason_missing(text) == []
+
+
 def test_a_failed_read_means_nothing_is_decided():
     f = facts(forecast=forecast(balance=50, spent=41, projected=65), idle_pods=[idle_pod()],
               problems=["usage: unknown team"])

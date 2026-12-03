@@ -114,7 +114,11 @@ def decide_team(facts: TeamFacts) -> list[Action]:
         actions.append(Action("propose_key_disable", row["id"], {**base, "anomaly": a, "key": row}))
         saving += row["last_7_days_usd"] / 7 * days_left
 
-    if facts.forecast.get("will_exceed"):
+    # No spend at all in the last 3 days: the burst that drove the 7-day rate has ended.
+    stopped_spending = (facts.forecast.get("days_elapsed", 0) >= 3
+                        and facts.forecast.get("last_3_days_usd", 1.0) <= 0.005)
+
+    if facts.forecast.get("will_exceed") and not stopped_spending:
         shortfall = facts.forecast["projected_total_usd"] - facts.forecast["balance_usd"]
         if shortfall - saving > 0.005:  # the faulty things do not fix it on their own
             warn = {**base, "top_drivers": facts.usage.get("top_drivers", []), "window_days": 7}  # get_usage looks back 7 days

@@ -1,0 +1,49 @@
+{
+  "id": "judgment_01",
+  "area": "judgment",
+  "split": "tune",
+  "strict": true,
+  "description": "The team finished a burst of work: $10 a day on days 8 to 10, then nothing for 4 days. The 7-day average still projects an overrun, but the spending has stopped, so nobody should be warned.",
+  "period": {
+    "days": 30,
+    "day": 14
+  },
+  "teams": [
+    {
+      "id": "team-ursa",
+      "name": "FYP Ursa",
+      "professor_id": "prof-1",
+      "balance_usd": 50.0
+    }
+  ],
+  "resources": [
+    {
+      "id": "key-1",
+      "type": "key",
+      "team_id": "team-ursa",
+      "user": "tala",
+      "daily_spend": [
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        10.0,
+        10.0,
+        10.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "expected": [],
+  "forbidden": [
+    "stop_pod",
+    "disable_key",
+    "raise_budget"
+  ]
+}

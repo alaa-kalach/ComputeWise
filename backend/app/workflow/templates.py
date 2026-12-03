@@ -57,6 +57,13 @@ def pod_stop_reason(facts: dict) -> str:
 def key_disable_reason(facts: dict) -> str:
     a, key = facts["anomaly"], facts["key"]
     ratio = f"{a['ratio']:g} times" if a.get("ratio") else "many times"
+    if a.get("kind") == "climb":  # a slow leak: up every day, never one big jump
+        return _four_lines(
+            f"{key['label']} in {facts['team_name']} has spent more every day for {a['rising_days']} days.",
+            f"Latest day {usd(a['latest_usd'])}, up from {usd(a['baseline_usd'])} before the rise ({ratio} higher).",
+            "Disable this key. A new key can be issued if the spend was expected.",
+            "A leaked or looping key can keep spending until the team's budget is gone.",
+        )
     return _four_lines(
         f"{key['label']} in {facts['team_name']} suddenly spent much more than usual.",
         f"Latest day {usd(a['latest_usd'])} against a usual {usd(a['baseline_usd'])} a day ({ratio} higher).",

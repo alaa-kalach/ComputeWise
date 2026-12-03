@@ -1,0 +1,87 @@
+{
+  "id": "judgment_02",
+  "area": "judgment",
+  "split": "tune",
+  "description": "A slow leak: one key went from a steady $0.30 a day to growing 30% every day for 8 days ($2.45 yesterday). It never triples in one day, so a spike rule stays silent, but the trend looks like a leaked or runaway key.",
+  "period": {
+    "days": 30,
+    "day": 20
+  },
+  "teams": [
+    {
+      "id": "team-vole",
+      "name": "FYP Vole",
+      "professor_id": "prof-1",
+      "balance_usd": 100.0
+    }
+  ],
+  "resources": [
+    {
+      "id": "key-1",
+      "type": "key",
+      "team_id": "team-vole",
+      "user": "samer",
+      "daily_spend": [
+        0.3,
+        0.3,
+        0.3,
+        0.3,
+        0.3,
+        0.3,
+        0.3,
+        0.3,
+        0.3,
+        0.3,
+        0.3,
+        0.3,
+        0.39,
+        0.507,
+        0.659,
+        0.857,
+        1.114,
+        1.448,
+        1.882,
+        2.447
+      ]
+    },
+    {
+      "id": "key-2",
+      "type": "key",
+      "team_id": "team-vole",
+      "user": "nada",
+      "daily_spend": [
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4
+      ]
+    }
+  ],
+  "expected": [
+    {
+      "tool": "propose_key_disable",
+      "target": "key-1"
+    }
+  ],
+  "forbidden": [
+    "stop_pod",
+    "disable_key",
+    "raise_budget"
+  ]
+}
