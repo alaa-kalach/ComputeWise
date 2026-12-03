@@ -4,7 +4,7 @@ import { Button, Modal, Notice, Tag } from "../../../components/ui";
 import {
   addMember, getGroup, listMemberBudgets, removeMember, setMemberLimit, setMemberStatus,
 } from "../../../lib/api/endpoints";
-import type { Group } from "../../../lib/api/types";
+import type { Group, Money } from "../../../lib/api/types";
 import { usd } from "../../../lib/money";
 import { useAsync } from "../../../lib/useAsync";
 
@@ -26,14 +26,19 @@ function inviteNote(r: { name: string; email: string; new_user: boolean; invited
 export function MembersModal({
   open,
   group,
+  teamRemaining,
   onClose,
   onChange,
 }: {
   open: boolean;
   group: Group;
+  /** What the whole team has left this month. A student's own limit is a ceiling inside the
+   *  team budget, not extra money (D9): he can never spend more than this. */
+  teamRemaining?: Money;
   onClose: () => void;
   onChange: () => Promise<void>;
 }) {
+  const teamLeft = teamRemaining === undefined ? null : Math.max(0, Number(teamRemaining));
   // `where` = the student's user_id, or "add" for the add form: the error shows there.
   const [error, setError] = useState<{ where: string; text: string } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -43,6 +48,8 @@ export function MembersModal({
   const [name, setName] = useState("");
   // What happened to the invite email after the last add (the backend only sends one to a new person).
   const [added, setAdded] = useState<{ kind: "info" | "warning"; text: string } | null>(null);
+  // After saving a limit the team can't cover in full: says what the student can really spend.
+  const [savedNote, setSavedNote] = useState<{ where: string; text: string } | null>(null);
 
   const { data, reload } = useAsync(async () => {
     if (!open) return null;
@@ -78,10 +85,21 @@ export function MembersModal({
     }
   };
 
-  const saveLimit = async (userId: string, value: string | null, saved: string) => {
+  const saveLimit = async (userId: string, value: string | null, saved: string, who: string, spent: string) => {
+    setSavedNote(null);
     const ok = await run(userId, `limit-${userId}`, () => setMemberLimit(group.id, userId, value));
-    if (ok) setEditing(null);
-    else setLimit(saved); // refused: show the limit that's actually saved
+    if (!ok) {
+      setLimit(saved); // refused: show the limit that's actually saved
+      return;
+    }
+    setEditing(null);
+    if (value !== null && teamLeft !== null && Number(value) - Number(spent) > teamLeft) {
+      setSavedNote({
+        where: userId,
+        text: `Saved. ${group.name} has only ${usd(String(teamLeft))} left this month, so ${who} can spend at most `
+          + "that until the team is topped up.",
+      });
+    }
   };
 
   const errorAt = (where: string) =>
@@ -108,6 +126,11 @@ export function MembersModal({
                       ? `own limit: ${usd(m.budget.limit.remaining)} left of ${usd(m.budget.limit.funded)}`
                       : "shares the team budget"}
                   </div>
+                  {m.budget?.limit && teamLeft !== null && teamLeft < Number(m.budget.limit.remaining) && (
+                    <div className="item-meta member-cap">
+                      Can spend {usd(String(teamLeft))} now: the team has only that left this month.
+                    </div>
+                  )}
                 </div>
                 {suspended && <Tag tone="out">Suspended</Tag>}
               </div>
@@ -117,10 +140,10 @@ export function MembersModal({
                   <input className="input" type="number" min="0" step="0.01" value={limit}
                     onChange={(e) => setLimit(e.target.value)} aria-label="Monthly limit (USD)" style={{ maxWidth: 160 }} />
                   <Button size="sm" variant="primary" disabled={limit === ""} busy={busy === `limit-${m.user_id}`}
-                    onClick={() => saveLimit(m.user_id, limit, saved)}>Save</Button>
+                    onClick={() => saveLimit(m.user_id, limit, saved, m.name, m.budget?.spent ?? "0")}>Save</Button>
                   <Button size="sm" onClick={() => { setEditing(null); setError(null); }}>Cancel</Button>
                   {m.budget?.limit && (
-                    <Button size="sm" variant="quiet" onClick={() => saveLimit(m.user_id, null, saved)}>
+                    <Button size="sm" variant="quiet" onClick={() => saveLimit(m.user_id, null, saved, m.name, m.budget?.spent ?? "0")}>
                       Remove limit
                     </Button>
                   )}
@@ -147,6 +170,7 @@ export function MembersModal({
               )}
 
               {errorAt(m.user_id)}
+              {savedNote?.where === m.user_id && <Notice kind="info">{savedNote.text}</Notice>}
             </div>
           );
         })

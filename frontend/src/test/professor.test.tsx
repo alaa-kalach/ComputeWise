@@ -127,3 +127,41 @@ describe("Members: what happened to the invite email", () => {
     expect(await screen.findByText(/Maya Aoun already had an account, so no email was sent/)).toBeInTheDocument();
   });
 });
+
+describe("Members: a student's limit vs what the team has left", () => {
+  async function openFyp1Members() {
+    await asKarim();
+    const card = screen.getByRole("heading", { name: "FYP Team 1" }).closest("article, section, div.team") as HTMLElement;
+    await userEvent.click(within(card ?? document.body).getAllByRole("button", { name: "Members" })[0]);
+    return screen.findByRole("dialog");
+  }
+
+  it("a limit the team can't cover: says so when saved, and shows what he can spend now", async () => {
+    const dialog = await openFyp1Members();
+    const omar = (await within(dialog).findByText("Omar Itani")).closest(".item") as HTMLElement;
+    expect(within(omar).queryByText(/Can spend .* now/)).toBeNull(); // $25 limit: the team covers it
+
+    await userEvent.click(within(omar).getByRole("button", { name: "Change limit" }));
+    const input = within(omar).getByLabelText("Monthly limit (USD)");
+    await userEvent.clear(input);
+    await userEvent.type(input, "100");
+    await userEvent.click(within(omar).getByRole("button", { name: "Save" }));
+
+    const omarAfter = (await within(dialog).findByText("Omar Itani")).closest(".item") as HTMLElement;
+    expect(await within(omarAfter).findByText(/Saved\. FYP Team 1 has only \$[\d.,]+ left this month, so Omar Itani can spend at most that/))
+      .toBeInTheDocument();
+    expect(within(omarAfter).getByText(/Can spend \$[\d.,]+ now: the team has only that left this month/)).toBeInTheDocument();
+  });
+
+  it("a limit within what the team has left: no extra note", async () => {
+    const dialog = await openFyp1Members();
+    const omar = (await within(dialog).findByText("Omar Itani")).closest(".item") as HTMLElement;
+    await userEvent.click(within(omar).getByRole("button", { name: "Change limit" }));
+    const input = within(omar).getByLabelText("Monthly limit (USD)");
+    await userEvent.clear(input);
+    await userEvent.type(input, "30");
+    await userEvent.click(within(omar).getByRole("button", { name: "Save" }));
+    await within(dialog).findByText(/own limit: .* left of \$30\.00/);
+    expect(within(dialog).queryByText(/Saved\. FYP Team 1 has only/)).toBeNull();
+  });
+});

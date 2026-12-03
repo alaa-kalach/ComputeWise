@@ -84,7 +84,7 @@ export function TeamCard({
         onClose={() => setOpen(null)} onDone={done} />
       <EditBudgetModal open={open === "edit"} group={group} policy={budget.policy} unallocated={unallocated}
         onClose={() => setOpen(null)} onDone={done} />
-      <MembersModal open={open === "members"} group={group}
+      <MembersModal open={open === "members"} group={group} teamRemaining={team.remaining}
         onClose={() => setOpen(null)} onChange={onChange} />
       <CorrectionModal open={open === "correct"} group={group} unallocated={unallocated}
         onClose={() => setOpen(null)} onDone={done} />

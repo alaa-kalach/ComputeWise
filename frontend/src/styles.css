@@ -602,6 +602,7 @@ dialog.modal::backdrop { background: rgba(14, 22, 30, 0.45); }
 
 /* The "⋯" menu. */
 .rowmenu { position: relative; display: inline-block; }
+.member-cap { color: var(--low); font-weight: 600; }
 .rowmenu-btn { padding: 0 8px; }
 .rowmenu-list { /* top/bottom and right are set by RowMenu: fixed, so no box can clip it */
   position: fixed; z-index: 60; min-width: 170px; padding: var(--s1);
