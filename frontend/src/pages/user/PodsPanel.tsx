@@ -106,7 +106,7 @@ function PodItem({ pod, open, onToggle, onChange }: { pod: Pod; open: boolean; o
       <div className="item-meta">
         {perHour(pod.price_per_hour)} while running, {perHour(pod.storage_per_hour)} for its {pod.volume_gb} GB volume while
         stopped. {usd(pod.spent_this_month_usd)} spent this month.
-        {pod.stopped_by === "watchdog" && " Stopped automatically because the budget ran out."}
+        {pod.stopped_by === "watchdog" && " Stopped automatically: less than 5 minutes of budget was left."}
         {pod.stopped_by === "professor" && " Stopped by your professor."}
       </div>
       {error && <Notice kind="error">{error}</Notice>}

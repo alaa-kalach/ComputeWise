@@ -190,7 +190,7 @@ export function ResourcesSection({
 const STOPPED_BY: Record<string, string> = {
   owner: "by the student",
   professor: "by you",
-  watchdog: "budget used up",
+  watchdog: "less than 5 min of budget left", // the watchdog stops pods before the budget runs out
 };
 
 function keyMoney(k: KeySummary): string {

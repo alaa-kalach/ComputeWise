@@ -103,6 +103,12 @@ describe("C4: user dashboard", () => {
     expect(screen.getAllByRole("meter")).toHaveLength(2);
   });
 
+  it("tells the student the watchdog stopped his pod with less than 5 minutes of budget left", async () => {
+    world.pods = world.pods.map((p) => (p.id === "res_lina_pod" ? { ...p, stopped_by: "watchdog" as const } : p));
+    await signInAs(/Lina Saleh/);
+    expect(await screen.findByText(/Stopped automatically: less than 5 minutes of budget was left\./)).toBeInTheDocument();
+  });
+
   it("requests access and shows it as waiting", async () => {
     await signInAs(/Lina Saleh/);
     const ai = (await screen.findByRole("heading", { name: "AI models" })).closest(".panel") as HTMLElement;

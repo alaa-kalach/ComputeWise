@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { App } from "../App";
 import { installMocks, resetWorld, setMockPersona } from "../mocks";
+import { world } from "../mocks/world";
 
 beforeEach(() => {
   installMocks();
@@ -69,6 +70,12 @@ describe("Professor dashboard", () => {
     expect(within(table).getByRole("rowheader", { name: "Sara Mansour" })).toBeInTheDocument();
     await userEvent.click(within(table).getByRole("button", { name: "Pods" }));
     expect(within(table).queryByRole("rowheader", { name: "Sara Mansour" })).toBeNull();
+  });
+
+  it("says why the watchdog stopped a pod: less than 5 minutes of budget left", async () => {
+    world.pods = world.pods.map((p) => (p.id === "res_lina_pod" ? { ...p, stopped_by: "watchdog" as const } : p));
+    await asKarim();
+    expect(within(section("Keys and pods")).getByText(/less than 5 min of budget left, disk/)).toBeInTheDocument();
   });
 
   it("asks before terminating a stopped pod", async () => {
