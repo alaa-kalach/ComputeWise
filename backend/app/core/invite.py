@@ -7,6 +7,12 @@ the users row by email.
 Needs SUPABASE_SERVICE_ROLE_KEY (server-side only, never in the frontend). Without it, or
 if Supabase can't be reached, nothing is sent and the caller reports invited=false; the
 person can then be invited from the Supabase dashboard (Authentication > Users > Invite).
+
+Either kind of Supabase server key works there:
+  - the legacy service_role key (a JWT, "eyJ..."): sent as apikey AND as the Bearer token;
+  - a new secret key ("sb_secret_..."): sent as apikey ONLY. It is not a JWT, so Supabase
+    rejects it in the Authorization header (401). The legacy keys are being retired, so the
+    next key made in the dashboard is likely this kind.
 """
 
 import logging
@@ -18,16 +24,23 @@ from app.core.config import get_settings
 log = logging.getLogger(__name__)
 
 
+def auth_headers(key: str) -> dict[str, str]:
+    """Headers for a Supabase admin call with a server key (see the module docstring)."""
+    if key.startswith("sb_secret_"):
+        return {"apikey": key}
+    return {"apikey": key, "Authorization": f"Bearer {key}"}
+
+
 def send_invite(email: str) -> bool:
     """True if Supabase accepted the invite. Never raises."""
     settings = get_settings()
-    key = settings.supabase_service_role_key
+    key = settings.supabase_service_role_key.strip()  # a pasted key often brings a space along
     if not key or not settings.supabase_url:
         return False
     try:
         resp = httpx.post(
             f"{settings.supabase_url}/auth/v1/invite",
-            headers={"apikey": key, "Authorization": f"Bearer {key}"},
+            headers=auth_headers(key),
             json={"email": email},
             timeout=15,
         )
