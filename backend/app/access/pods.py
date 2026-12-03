@@ -57,7 +57,15 @@ from sqlmodel import Session, select
 
 from app.access.credentials import adapter_for_credential, resolve_credential
 from app.access.requests import require_approved_access
-from app.adapters import AdapterError, IssueRequest, ProviderUnavailable, ResourceNotFound, get_adapter
+from app.adapters import (
+    AdapterError,
+    IssuedAccess,
+    IssueRequest,
+    NotSupported,
+    ProviderUnavailable,
+    ResourceNotFound,
+    get_adapter,
+)
 from app.adapters.runpod import GpuOffer, InsufficientBalance, NoCapacity, PodStatus, hourly_rates
 from app.budget.ledger import available_to_user, period_of, team_totals, user_totals
 from app.core.audit import write_audit
@@ -158,6 +166,29 @@ class LaunchRefused(Exception):
                 "remaining_usd": money_str(self.remaining) if self.remaining is not None else None,
             },
         )
+
+
+def _untracked_pods(session: Session, adapter: Any, name: str) -> list[str]:
+    """Pods on the RunPod account with this group's and user's name that ComputeWise has no row
+    for. A launch whose reply was lost (a timeout after RunPod created the pod) leaves exactly
+    this. An adapter that cannot list by name means we cannot tell: treat it as none."""
+    try:
+        found = adapter.find_by_name(name)
+    except NotSupported:
+        return []
+    if not found:
+        return []
+    known = set(session.exec(select(IssuedResource.external_ref).where(
+        IssuedResource.provider == Provider.runpod, IssuedResource.external_ref.in_(found)  # type: ignore[attr-defined]
+    )).all())
+    return [ref for ref in found if ref not in known]
+
+
+UNCONFIRMED_LAUNCH = (
+    "RunPod didn't answer, so we can't tell whether your pod started. Wait a minute, then check "
+    "your pods. Launching again is safe: if the pod did start, it is picked up instead of a "
+    "second one being created."
+)
 
 
 def _provider_error(exc: AdapterError) -> HTTPException:
@@ -443,7 +474,24 @@ def launch_pod(body: PodLaunchIn, scope: ScopeDep) -> Any:
             "container_disk_gb": body.container_disk_gb, "volume_gb": body.volume_gb, "jupyter": body.jupyter,
         }
         name = f"cw-{str(group.id)[:8]}-{str(me.id)[:8]}"  # D17
-        issued = adapter.issue(IssueRequest(name=name, user_id=str(me.id), group_id=str(group.id), spec=spec))
+        # Failure Matrix (task 25): a launch whose reply was lost left a pod we don't know about.
+        # A retry adopts it instead of creating a second one, so there is only ever one.
+        adopted = next(iter(_untracked_pods(session, adapter, name)), None)
+        if adopted is not None:
+            issued = IssuedAccess(external_ref=adopted, details={"name": name})
+        else:
+            try:
+                issued = adapter.issue(IssueRequest(name=name, user_id=str(me.id), group_id=str(group.id), spec=spec))
+            except ProviderUnavailable:
+                # The request may have reached RunPod before the reply was lost. Look once.
+                try:
+                    adopted = next(iter(_untracked_pods(session, adapter, name)), None)
+                except AdapterError:
+                    adopted = None
+                if adopted is None:
+                    session.rollback()  # releases the group lock
+                    raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, UNCONFIRMED_LAUNCH) from None
+                issued = IssuedAccess(external_ref=adopted, details={"name": name})
     except LaunchRefused as refused:
         session.rollback()  # nothing to save; releases the group lock now
         return refused.response()
@@ -486,7 +534,8 @@ def launch_pod(body: PodLaunchIn, scope: ScopeDep) -> Any:
         write_audit(
             session, me, "pod.launch", "issued_resource", res.id,
             {"group_id": group.id, "external_ref": res.external_ref, "gpu": offer.name, "cloud": body.cloud,
-             "cost_per_hr": rates.gpu, "credential_id": cred.credential_id, "billable": cred.is_department},
+             "cost_per_hr": rates.gpu, "credential_id": cred.credential_id, "billable": cred.is_department,
+             "adopted": adopted is not None},  # True: found on RunPod after a lost reply, not created now
         )
         session.commit()
     except Exception:

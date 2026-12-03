@@ -16,6 +16,8 @@ They copy the real providers where it matters:
 - A running pod costs its GPU price per hour, a stopped pod costs disk storage per hour,
   and a terminated pod costs nothing. RunPod has no per-pod limit.
 - WORLD.outage = True makes every call fail, to test what happens when a provider is down.
+- WORLD.lose_next_reply = True: the next pod launch IS created, but the reply is lost (a timeout
+  after success). The Failure Matrix's hardest case (task 25).
 - WORLD.lagging_billing = True makes the fake RunPod report only what was BILLED, like the
   real one: usage reads stay behind until WORLD.bill() catches the bill up (D15).
 
@@ -89,6 +91,7 @@ class MockWorld:
     now: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     outage: bool = False
     lagging_billing: bool = False
+    lose_next_reply: bool = False  # the next pod launch succeeds on the provider, but its reply is lost
     # Money on each fake provider ACCOUNT, for fetch_balance. Tests change these.
     balances: dict[Provider, Decimal] = field(
         default_factory=lambda: {Provider.openrouter: Decimal("100000"), Provider.runpod: Decimal("100000")}
@@ -131,6 +134,7 @@ class MockWorld:
         self.resources.clear()
         self.outage = False
         self.lagging_billing = False
+        self.lose_next_reply = False
         self.balances = {Provider.openrouter: Decimal("100000"), Provider.runpod: Decimal("100000")}
         self.postpaid = set()
 
@@ -253,6 +257,9 @@ class MockRunPodAdapter(_MockBase):
             cost_per_hr=cost,
             storage_cost_per_hr=storage,
         )
+        if self._world.lose_next_reply:  # the pod exists now; only the answer is lost
+            self._world.lose_next_reply = False
+            raise ProviderUnavailable("mock: timed out after the pod was created")
         return IssuedAccess(
             external_ref=ref,
             connection={
@@ -270,6 +277,11 @@ class MockRunPodAdapter(_MockBase):
 
     def set_limit(self, external_ref: str, limit_usd: Decimal) -> None:
         raise NotSupported("runpod has no per-pod spend limit; the watchdog stops pods instead")
+
+    def find_by_name(self, name: str) -> list[str]:
+        self._world.check()
+        return [ref for ref, r in self._world.resources.items()
+                if r.provider is self.provider and r.name == name and r.state is not ResourceState.gone]
 
     # -- RunPod-only calls the real adapter has (B4, Person 1) ---------------------------
     def list_gpus(self, cloud: str) -> list[Any]:

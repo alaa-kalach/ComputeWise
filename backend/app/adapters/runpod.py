@@ -267,6 +267,14 @@ class RunPodAdapter(ProviderAdapter):
         except ResourceNotFound:
             pass
 
+    def find_by_name(self, name: str) -> list[str]:
+        """Ids of the account's pods with exactly this name (GET /pods lists every pod on the
+        account; terminated pods are no longer listed)."""
+        pods = self._call("GET", "/pods")
+        if isinstance(pods, dict):  # some responses wrap the list
+            pods = pods.get("pods") or pods.get("data") or []
+        return [p["id"] for p in pods if isinstance(p, dict) and p.get("name") == name and "id" in p]
+
     def stop(self, external_ref: str) -> None:
         """Release the GPU, keep the volume (still billed as storage)."""
         self._action(external_ref, "stop")

@@ -231,3 +231,21 @@ def test_estimate_hourly_cost_from_live_catalog(rp):
     est = rp.estimate_hourly_cost({"gpu_type_id": "NVIDIA RTX A2000", "cloud": "community"})
     assert est == D("0.122740")
     assert rp.estimate_hourly_cost({"gpu_type_id": "nope", "cloud": "community"}) is None
+
+
+# ---------------------------------------------------------------- find a pod by name (task 25)
+def test_find_by_name_lists_the_accounts_pods_and_keeps_exact_name_matches(fake, rp):
+    """Used when a launch reply is lost: is there a pod with this team's and student's name?"""
+    pods = [{"id": "pod-a", "name": "cw-1234abcd-5678ef90"}, {"id": "pod-b", "name": "cw-1234abcd-5678ef90-x"},
+            {"id": "pod-c", "name": "other"}, {"id": "pod-d", "name": "cw-1234abcd-5678ef90"}]
+    fake.override[("GET", "/pods")] = httpx.Response(200, json=pods)
+    assert rp.find_by_name("cw-1234abcd-5678ef90") == ["pod-a", "pod-d"]
+    fake.override[("GET", "/pods")] = httpx.Response(200, json={"pods": pods[:1]})  # a wrapped list
+    assert rp.find_by_name("cw-1234abcd-5678ef90") == ["pod-a"]
+
+
+def test_find_by_name_when_runpod_is_down_raises_provider_unavailable(fake, rp):
+    fake.override[("GET", "/pods")] = httpx.Response(503, json={"detail": "down"})
+    with pytest.raises(Exception) as err:
+        rp.find_by_name("cw-x")
+    assert type(err.value).__name__ in ("ProviderUnavailable", "AdapterError")

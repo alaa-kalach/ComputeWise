@@ -1,10 +1,6 @@
 """The provider adapter interface. Every provider (OpenRouter, RunPod) sits behind this,
 so the rest of the system never talks to a provider directly.
 
-Who implements what:
-    base.py, mock.py   Person 2
-    runpod.py          Person 1
-    openrouter.py      Person 3
 
 Rules for every adapter:
 - Money is Decimal USD, never float.
@@ -121,6 +117,12 @@ class ProviderAdapter(abc.ABC):
     def fetch_balance(self) -> AccountBalance:
         """Money left on the provider account this credential belongs to. Read-only."""
         raise NotSupported(f"{self.provider.value} adapter cannot read the account balance")
+
+    def find_by_name(self, name: str) -> list[str]:
+        """External refs of the live resources on the account with exactly this name. Used to
+        find a pod whose launch reply was lost (Failure Matrix, task 25). Providers that cannot
+        list by name raise NotSupported."""
+        raise NotSupported(f"{type(self).__name__} cannot look resources up by name")
 
     def estimate_hourly_cost(self, spec: dict[str, Any]) -> Decimal | None:
         """Pre-launch check: expected USD per hour for a pod, or None when cost isn't time-based."""
