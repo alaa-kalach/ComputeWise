@@ -1,8 +1,11 @@
 """The watchdog (B6): the budget rules, applied by the sync job right after it records spend.
 
     80%    the team gets one warning notification (level "warning")
-    100%   running pods are STOPPED, never terminated (D3); OpenRouter keys are capped at what
-           they have used (limit = usage); the team gets one "critical" notification
+    <5 min running pods are STOPPED, never terminated (D3), once what is left is less than 5
+           minutes of them (their hourly cost x 5/60). The sync only runs every 5 minutes, so
+           waiting for 100% lets pods overrun the budget by up to one sync cycle.
+    100%   OpenRouter keys are capped at what they have used (limit = usage); the team gets
+           one "critical" notification
     always every live key's limit = its usage so far + what its user may still spend (the
            design's formula), so a top-up re-opens capped keys on the next sync
     revoked credential or grant: its keys are disabled and its running pods stopped, at once
@@ -75,6 +78,9 @@ log = logging.getLogger(__name__)
 ACTIONABLE = (ResourceStatus.active, ResourceStatus.capped, ResourceStatus.running)
 
 WARN_ACTION = "budget.warn"  # 80%
+# Pods stop once less than this much of them is left: one sync cycle (D4: every 5 minutes).
+STOP_MARGIN_HOURS = Decimal(5) / Decimal(60)
+STOP_REASON = "{whose} budget: less than 5 minutes left"
 EXHAUSTED_ACTION = "budget.exhausted"  # 100%
 
 
@@ -97,6 +103,18 @@ def last_snapshot(session: Session, resource_id: uuid.UUID) -> UsageSnapshot | N
         .order_by(UsageSnapshot.polled_at.desc())  # type: ignore[attr-defined]
         .limit(1)
     ).first()
+
+
+def pod_hourly(res: IssuedResource) -> Decimal:
+    """A running pod's cost per hour: GPU + running storage (the prices stored at launch)."""
+    d = res.details or {}
+    return sum((Decimal(str(d.get(k) or 0)) for k in ("cost_per_hr", "running_storage_per_hr")), ZERO)
+
+
+def runs_out_within_margin(remaining: Decimal, pods: list[IssuedResource]) -> bool:
+    """True when `remaining` won't pay for STOP_MARGIN_HOURS of these running pods (or
+    nothing is left at all): the next sync would come too late."""
+    return remaining <= ZERO or remaining < sum((pod_hourly(p) for p in pods), ZERO) * STOP_MARGIN_HOURS
 
 
 def period_start(period: str) -> datetime:
@@ -314,7 +332,8 @@ def sweep_revoked(session: Session, lookup: Lookup, result: WatchdogResult) -> N
 
 
 def enforce_budgets(session: Session, period: str, lookup: Lookup, result: WatchdogResult) -> None:
-    """Warn at 80%, stop and cap at 100%, and keep every live key's limit in step."""
+    """Warn at 80%, stop pods with less than 5 minutes of them left, cap keys at 100%, and
+    keep every live key's limit in step."""
     entries = session.exec(select(LedgerEntry).where(LedgerEntry.period == period)).all()
     by_group: dict[uuid.UUID, list[LedgerEntry]] = defaultdict(list)
     for e in entries:
@@ -339,6 +358,11 @@ def enforce_budgets(session: Session, period: str, lookup: Lookup, result: Watch
             if r.provider is Provider.openrouter and lookup.cut_off_reason(r) is None
         )
         share = key_share(team, live_keys)  # None below 80%
+        running_pods = [
+            r for r in resources[group.id]
+            if r.provider is Provider.runpod and r.status == ResourceStatus.running and lookup.cut_off_reason(r) is None
+        ]
+        team_low = runs_out_within_margin(team.remaining, running_pods)
         for res in resources[group.id]:
             if lookup.cut_off_reason(res) is not None:
                 continue  # sweep_revoked's job
@@ -353,9 +377,9 @@ def enforce_budgets(session: Session, period: str, lookup: Lookup, result: Watch
                 if res.provider is Provider.openrouter:
                     snap = last_snapshot(session, res.id)
                     apply_key_limit(session, res, adapter, snap.cumulative_usd if snap else ZERO, available, result)
-                elif res.status == ResourceStatus.running and available <= ZERO:
-                    whose = "team" if team.remaining <= ZERO else "user"
-                    stop_pod(session, res, adapter, by="watchdog", reason=f"{whose} budget used up")
+                elif res.status == ResourceStatus.running and (team_low or available <= ZERO):
+                    reason = STOP_REASON.format(whose="team") if team_low else "user budget used up"
+                    stop_pod(session, res, adapter, by="watchdog", reason=reason)
                     result.pods_stopped += 1
             except AdapterError as e:
                 result.errors.append(f"enforce {res.id}: {type(e).__name__}")

@@ -161,7 +161,7 @@ def test_a_team_that_crosses_100_percent_has_its_pod_stopped_within_one_sync(ses
     db_pod = resource(session, OMAR_POD)
     assert db_pod.status == ResourceStatus.stopped  # ...never terminated (D3)
     assert db_pod.details["stopped_by"] == "watchdog"
-    assert audits(session, "pod.stop", OMAR_POD)[-1].details["reason"] == "team budget used up"
+    assert audits(session, "pod.stop", OMAR_POD)[-1].details["reason"] == "team budget: less than 5 minutes left"
 
     assert key.limit_usd == D("8.5")  # capped at what it has used
     assert resource(session, SARA_FYP1_KEY).status == ResourceStatus.capped
@@ -170,6 +170,58 @@ def test_a_team_that_crosses_100_percent_has_its_pod_stopped_within_one_sync(ses
     (alert,) = [n for n in notifications(session, FYP1) if n.level == "critical"]
     assert "used all" in alert.message
     assert result.watchdog.pods_stopped == 1 and result.watchdog.keys_capped == 1
+
+
+# ====================================================================== pods stop 5 minutes before the end
+# Research Lab: $152, spent $37.20, so $114.80 left. Maya's pod costs $1.64/h (no running
+# storage) and she has no budget of her own, so only the team's balance counts. 5 minutes of
+# her pod: 1.64 x 5/60 = $0.1367. Her pod's last total is $62, so a total of 62 + X spends X.
+LAB = seed_id("research_lab")
+
+
+def lab_left(session, left: str):
+    """Maya's pod at RunPod with a total that leaves the Research Lab exactly `left`."""
+    return at_provider(session, MAYA_POD, str(D("62") + D("114.80") - D(left)))
+
+
+def test_team_pods_stop_with_less_than_5_minutes_of_them_left(session):
+    pod = lab_left(session, "0.10")  # less than $0.1367: the next sync would come too late
+    result = run_sync(session)
+    assert pod.state is ResourceState.disabled
+    db_pod = resource(session, MAYA_POD)
+    assert db_pod.status == ResourceStatus.stopped and db_pod.details["stopped_by"] == "watchdog"
+    (stop,) = audits(session, "pod.stop", MAYA_POD)
+    assert stop.details["reason"] == "team budget: less than 5 minutes left"
+    assert result.watchdog.pods_stopped == 1
+    assert [n.level for n in notifications(session, LAB)] == ["warning"]  # 99.9%: not yet "used all"
+
+
+def test_team_pods_keep_running_with_more_than_5_minutes_left(session):
+    pod = lab_left(session, "0.20")  # 0.20 > 0.1367: about 7 minutes left, one more sync
+    result = run_sync(session)
+    assert pod.state is ResourceState.active
+    assert resource(session, MAYA_POD).status == ResourceStatus.running
+    assert result.watchdog.pods_stopped == 0
+
+
+def test_the_margin_counts_all_the_teams_running_pods(session):
+    # A second $1.64/h pod in the lab: 5 minutes of both is $0.2733, so $0.20 is too little now.
+    maya = session.get(IssuedResource, MAYA_POD)
+    second = IssuedResource(
+        user_id=maya.user_id, group_id=LAB, provider=Provider.runpod, credential_id=maya.credential_id,
+        external_ref="seedpod-maya-lab-2", status=ResourceStatus.running, details=dict(maya.details),
+    )
+    session.add(second)
+    session.flush()
+    WORLD.resources[second.external_ref] = MockResource(
+        provider=Provider.runpod, name="second", user_id=str(maya.user_id), group_id=str(LAB),
+        total_usd=D(0), billed_usd=D(0), cost_per_hr=D("1.64"),
+    )
+    pod = lab_left(session, "0.20")
+    result = run_sync(session)
+    assert pod.state is ResourceState.disabled
+    assert WORLD.resources[second.external_ref].state is ResourceState.disabled
+    assert result.watchdog.pods_stopped == 2
 
 
 def test_a_user_out_of_his_own_budget_has_only_his_pod_stopped(session):
