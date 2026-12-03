@@ -13,6 +13,9 @@ Either kind of Supabase server key works there:
   - a new secret key ("sb_secret_..."): sent as apikey ONLY. It is not a JWT, so Supabase
     rejects it in the Authorization header (401). The legacy keys are being retired, so the
     next key made in the dashboard is likely this kind.
+
+The email's link lands on APP_URL when it is set (sent as redirect_to; Supabase only accepts it
+if it is in Authentication > URL Configuration > Redirect URLs), otherwise on the Site URL.
 """
 
 import logging
@@ -37,10 +40,12 @@ def send_invite(email: str) -> bool:
     key = settings.supabase_service_role_key.strip()  # a pasted key often brings a space along
     if not key or not settings.supabase_url:
         return False
+    params = {"redirect_to": settings.app_url} if settings.app_url else {}
     try:
         resp = httpx.post(
             f"{settings.supabase_url}/auth/v1/invite",
             headers=auth_headers(key),
+            params=params,
             json={"email": email},
             timeout=15,
         )

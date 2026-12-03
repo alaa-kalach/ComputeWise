@@ -33,6 +33,10 @@ class Settings(BaseSettings):
     # when a professor adds a student whose email is new (A5). Empty = no invite is sent;
     # the person can then be invited from the Supabase dashboard.
     supabase_service_role_key: str = ""
+    # The deployed frontend's address, e.g. https://compute-wise.vercel.app. Invite emails
+    # link back here (it must also be in Supabase > Authentication > URL Configuration >
+    # Redirect URLs). Empty = Supabase uses its Site URL.
+    app_url: str = ""
     # Shared secret for the job endpoints (/jobs/sync, /jobs/rollover). pg_cron sends it in
     # the X-Job-Secret header. Empty = the job endpoints refuse every call.
     job_secret: str = ""
@@ -48,7 +52,7 @@ class Settings(BaseSettings):
                 return "postgresql+psycopg://" + v[len(prefix):]
         return v
 
-    @field_validator("supabase_url")
+    @field_validator("supabase_url", "app_url")
     @classmethod
     def _strip_slash(cls, v: str) -> str:
         return v.rstrip("/")
