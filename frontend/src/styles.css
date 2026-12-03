@@ -237,6 +237,14 @@ code, .mono { font-family: var(--mono); font-size: 13px; }
 .panel-body { display: grid; gap: var(--s3); }
 .panel-empty { font-size: 14px; color: var(--muted); }
 
+/* Task 7: the LLM's summary at the top of the weekly report */
+.weekly-summary {
+  margin: var(--s3) 0; padding: var(--s3) var(--s4); border-radius: var(--r-md);
+  background: var(--brand-soft); border-left: 4px solid var(--brand-line);
+}
+.weekly-summary p { margin: 0; }
+.weekly-summary p + p { margin-top: var(--s1); }
+
 .row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s2) var(--s3); }
 .row .grow { flex: 1 1 auto; min-width: 0; }
 

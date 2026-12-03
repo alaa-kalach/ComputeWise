@@ -234,6 +234,13 @@ export interface ProfessorWeek {
   groups: GroupWeek[];
 }
 
+/** GET /reports/weekly/summary: the LLM's short summary of the weekly report (task 7).
+ *  null when there is none (its numbers failed the check, the model was down, no spend). */
+export interface WeeklySummary {
+  week_start: string;
+  text: string | null;
+}
+
 export interface WeeklyReport {
   week_start: string; // YYYY-MM-DD, a Monday
   rows: ProfessorWeek[];

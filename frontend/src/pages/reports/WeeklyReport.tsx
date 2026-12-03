@@ -1,5 +1,5 @@
 import { Loading, Notice, Tag } from "../../components/ui";
-import { getWeeklyReport, listGroups } from "../../lib/api/endpoints";
+import { getWeeklyReport, getWeeklySummary, listGroups } from "../../lib/api/endpoints";
 import { usd } from "../../lib/money";
 import { useAsync } from "../../lib/useAsync";
 
@@ -26,6 +26,19 @@ const STATUS_TEXT: Record<(typeof STATUS_ORDER)[number], string> = {
   failed: "failed",
 };
 
+/** Task 7: the LLM's few sentences on top of the report. Loaded on its own, so the report never
+ *  waits for the model; nothing is shown while it loads, when there is none, or if it fails. */
+function Summary() {
+  const { data } = useAsync(() => getWeeklySummary(), []);
+  if (!data?.text) return null;
+  return (
+    <div className="weekly-summary" aria-label="Summary of last week">
+      <p>{data.text}</p>
+      <p className="item-meta">Written by AI from the numbers below. Every number in it was checked against them.</p>
+    </div>
+  );
+}
+
 /** C7: the weekly report, this week against the week before. A professor sees his own row, the department sees all. */
 export function WeeklyReport() {
   const { data, error } = useAsync(async () => {
@@ -49,6 +62,8 @@ export function WeeklyReport() {
         <Tag>{usd(report.totals.this_week_usd)} spent</Tag>
       </div>
       <p className="item-meta">{change(report.totals.change_pct)}</p>
+
+      <Summary />
 
       {report.rows.length === 0 && <p className="panel-empty">No spend recorded for this week.</p>}
 

@@ -896,6 +896,14 @@ const routes: [string, RegExp, Route][] = [
       totals: { this_week_usd: "0.0000", last_week_usd: "0.0000", change_pct: null }, escalations: {} };
   }],
 
+  ["GET", /^\/reports\/weekly\/summary$/, () => {
+    const p = me();
+    if (!p.admin && !p.professor_id) fail(403, "only professors and department admins can see weekly reports");
+    const monday = new Date();
+    monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7) - 7);
+    return { week_start: monday.toISOString().slice(0, 10), text: world.weeklySummary };
+  }],
+
   ["GET", /^\/activity$/, () => {
     const p = me();
     if (!p.professor_id) fail(403, "Only professors can see recent activity");

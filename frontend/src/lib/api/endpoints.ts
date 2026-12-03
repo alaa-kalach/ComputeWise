@@ -20,6 +20,7 @@ import type {
   Escalation,
   EscalationStatus,
   WeeklyReport,
+  WeeklySummary,
   ProfessorBudgetSummary,
   GroupDetail,
   Member,
@@ -108,6 +109,9 @@ export const rejectEscalation = (id: string, note?: string) =>
 
 // Person 3: weekly report. Without week_start the server uses the last full week (Monday to Sunday).
 export const getWeeklyReport = (week_start?: string) => api<WeeklyReport>("GET", `/reports/weekly${q({ week_start })}`);
+// The LLM's summary of the same week. Separate, so the report never waits for the model.
+export const getWeeklySummary = (week_start?: string) =>
+  api<WeeklySummary>("GET", `/reports/weekly/summary${q({ week_start })}`);
 
 // Person 3: the latest things that happened to a professor's teams (professors only).
 export const listActivity = (limit = 15) => api<ActivityItem[]>("GET", `/activity${q({ limit: String(limit) })}`);
