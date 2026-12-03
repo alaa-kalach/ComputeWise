@@ -227,14 +227,17 @@ def _hours(remaining: Decimal, hourly: Decimal) -> str | None:
 
 @router.get("/runpod/gpus", response_model=list[GpuOptionOut])
 def list_gpus(group_id: uuid.UUID, scope: ScopeDep) -> list[GpuOptionOut]:
-    """Both clouds, cheapest first. affordable_hours uses the default 10 GB disk + 10 GB volume."""
+    """Both clouds, cheapest first. affordable_hours uses the default 10 GB disk + 10 GB volume,
+    and the budget left after 1 hour of the team's running pods, like prelaunch_check, so the
+    form never offers a launch the check would refuse."""
     group = scope.require_group(group_id)
     cred = resolve_credential(scope.session, group.professor_id, Provider.runpod)  # 409 if none
     adapter = get_adapter(Provider.runpod, cred.secret)
     is_member = scope.session.exec(
         select(GroupMember.user_id).where(GroupMember.group_id == group.id, GroupMember.user_id == scope.me.id)
     ).first() is not None
-    remaining = available_budget(scope.session, group.id, scope.me.id if is_member else None)
+    reserved, _ = running_pods_hourly(scope.session, group.id)
+    remaining = available_budget(scope.session, group.id, scope.me.id if is_member else None) - reserved * MIN_HOURS
     out: list[GpuOptionOut] = []
     try:
         for cloud in ("community", "secure"):

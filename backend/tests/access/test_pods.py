@@ -169,6 +169,19 @@ def test_two_launches_one_after_the_other(client, session):
     assert len(WORLD.resources) == 1
 
 
+def test_launch_form_hours_match_the_check(client, session):
+    # Two A4000 hours left after the seed pod's hour. Before, the form counted the seed pod's
+    # hour as free too and said 2.9 h.
+    spend_down_to(session, FYP1, OMAR, str(SEED_POD_HOUR + 2 * ONE_A4000_HOUR + Decimal("0.01")))
+    gpus = client.get(f"/runpod/gpus?group_id={FYP1}", headers=auth("omar")).json()
+    a4000 = next(g for g in gpus if g["gpu_type_id"] == "RTX A4000" and g["cloud"] == "community")
+    assert a4000["affordable_hours"] == "2.0"
+    # Below one hour once the reservation is counted: shown as 0, never negative.
+    spend_down_to(session, FYP1, OMAR, "0.10")
+    gpus = client.get(f"/runpod/gpus?group_id={FYP1}", headers=auth("omar")).json()
+    assert next(g for g in gpus if g["gpu_type_id"] == "RTX A4000")["affordable_hours"] == "0.0"
+
+
 def test_start_sets_aside_the_teams_running_pods(client, session):
     first = launch(client).json()
     client.post(f"/pods/{first['id']}/stop", headers=auth("omar"))
