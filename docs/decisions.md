@@ -44,6 +44,13 @@ the most expensive running pods. A department admin can also trigger **"Sync now
 same endpoint, called by hand), so the demo and evaluation scenarios don't wait 5 minutes
 for a stop. Affects: Person 2 (cron, endpoint), Person 3 (button), everyone (demo timing).
 
+**Updated Dec 3 (the watchdog's 5-minute rule).** Because the sync only runs every 5 minutes,
+waiting for 100% would let pods overrun the budget by up to one cycle. The watchdog now
+**stops** pods once what is left covers less than 5 minutes of them (their hourly cost x 5/60).
+A student's own sub-budget (D9) follows the same rule: his pods stop when HE has less than
+5 minutes left, even if the team has plenty. The team is told in the same sync ("less than
+5 minutes left"). Affects: Person 2 (watchdog), Person 1 (notifications).
+
 ### D5. Keeping Supabase awake: **the 5-minute sync keeps it active** (Proposed)
 Free Supabase projects pause after **7 days of low activity**; a paused project can be
 resumed from the dashboard with data intact. The sync cron hits the database every 5
@@ -167,9 +174,37 @@ would block mid-range GPUs on the ~$2 evaluation budgets), or a GPU with availab
 `NONE`. Affects: Person 1
 (B4), Person 3 (launch screen).
 
+**Updated Dec 3 (two more rules in the pre-launch check).** (1) The pods the team already
+has running have not been billed for the coming hour yet (the sync records spend every 5
+minutes), so 1 hour of each of them (GPU + running storage) is set aside first: a second
+pod can't be paid for with money the first one is about to spend. The launch form's
+"affordable hours" uses the same rule. (2) One launch or start at a time per team: the check,
+the RunPod call and the commit run under a Postgres lock on the team, so two requests at the
+same moment can't both pass. Launches and starts are also refused while the last sync is more
+than 15 minutes old (D23). Affects: Person 1 (B4), Person 3 (launch screen).
+
 ### D17. Tagging pods (Proposed)
 Pods are named `cw-<group8>-<user8>` (first 8 characters of the ids). `issued_resources`
 is the source of truth for who owns a pod; RunPod's own `tags` field is untested.
+
+### D22. Past 80%, a team's remaining budget is split between its OpenRouter keys (Proposed, Person 3)
+From 80% of the team budget, what is left is shared **equally** between the team's live
+OpenRouter keys (rounded down, so the keys together never add up to more than what is left).
+Each key's limit is its usage so far plus its share. Without this, one key could spend all
+that is left and the others would have nothing, or each key could be allowed the full
+remainder and together overshoot the budget. The share is recalculated at every sync, so a
+top-up or a stopped key changes it on the next run. Under 80% the limits work as before
+(each key may use what its user may still spend). RunPod pods are not affected (D3, D4).
+Affects: Person 2 (watchdog, `enforce_budgets`), Person 3 (`key_share` in `ledger.py`).
+
+### D23. Sync health: no run in 15 minutes means the numbers are stale (Proposed, Person 3)
+Every finished sync run writes an audit entry `sync.run`. The sync is **stale** when there is
+none in the last 15 minutes, or none at all. Why 15: three missed 5-minute runs (D4). Then:
+the department and professor dashboards show a red banner saying that spend and budget
+figures may be out of date (the API returns `last_sync_run_at` and `sync_stale`), and pod
+launches and starts are refused (D16), because the watchdog that stops pods at the limit is
+the sync itself. Notifying the department when the sync stops is a separate item for Person 1
+(it needs a migration). Affects: Person 2 (`sync.py`), Person 1 (pod launches), Person 3 (banner).
 
 ---
 
