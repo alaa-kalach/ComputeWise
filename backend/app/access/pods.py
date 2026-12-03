@@ -18,6 +18,9 @@ observes only.
 Pre-launch check (D16): refused unless the caller's available budget in that group (team
 remaining, limited by his own user budget if he has one) covers at least 1 hour of GPU +
 storage, and the GPU's availability is not "none". RunPod itself needs 1 hour of credit.
+The team's pods already running have not been billed for the coming hour yet (the sync only
+records spend every 5 minutes), so 1 hour of each of them (GPU + running storage) is set
+aside first: a second pod can't be paid for with money the first one is about to spend.
 
 State: issued_resources.status is running/stopped/terminated. "starting" vs "running" is
 details["ready"], set the first time GET /pods/{id} sees the pod's runtime. The sync job
@@ -173,16 +176,32 @@ def available_budget(session: Session, group_id: uuid.UUID, user_id: uuid.UUID |
     return available_to_user(team, user)
 
 
+def running_pods_hourly(session: Session, group_id: uuid.UUID) -> tuple[Decimal, int]:
+    """What the team's running pods cost per hour (GPU + running storage), and how many there are."""
+    pods = session.exec(
+        select(IssuedResource).where(
+            IssuedResource.group_id == group_id,
+            IssuedResource.provider == Provider.runpod,
+            IssuedResource.status == ResourceStatus.running,
+        )
+    ).all()
+    return sum((_hourly(p) for p in pods), Decimal(0)), len(pods)
+
+
 def prelaunch_check(session: Session, group_id: uuid.UUID, user_id: uuid.UUID, hourly: Decimal) -> None:
-    """LaunchRefused("budget") unless the budget covers MIN_HOURS of this pod."""
+    """LaunchRefused("budget") unless the budget covers MIN_HOURS of this pod, after setting
+    aside MIN_HOURS of every pod the team already has running."""
     needed = hourly * MIN_HOURS
-    remaining = available_budget(session, group_id, user_id)
+    reserved, running = running_pods_hourly(session, group_id)
+    remaining = available_budget(session, group_id, user_id) - reserved * MIN_HOURS
     if remaining < needed:
+        shown = max(remaining, Decimal(0))
+        after = f" after 1 hour of the team's {running} running pod{'s' if running != 1 else ''}" if running else ""
         raise LaunchRefused(
             "budget",
-            f"Not enough budget: this pod needs ${money_str(needed)} for 1 hour; ${money_str(remaining)} is left.",
+            f"Not enough budget: this pod needs ${money_str(needed)} for 1 hour; ${money_str(shown)} is left{after}.",
             needed,
-            remaining,
+            shown,
         )
 
 

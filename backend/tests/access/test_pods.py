@@ -133,15 +133,53 @@ def test_unavailable_gpu_is_refused(client):
     assert r.status_code == 409 and r.json()["reason"] == "unavailable"
 
 
+SEED_POD_HOUR = Decimal("0.17")  # Omar's seed pod, running in FYP Team 1: $0.17/h GPU, no running storage
+ONE_A4000_HOUR = Decimal("0.1727")  # $0.17 GPU + 20 GB storage for 1 hour
+
+
 def test_budget_must_cover_one_hour(client, session):
-    spend_down_to(session, FYP1, OMAR, "0.05")
+    spend_down_to(session, FYP1, OMAR, str(SEED_POD_HOUR + Decimal("0.05")))
     r = launch(client)
     assert r.status_code == 409
     assert r.json() == {
         "detail": r.json()["detail"], "reason": "budget",
-        "needed_usd": "0.1727", "remaining_usd": "0.0500",  # $0.17 GPU + 20 GB storage for 1 hour
+        "needed_usd": "0.1727", "remaining_usd": "0.0500",  # what is left after the seed pod's hour
     }
+    assert "after 1 hour of the team's 1 running pod" in r.json()["detail"]
     assert WORLD.resources == {}
+
+
+def test_running_pods_hour_is_set_aside(client, session):
+    # Enough for the new pod on its own, but not once the seed pod's coming hour is counted.
+    spend_down_to(session, FYP1, OMAR, str(ONE_A4000_HOUR + Decimal("0.10")))
+    r = launch(client)
+    assert r.status_code == 409 and r.json()["reason"] == "budget"
+    assert r.json()["remaining_usd"] == "0.1027"  # 0.2727 left - 0.17 for the seed pod's hour
+
+
+def test_two_launches_one_after_the_other(client, session):
+    # Room for exactly one new pod next to the seed pod. Before the fix the second launch also
+    # passed: no spend is recorded for the first pod until the next sync.
+    spend_down_to(session, FYP1, OMAR, str(SEED_POD_HOUR + ONE_A4000_HOUR + Decimal("0.10")))
+    assert launch(client).status_code == 201
+    r = launch(client)
+    assert r.status_code == 409 and r.json()["reason"] == "budget"
+    assert r.json()["remaining_usd"] == "0.1000"
+    assert "2 running pods" in r.json()["detail"]
+    assert len(WORLD.resources) == 1
+
+
+def test_start_sets_aside_the_teams_running_pods(client, session):
+    first = launch(client).json()
+    client.post(f"/pods/{first['id']}/stop", headers=auth("omar"))
+    second = launch(client).json()
+    assert second["state"] == "starting"
+    # Room for one pod's hour beyond the seed pod; the second pod is running and takes it.
+    spend_down_to(session, FYP1, OMAR, str(SEED_POD_HOUR + ONE_A4000_HOUR + Decimal("0.10")))
+    r = client.post(f"/pods/{first['id']}/start", headers=auth("omar"))
+    assert r.status_code == 409 and r.json()["reason"] == "budget"
+    client.post(f"/pods/{second['id']}/stop", headers=auth("omar"))
+    assert client.post(f"/pods/{first['id']}/start", headers=auth("omar")).status_code == 200
 
 
 def test_provider_down_is_503(client):
@@ -218,6 +256,7 @@ def test_restart_has_the_same_budget_check(client, session):
     spend_down_to(session, FYP1, OMAR, "0.10")
     r = client.post(f"/pods/{pod['id']}/start", headers=auth("omar"))
     assert r.status_code == 409 and r.json()["reason"] == "budget"
+    assert r.json()["remaining_usd"] == "0.0000"  # 0.10 - the seed pod's 0.17: never shown below zero
 
 
 def test_suspended_owner_cannot_restart_but_professor_can(client, session):
