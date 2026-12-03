@@ -8,6 +8,19 @@ import { ConfirmModal } from "../professor/modals/ConfirmModal";
 import { AddCredentialModal } from "./modals/AddCredentialModal";
 import { GrantModal } from "./modals/GrantModal";
 
+/** The balance line of a department account: what the hourly check last read (null until the provider answered). */
+export function balanceText(c: Pick<Credential, "balance_usd" | "balance_prepaid" | "balance_checked_at">, now: Date = new Date()): string {
+  if (c.balance_usd === null || c.balance_usd === undefined) return "Balance not read yet";
+  if (c.balance_prepaid === false) return "Postpaid: invoiced afterwards, so it cannot run dry";
+  const minutes = c.balance_checked_at ? Math.max(0, Math.round((now.getTime() - new Date(c.balance_checked_at).getTime()) / 60_000)) : null;
+  const when =
+    minutes === null ? ""
+    : minutes < 1 ? ", read just now"
+    : minutes < 120 ? `, read ${minutes} min ago`
+    : `, read ${Math.round(minutes / 60)} hours ago`;
+  return `Balance ${usd(c.balance_usd)}${when}`;
+}
+
 type Pending =
   | { kind: "revoke"; credential: Credential }
   | { kind: "end"; credential: Credential; grant: Grant }
@@ -69,6 +82,7 @@ export function CredentialsSection({
                 <p className="muted">
                   {c.provider === "openrouter" ? "OpenRouter management key" : "RunPod API key"} · the key is never shown
                 </p>
+                <p className="item-meta">{balanceText(c)}</p>
                 <div className="panel-body">
                   {grants.length === 0 ? (
                     <p className="panel-empty">Not granted to anyone yet.</p>

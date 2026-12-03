@@ -129,6 +129,12 @@ describe("C6: department accounts and the wireframe extras", () => {
     expect(within(accounts()).queryByText(/Khoury lab OpenRouter/)).toBeNull(); // hers, not the department's
   });
 
+  it("shows each account's balance, or says it has not been read yet", async () => {
+    await openAsDana();
+    expect(within(panel("CS Department OpenRouter")).getByText(/Balance \$4\.44, read 20 min ago/)).toBeInTheDocument();
+    expect(within(panel("CS Department RunPod")).getByText("Balance not read yet")).toBeInTheDocument();
+  });
+
   it("adds an account, then grants it to a professor with a ceiling", async () => {
     await openAsDana();
     await userEvent.click(within(accounts()).getByRole("button", { name: "Add account" }));

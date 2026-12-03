@@ -328,6 +328,10 @@ export interface Credential {
   status: "active" | "revoked";
   created_at: string;
   grants: Grant[];
+  /** The last balance the hourly check read: department admin only, null until the provider answered. */
+  balance_usd?: string | null;
+  balance_prepaid?: boolean | null;
+  balance_checked_at?: string | null;
 }
 
 /** GET /department/sync */

@@ -162,6 +162,7 @@ function freshWorld(): World {
       {
         id: "cred-dept-or", owner_type: "department", owner_id: DEPT, provider: "openrouter",
         label: "CS Department OpenRouter", status: "active", created_at: lastMonth,
+        balance_usd: "4.4402", balance_prepaid: true, balance_checked_at: new Date(Date.now() - 20 * 60_000).toISOString(),
         grants: [{ id: "grant-or-a", credential_id: "cred-dept-or", professor_id: PROF_A, professor_name: "Prof. Karim Nassar", ceiling_usd: "150.0000", status: "active" }],
       },
       {
