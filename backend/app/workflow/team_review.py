@@ -94,12 +94,38 @@ class Action:
     amount_usd: str | None = None  # budget moves only
 
 
+RECENT_DAYS = 3  # the short window that catches spending that has just sped up
+
+
+def effective_forecast(forecast: dict) -> dict:
+    """The forecast to decide on. The 7-day rate reacts slowly when spending suddenly rises (a new
+    pod two days ago is diluted by five quiet days), so when the last 3 days run faster, project
+    from that rate instead. It only ever raises the forecast: it can add a warning, never remove one."""
+    days_elapsed, days_left = forecast.get("days_elapsed", 0), forecast.get("days_left", 0)
+    if days_elapsed < RECENT_DAYS or "last_3_days_usd" not in forecast:
+        return forecast
+    rate = round(forecast["last_3_days_usd"] / RECENT_DAYS, 2)
+    spent, balance = forecast["spent_usd"], forecast["balance_usd"]
+    projected = round(spent + rate * days_left, 2)
+    if projected <= forecast.get("projected_total_usd", 0):
+        return forecast
+    runout = None
+    if spent >= balance:
+        runout = 0.0
+    elif projected > balance and rate > 0:
+        runout = round((balance - spent) / rate, 1)
+    return {**forecast, "daily_rate_usd": rate, "rate_window_days": RECENT_DAYS,
+            "projected_total_usd": projected, "will_exceed": projected > balance,
+            "days_until_runout": runout}
+
+
 def decide_team(facts: TeamFacts) -> list[Action]:
     """The rules. Pure: the same facts always give the same actions."""
     if facts.problems or not facts.forecast:
         return []
-    base = {"team_name": facts.team_name, "forecast": facts.forecast}
-    days_left = facts.forecast.get("days_left", 0)
+    forecast = effective_forecast(facts.forecast)
+    base = {"team_name": facts.team_name, "forecast": forecast}
+    days_left = forecast.get("days_left", 0)
     actions: list[Action] = []
     saving = 0.0  # what stopping the faulty things would save before the month ends
 
@@ -115,11 +141,11 @@ def decide_team(facts: TeamFacts) -> list[Action]:
         saving += row["last_7_days_usd"] / 7 * days_left
 
     # No spend at all in the last 3 days: the burst that drove the 7-day rate has ended.
-    stopped_spending = (facts.forecast.get("days_elapsed", 0) >= 3
-                        and facts.forecast.get("last_3_days_usd", 1.0) <= 0.005)
+    stopped_spending = (forecast.get("days_elapsed", 0) >= 3
+                        and forecast.get("last_3_days_usd", 1.0) <= 0.005)
 
-    if facts.forecast.get("will_exceed") and not stopped_spending:
-        shortfall = facts.forecast["projected_total_usd"] - facts.forecast["balance_usd"]
+    if forecast.get("will_exceed") and not stopped_spending:
+        shortfall = forecast["projected_total_usd"] - forecast["balance_usd"]
         if shortfall - saving > 0.005:  # the faulty things do not fix it on their own
             warn = {**base, "top_drivers": facts.usage.get("top_drivers", []), "window_days": 7}  # get_usage looks back 7 days
             if facts.move is not None:

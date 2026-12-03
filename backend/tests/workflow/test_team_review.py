@@ -136,6 +136,28 @@ def test_a_slow_climb_on_a_key_is_proposed_for_disabling():
     assert "every day for 5 days" in text and reason_missing(text) == []
 
 
+def test_spending_that_just_sped_up_is_caught_by_the_3_day_rate():
+    """Error analysis (task 19), blind_04: a busy pod started 2 days ago. The 7-day rate ($4.98 a
+    day) projects $88 of $100, so the team looked fine; at the last 3 days' rate ($11.29) the $61.88
+    left runs out in about 5.5 days, before the month ends. The workflow now warns a day earlier."""
+    f = {"status": "ok", "balance_usd": 100.0, "spent_usd": 38.12, "days_elapsed": 20, "days_left": 10,
+         "daily_rate_usd": 4.98, "projected_total_usd": 87.92, "will_exceed": False,
+         "days_until_runout": None, "last_3_days_usd": 33.87}
+    actions = decide_team(facts(forecast=f))
+    assert kinds(actions) == ["warn_user"]
+    used = actions[0].facts["forecast"]
+    assert used["rate_window_days"] == 3 and used["daily_rate_usd"] == 11.29
+    assert used["projected_total_usd"] == 151.02 and used["days_until_runout"] == 5.5
+    from app.workflow.writer import check_text
+    assert check_text("warn_user", actions[0].facts, templates.write("warn_user", actions[0].facts)) == []
+
+
+def test_the_3_day_rate_never_lowers_the_forecast():
+    """Slower recent spending keeps the 7-day forecast: the 3-day rate can add a warning, never remove one."""
+    f = {**forecast(projected=150.0), "days_elapsed": 14, "daily_rate_usd": 6.5, "last_3_days_usd": 3.0}
+    assert kinds(decide_team(facts(forecast=f))) == ["warn_user"]
+
+
 def test_a_failed_read_means_nothing_is_decided():
     f = facts(forecast=forecast(balance=50, spent=41, projected=65), idle_pods=[idle_pod()],
               problems=["usage: unknown team"])
