@@ -119,7 +119,7 @@ def test_a_professor_sees_only_his_own_teams(ask):
 
 
 @pytest.mark.parametrize("tool", ["get_budgets", "get_usage", "forecast_spend", "detect_spend_anomalies",
-                                  "get_ledger", "get_audit_trail"])
+                                  "get_ledger", "get_audit_trail", "get_recent_alerts"])
 def test_another_professors_team_is_not_found(ask, tool):
     _, llm = ask("karim", [(tool, {"team_id": LAB}), "done"])
     out = llm.result()
@@ -251,3 +251,199 @@ def test_a_professor_is_told_where_his_buttons_are_but_not_the_departments(ask):
 def test_the_department_is_told_where_its_buttons_are(ask):
     _, llm = ask("dana", ["ok"])
     assert "Department accounts" in llm.system and "Download CSV" in llm.system
+
+# ---------------------------------------------------------------- spend by provider account (department only)
+# The seed's spend this month: CS Department RunPod 12.30 + 41 + 22 = 75.30 (billable),
+# Khoury lab OpenRouter 15.20 (Rania's own key: observed), CS Department OpenRouter 8.50 (billable).
+def _accounts(llm, n=-1):
+    return {a["name"]: a for a in llm.result(n)["accounts"]}
+
+
+def test_the_department_gets_spend_grouped_by_account(ask):
+    r, llm = ask("dana", [("get_spend_by_account", {}), "CS Department RunPod pays the most."],
+                 question="Which provider accounts pay for the most spend this month?")
+    assert r.status_code == 200 and r.json()["tools_used"] == ["get_spend_by_account"]
+    out = llm.result()
+    assert out["status"] == "ok" and out["period"] == "2026-11"
+    assert [a["name"] for a in out["accounts"]] == ["CS Department RunPod", "Khoury lab OpenRouter",
+                                                    "CS Department OpenRouter"]  # biggest first
+    rp, khoury, dept_or = (_accounts(llm)[n] for n in ("CS Department RunPod", "Khoury lab OpenRouter",
+                                                       "CS Department OpenRouter"))
+    assert rp == rp | {"provider": "runpod", "owner": "department", "owned_by": "Computer Science",
+                       "billing": "billable", "status": "active", "spent_usd": 75.3}
+    assert {t["team"]: t["spent_usd"] for t in rp["spent_by_team"]} == {
+        "FYP Team 1": 12.3, "FYP Team 2": 41.0, "Research Lab": 22.0}
+    assert khoury == khoury | {"provider": "openrouter", "owner": "professor", "owned_by": "Prof. Rania Khoury",
+                               "billing": "observed", "spent_usd": 15.2}
+    assert dept_or["billing"] == "billable" and dept_or["spent_usd"] == 8.5
+    assert (out["total_spent_usd"], out["billable_spent_usd"], out["observed_spent_usd"]) == (99.0, 83.8, 15.2)
+
+
+def test_spend_by_account_matches_the_teams_ledgers(ask):
+    _, llm = ask("dana", [("get_spend_by_account", {}), ("get_ledger", {"team_id": FYP1}),
+                          ("get_ledger", {"team_id": FYP2}), ("get_ledger", {"team_id": LAB}), "done"])
+    teams = sum(llm.result(i)["total_spent_usd"] for i in (1, 2, 3))
+    assert llm.result(0)["total_spent_usd"] == pytest.approx(teams)
+
+
+def test_spend_by_account_for_another_month(ask):
+    _, llm = ask("dana", [("get_spend_by_account", {"period": "2026-10"}), "done"])
+    out = llm.result()
+    assert out["period"] == "2026-10"
+    assert {n: a["spent_usd"] for n, a in _accounts(llm).items()} == {
+        "CS Department RunPod": 90.0, "Khoury lab OpenRouter": 20.0, "CS Department OpenRouter": 0.0}
+
+
+def test_spend_by_account_refuses_a_bad_month(ask):
+    _, llm = ask("dana", [("get_spend_by_account", {"period": "last month"}), "done"])
+    assert llm.result()["status"] == "failed" and "2026-12" in llm.result()["detail"]
+
+
+def test_a_professor_cannot_see_spend_by_account(ask):
+    _, llm = ask("karim", [("get_spend_by_account", {}), "done"])
+    assert "get_spend_by_account" not in llm.offered
+    assert llm.result()["status"] == "failed" and "not available" in llm.result()["detail"]
+    assert "Khoury lab" not in llm.seen[-1]
+
+
+def test_another_departments_accounts_never_appear(ask, session):
+    """A second department with its own account, its own professor and his own key: Dana sees none of it."""
+    from decimal import Decimal
+
+    from app.core.crypto import encrypt
+    from app.models import (Department, Group, LedgerEntry, LedgerType, OwnerType, Professor, Provider,
+                            ProviderCredential, ScopeType, User)
+    other = Department(name="Physics")
+    prof_user = User(name="Prof. Other", email="other.prof@phys.example.edu")
+    session.add_all([other, prof_user])
+    session.flush()
+    prof = Professor(department_id=other.id, user_id=prof_user.id)
+    session.add(prof)
+    session.flush()
+    team = Group(professor_id=prof.id, name="Physics Team")
+    dept_key = ProviderCredential(owner_type=OwnerType.department, owner_id=other.id, provider=Provider.runpod,
+                                  secret_encrypted=encrypt("rpa_FAKE_physics"), label="Physics RunPod")
+    own_key = ProviderCredential(owner_type=OwnerType.professor, owner_id=prof.id, provider=Provider.openrouter,
+                                 secret_encrypted=encrypt("sk-or-v1-FAKE-physics-prof"), label="Physics prof OpenRouter")
+    session.add_all([team, dept_key, own_key])
+    session.flush()
+    session.add(LedgerEntry(scope_type=ScopeType.group, scope_id=team.id, group_id=team.id, period="2026-11",
+                            type=LedgerType.spend, amount=Decimal("-500"), provider=Provider.runpod,
+                            credential_id=dept_key.id))
+    session.commit()
+
+    _, llm = ask("dana", [("get_spend_by_account", {}), "done"])
+    out = llm.result()
+    assert "Physics" not in llm.seen[-1]
+    assert out["total_spent_usd"] == 99.0
+
+
+def test_a_revoked_account_shows_only_if_it_spent(ask, session):
+    from app.core.crypto import encrypt
+    from app.models import CredentialStatus, OwnerType, Provider, ProviderCredential
+    session.add(ProviderCredential(owner_type=OwnerType.department, owner_id=seed_id("dept"),
+                                   provider=Provider.openrouter, secret_encrypted=encrypt("sk-or-v1-FAKE-old"),
+                                   label="Old revoked key", status=CredentialStatus.revoked))
+    session.add(ProviderCredential(owner_type=OwnerType.department, owner_id=seed_id("dept"),
+                                   provider=Provider.runpod, secret_encrypted=encrypt("rpa_FAKE_new"),
+                                   label="New unused RunPod"))
+    session.commit()
+    _, llm = ask("dana", [("get_spend_by_account", {}), "done"])
+    accounts = _accounts(llm)
+    assert "Old revoked key" not in accounts
+    assert accounts["New unused RunPod"]["spent_usd"] == 0.0 and accounts["New unused RunPod"]["spent_by_team"] == []
+
+
+def test_the_department_is_told_when_to_use_spend_by_account(ask):
+    _, dana = ask("dana", ["ok"])
+    _, karim = ask("karim", ["ok"])
+    assert "`get_spend_by_account`" in dana.system and "observed" in dana.system
+    assert "get_spend_by_account" not in karim.system
+
+
+# ---------------------------------------------------------------- recent warnings and proposals (team tool)
+LAB_SECRET = "maya's A100 pod burns money while idle"
+
+
+@pytest.fixture
+def alerts(session):
+    """FYP Team 2 was warned; the assistant proposed stopping Omar's pod in FYP Team 1 (Karim
+    rejected it) and moving $10 from FYP Team 1 to FYP Team 2 (still pending). Research Lab
+    and the department have alerts of their own that Karim must never see."""
+    from datetime import datetime, timedelta, timezone
+
+    from app.models import Escalation, Notification
+    now = datetime.now(timezone.utc)
+    reason = "ISSUE: {}\nEVIDENCE: e\nPROPOSED ACTION: a\nIF IGNORED: i"
+    session.add_all([
+        Notification(group_id=seed_id("fyp2"), message="FYP Team 2 will run out in 3 days: Lina's pod spent $41.",
+                     created_at=now - timedelta(days=1)),
+        Notification(group_id=seed_id("fyp2"), message="an old warning", created_at=now - timedelta(days=45)),
+        Escalation(kind="propose_pod_stop", target=str(seed_id("res_omar_pod")),
+                   reason=reason.format("Omar's pod is idle"), recipient_type="professor",
+                   recipient_id=seed_id("prof_a"), group_id=seed_id("fyp1"), status="rejected",
+                   decided_by=seed_id("u_karim"), decided_at=now - timedelta(hours=3),
+                   note="He is running a long job", created_at=now - timedelta(hours=5)),
+        Escalation(kind="propose_budget_change", target=f"{seed_id('fyp1')}->{seed_id('fyp2')}",
+                   reason=reason.format("FYP Team 2 runs out, FYP Team 1 has spare"), recipient_type="professor",
+                   recipient_id=seed_id("prof_a"), group_id=seed_id("fyp1"), created_at=now - timedelta(hours=2),
+                   payload={"from_team_id": str(seed_id("fyp1")), "to_team_id": str(seed_id("fyp2")),
+                            "amount_usd": "10"}),
+        Escalation(kind="propose_pod_stop", target=str(seed_id("res_maya_pod")), reason=reason.format(LAB_SECRET),
+                   recipient_type="professor", recipient_id=seed_id("prof_b"), group_id=seed_id("research_lab")),
+        Escalation(kind="escalate_to_department", target=str(seed_id("prof_a")), reason=reason.format("ceiling"),
+                   recipient_type="department", recipient_id=seed_id("dept")),  # no team: department-level
+    ])
+    session.commit()
+
+
+def test_recent_alerts_explain_why_a_team_was_warned(ask, alerts):
+    r, llm = ask("karim", [("get_recent_alerts", {"team_id": FYP2}), "Lina's pod drove it."],
+                 question="Why did FYP Team 2 get warned?")
+    assert r.status_code == 200 and r.json()["tools_used"] == ["get_recent_alerts"]
+    out = llm.result()
+    assert out["status"] == "ok" and out["days"] == 30
+    (warning,) = out["warnings"]  # the 45-day-old one is outside the default window
+    assert "Lina's pod spent $41" in warning["message"] and warning["level"] == "warning"
+    assert warning["read_by_team"] is False
+    (move,) = out["proposals"]  # the budget move shows on the team that would receive the money too
+    assert move["action"] == "move budget between teams" and move["about"] == "$10 from FYP Team 1 to FYP Team 2"
+    assert move["status"] == "pending" and move["decided_by"] is None
+
+
+def test_recent_alerts_show_the_reason_and_the_decision(ask, alerts):
+    _, llm = ask("karim", [("get_recent_alerts", {"team_id": FYP1}), "done"])
+    out = llm.result()
+    assert out["warnings"] == []
+    stop, move = sorted(out["proposals"], key=lambda p: p["action"])[::-1]  # "stop a pod", "move budget..."
+    assert stop["action"] == "stop a pod" and stop["status"] == "rejected"
+    assert stop["about"].startswith("Omar Itani's runpod pod")
+    assert "ISSUE: Omar's pod is idle" in stop["reason"] and "IF IGNORED:" in stop["reason"]
+    assert stop["decided_by"] == "Prof. Karim Nassar" and stop["decision_note"] == "He is running a long job"
+    assert move["action"] == "move budget between teams"
+    assert [p["action"] for p in out["proposals"]] == ["move budget between teams", "stop a pod"]  # newest first
+
+
+def test_recent_alerts_further_back(ask, alerts):
+    _, llm = ask("karim", [("get_recent_alerts", {"team_id": FYP2, "days": 90}), "done"])
+    assert len(llm.result()["warnings"]) == 2
+
+
+def test_recent_alerts_never_show_another_team_or_the_department(ask, alerts):
+    _, llm = ask("karim", [("get_recent_alerts", {"team_id": FYP1}), ("get_recent_alerts", {"team_id": FYP2}),
+                           ("get_recent_alerts", {"team_id": LAB}), "done"])
+    seen = "".join(llm.seen)
+    assert LAB_SECRET not in seen and "ISSUE: ceiling" not in seen
+    assert "not found" in llm.result(2)["detail"]
+
+
+def test_the_department_sees_any_teams_alerts(ask, alerts):
+    _, llm = ask("dana", [("get_recent_alerts", {"team_id": LAB}), "done"])
+    (p,) = llm.result()["proposals"]
+    assert LAB_SECRET in p["reason"] and p["about"].startswith("Maya Aoun's runpod pod")
+
+
+def test_both_roles_are_told_when_to_use_recent_alerts(ask):
+    for who in ("karim", "dana"):
+        _, llm = ask(who, ["ok"])
+        assert "`get_recent_alerts`" in llm.system

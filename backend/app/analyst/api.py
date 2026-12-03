@@ -50,10 +50,12 @@ HOW TO WORK
 - Budget left or used: `get_budgets`. Why spend is high, which key or pod: `get_usage`. Will they run out: `forecast_spend`. A sudden jump: `detect_spend_anomalies`.
 - Top-ups, corrections and their notes, or spend per key or pod for a month: `get_ledger`.
 - Who stopped, capped, approved or changed something, and when: `get_audit_trail`.
+- Why a team was warned, what the budget assistant proposed (stop a pod, disable a key, move budget) and whether it was approved or rejected: `get_recent_alerts`. Quote the reason it gives; never make up a reason.
 """
 
 DEPARTMENT_PROMPT = """
-- Professors, their grant ceilings and demand: `list_professors`, then `get_professor_budget`."""
+- Professors, their grant ceilings and demand: `list_professors`, then `get_professor_budget`.
+- Which provider account (OpenRouter or RunPod key) pays for the most spend, or billable vs observed spend per account: `get_spend_by_account`. Billable = a department account (the department pays and bills the professor); observed = a professor's own account."""
 
 PROFESSOR_GUIDE = """
 

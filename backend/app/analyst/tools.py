@@ -11,8 +11,9 @@ tool call goes through AnalystServer.call, which checks it in code before it run
   1. A tool outside the asker's set is refused (a professor has no department tools).
   2. Every team_id / professor_id is checked against what the asker may see; anything else
      is answered "not found", like the rest of the API (no hint that the id exists).
-  3. get_ledger and get_audit_trail only return rows of that one team and its keys and pods,
-     so department-level entries (credentials, grants, other professors) never appear.
+  3. get_ledger, get_audit_trail and get_recent_alerts only return rows of that one team and
+     its keys and pods, so department-level entries (credentials, grants, other professors)
+     never appear.
 
 Read-only: there is no warn / propose / stop tool, and the endpoint rolls the session back
 after the run, so even a tool that wrote something by mistake would change nothing.
@@ -35,11 +36,15 @@ from app.agent.tools.forecast import tool_forecast_spend
 from app.agent.tools.usage import tool_get_usage
 from app.budget.ledger import period_of
 from app.core.auth import CurrentUser
-from app.models import AuditLog, Group, IssuedResource, LedgerEntry, LedgerType, Professor, User
+from app.models import (
+    AuditLog, Department, Escalation, Group, IssuedResource, LedgerEntry, LedgerType, Notification,
+    OwnerType, Professor, ProviderCredential, User,
+)
 
 MAX_LEDGER_ROWS = 100
 MAX_AUDIT_ROWS = 50
 MAX_AUDIT_DAYS = 90
+MAX_ALERT_ROWS = 20
 
 
 # ---------------------------------------------------------------- who may read what
@@ -160,6 +165,128 @@ def tool_get_audit_trail(session: Session, team_id: uuid.UUID, days: int = 30) -
         for a in rows]}
 
 
+_PROPOSAL_ACTION = {"propose_pod_stop": "stop a pod", "propose_key_disable": "disable a key",
+                    "propose_budget_change": "move budget between teams"}
+
+
+def tool_get_recent_alerts(session: Session, team_id: uuid.UUID, days: int = 30) -> dict:
+    """The warnings one team received (from the budget assistant or the automatic budget checks)
+    and what the budget assistant proposed about it, with the full reason and whether a person
+    approved or rejected it. Newest first. A budget move shows on both teams it involves."""
+    days = max(1, min(int(days), MAX_AUDIT_DAYS))
+    since = datetime.now(timezone.utc) - timedelta(days=days)
+    tid = str(team_id)
+    notes = session.exec(
+        select(Notification).where(Notification.group_id == team_id, Notification.created_at >= since)
+        .order_by(Notification.created_at.desc()).limit(MAX_ALERT_ROWS)  # type: ignore[attr-defined]
+    ).all()
+    props = session.exec(
+        select(Escalation).where(
+            Escalation.created_at >= since,
+            or_(Escalation.group_id == team_id,
+                (Escalation.kind == "propose_budget_change")
+                & (Escalation.payload["to_team_id"].astext == tid)),  # type: ignore[index]
+        ).order_by(Escalation.created_at.desc()).limit(MAX_ALERT_ROWS)  # type: ignore[attr-defined]
+    ).all()
+
+    res_ids = [u for u in (_uuid(p.target) for p in props if p.kind != "propose_budget_change") if u]
+    resources = {r.id: r for r in session.exec(
+        select(IssuedResource).where(IssuedResource.id.in_(res_ids))).all()} if res_ids else {}  # type: ignore[attr-defined]
+    team_ids = {_uuid(v) for p in props if p.kind == "propose_budget_change"
+                for v in ((p.payload or {}).get("from_team_id"), (p.payload or {}).get("to_team_id"))}
+    teams = {g.id: g.name for g in session.exec(
+        select(Group).where(Group.id.in_({t for t in team_ids if t}))).all()} if team_ids - {None} else {}  # type: ignore[attr-defined]
+    names = _names(session, [p.decided_by for p in props] + [r.user_id for r in resources.values()])
+
+    def about(p: Escalation) -> str:
+        if p.kind == "propose_budget_change":
+            pl = p.payload or {}
+            return (f"${pl.get('amount_usd')} from {teams.get(_uuid(pl.get('from_team_id')), 'a team')}"
+                    f" to {teams.get(_uuid(pl.get('to_team_id')), 'a team')}")
+        r = resources.get(_uuid(p.target))
+        if r is None:
+            return p.target
+        what = "pod" if r.provider.value == "runpod" else "key"
+        return f"{names.get(r.user_id, 'a member')}'s {r.provider.value} {what} ({p.target})"
+
+    return {"status": "ok", "team_id": tid, "days": days,
+            "warnings": [{"at": n.created_at.isoformat(timespec="minutes"), "level": n.level,
+                          "message": n.message, "read_by_team": n.read} for n in notes],
+            "proposals": [{"at": p.created_at.isoformat(timespec="minutes"),
+                           "action": _PROPOSAL_ACTION.get(p.kind, p.kind), "about": about(p),
+                           "reason": p.reason, "status": p.status,
+                           "decided_by": names.get(p.decided_by) if p.decided_by else None,
+                           "decided_at": p.decided_at.isoformat(timespec="minutes") if p.decided_at else None,
+                           "decision_note": p.note or None} for p in props]}
+
+
+def _period_or_now(period: str | None) -> str | None:
+    """'YYYY-MM', this month when left out, None when it doesn't look like a month."""
+    period = period or period_of(datetime.now(timezone.utc))
+    return period if len(period) == 7 and period[4] == "-" else None
+
+
+def tool_get_spend_by_account(session: Session, department_ids: set[uuid.UUID],
+                              professor_ids: set[uuid.UUID], period: str | None = None) -> dict:
+    """Department tool: one month's spend grouped by provider account (OpenRouter or RunPod
+    credential). Only this department's accounts: the ones it owns (billable: it pays and bills
+    the professor) and the ones its professors own (observed: the professor pays). Accounts of
+    other departments never appear. Biggest spender first; an active account with no spend
+    still appears with $0, a revoked one only if it spent that month."""
+    period = _period_or_now(period)
+    if period is None:
+        return {"status": "failed", "detail": "period must look like 2026-12"}
+    conds = []
+    if department_ids:
+        conds.append((ProviderCredential.owner_type == OwnerType.department)
+                     & ProviderCredential.owner_id.in_(department_ids))  # type: ignore[attr-defined]
+    if professor_ids:
+        conds.append((ProviderCredential.owner_type == OwnerType.professor)
+                     & ProviderCredential.owner_id.in_(professor_ids))  # type: ignore[attr-defined]
+    creds = {c.id: c for c in session.exec(select(ProviderCredential).where(or_(*conds))).all()} if conds else {}
+
+    spend: dict[uuid.UUID, Decimal] = defaultdict(Decimal)
+    by_team: dict[uuid.UUID, dict[uuid.UUID | None, Decimal]] = defaultdict(lambda: defaultdict(Decimal))
+    if creds:
+        for e in session.exec(select(LedgerEntry).where(
+                LedgerEntry.period == period, LedgerEntry.type == LedgerType.spend,
+                LedgerEntry.credential_id.in_(list(creds)))).all():  # type: ignore[attr-defined]
+            spend[e.credential_id] += -e.amount
+            by_team[e.credential_id][e.group_id] += -e.amount
+
+    team_names = {g.id: g.name for g in session.exec(select(Group).where(
+        Group.id.in_({gid for teams in by_team.values() for gid in teams if gid}))).all()} if by_team else {}  # type: ignore[attr-defined]
+    dept_names = {d.id: d.name for d in session.exec(
+        select(Department).where(Department.id.in_(department_ids))).all()} if department_ids else {}  # type: ignore[attr-defined]
+    prof_users = {p.id: p.user_id for p in session.exec(
+        select(Professor).where(Professor.id.in_(professor_ids))).all()} if professor_ids else {}  # type: ignore[attr-defined]
+    prof_names = _names(session, prof_users.values())
+
+    accounts = []
+    for cid, c in creds.items():
+        if c.status.value != "active" and cid not in spend:
+            continue
+        dept = c.owner_type == OwnerType.department
+        accounts.append({
+            "account_id": str(cid), "name": c.label, "provider": c.provider.value,
+            "owner": "department" if dept else "professor",
+            "owned_by": dept_names.get(c.owner_id) if dept else prof_names.get(prof_users.get(c.owner_id)),
+            "billing": "billable" if dept else "observed", "status": c.status.value,
+            "spent_usd": _money(spend.get(cid, Decimal(0))),
+            "spent_by_team": sorted(({"team": team_names.get(gid, "no team"), "spent_usd": _money(v)}
+                                     for gid, v in by_team[cid].items()), key=lambda t: -t["spent_usd"])
+            if cid in by_team else [],
+        })
+    accounts.sort(key=lambda a: (-a["spent_usd"], a["name"]))
+
+    def total(kind: str | None = None) -> float:
+        return _money(sum((spend[cid] for cid, c in creds.items() if cid in spend and (
+            kind is None or (c.owner_type == OwnerType.department) == (kind == "billable"))), Decimal(0)))
+
+    return {"status": "ok", "period": period, "accounts": accounts, "total_spent_usd": total(),
+            "billable_spent_usd": total("billable"), "observed_spent_usd": total("observed")}
+
+
 # ---------------------------------------------------------------- the schemas the model sees
 def _fn(name: str, description: str, props: dict | None = None, required: list[str] | None = None) -> dict:
     props = props or {}
@@ -183,13 +310,19 @@ SCHEMAS = {
     "get_audit_trail": _fn("get_audit_trail", "What happened to one team and its keys and pods (stopped, capped, approved, topped up...), who did it and when. Newest first.",
                            {**_TEAM, "days": {"type": "integer", "description": "How many days back, 1 to 90. Default 30."}},
                            required=["team_id"]),
+    "get_recent_alerts": _fn("get_recent_alerts", "Warnings one team received (from the budget assistant or the automatic budget checks) and what the budget assistant proposed about it (stop a pod, disable a key, move budget), with the full reason and whether a person approved or rejected it. Newest first.",
+                             {**_TEAM, "days": {"type": "integer", "description": "How many days back, 1 to 90. Default 30."}},
+                             required=["team_id"]),
     "list_professors": _fn("list_professors", "The professors of your department, with their ids."),
     "get_professor_budget": _fn("get_professor_budget", "Department view of one professor: grant ceiling, given to his teams, spent, projected demand.",
                                 {"professor_id": {"type": "string", "description": "Professor id from list_professors."}}),
+    "get_spend_by_account": _fn("get_spend_by_account", "Spend for one month grouped by provider account (each OpenRouter or RunPod key of your department or of its professors): name, provider, department- or professor-owned, billable or observed, spend and the teams that spent it. Biggest first.",
+                                {"period": {"type": "string", "description": "Month as YYYY-MM. Leave it out for this month."}},
+                                required=[]),
 }
 TEAM_TOOLS = ["list_my_teams", "get_budgets", "get_usage", "forecast_spend", "detect_spend_anomalies",
-              "get_ledger", "get_audit_trail"]
-DEPARTMENT_TOOLS = ["list_professors", "get_professor_budget"]
+              "get_ledger", "get_audit_trail", "get_recent_alerts"]
+DEPARTMENT_TOOLS = ["list_professors", "get_professor_budget", "get_spend_by_account"]
 
 
 def tool_names_for(me: CurrentUser) -> list[str]:
@@ -218,6 +351,7 @@ class AnalystServer:
         self.tools = set(tool_names_for(me))
         self.groups = allowed_group_ids(session, me)
         self.professors = allowed_professor_ids(session, me)
+        self.departments = set(me.admin_department_ids) if me.is_admin else set()
 
     def schemas(self) -> list[dict]:
         return [SCHEMAS[n] for n in tool_names_for_set(self.tools)]
@@ -246,6 +380,8 @@ class AnalystServer:
             if pid not in self.professors:
                 return {"status": "failed", "detail": "not found: no such professor in your department"}
             return tool_get_professor_budget(self.session, str(pid), **args)
+        if name == "get_spend_by_account":
+            return tool_get_spend_by_account(self.session, self.departments, self.professors, **args)
 
         gid = self._team(args.pop("team_id", None))
         if gid is None:
@@ -254,6 +390,8 @@ class AnalystServer:
             return tool_get_ledger(self.session, gid, **args)
         if name == "get_audit_trail":
             return tool_get_audit_trail(self.session, gid, **args)
+        if name == "get_recent_alerts":
+            return tool_get_recent_alerts(self.session, gid, **args)
         return _TEAM_TOOL_FNS[name](self.session, str(gid), **args)
 
 
