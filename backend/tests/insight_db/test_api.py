@@ -81,7 +81,7 @@ def test_department_acknowledges_an_escalation_to_it(client, session):
     assert r.status_code == 200 and r.json()["status"] == "approved" and r.json()["result"] == {"acknowledged": True}
 
 
-@pytest.mark.parametrize("who, code", [("rania", 403), ("omar", 403), ("dana", 403)])
+@pytest.mark.parametrize("who, code", [("rania", 404), ("omar", 403), ("dana", 403)])
 def test_only_the_recipient_decides(client, session, who, code):
     e = propose(session, "propose_pod_stop", "pod-1")
     assert decide(client, e, who).status_code == code

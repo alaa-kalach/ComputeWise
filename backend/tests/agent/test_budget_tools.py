@@ -233,7 +233,7 @@ def test_professor_approves_the_agents_budget_move_and_the_money_moves(client, s
 def test_another_professor_cannot_approve_the_agents_proposal(client, session):
     out = tool_propose_key_disable(session, SARA_KEY, REASON)
     r = client.post(f"/escalations/{out['escalation_id']}/approve", headers=auth("rania"))
-    assert r.status_code == 403
+    assert r.status_code == 404
 
 
 # ------------------------------------------------------------------ the agent job with the real tools
