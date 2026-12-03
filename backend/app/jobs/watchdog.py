@@ -12,7 +12,8 @@
            (the revoke hook below) and again on every sync for whatever the hook couldn't reach
 
 Hard limits never wait for a human: this is plain code, not the agent. A user's own
-sub-budget (D9) counts too: his pods stop when HE has nothing left, even if the team has.
+sub-budget (D9) counts too, with the same 5-minute rule: his pods stop when HE has less than
+5 minutes of them left, even if the team has plenty.
 
 Every action is written to the audit log with no actor (system) or, for a revocation, the
 person who revoked. Nothing here commits: the sync job (or the revoke endpoint) does.
@@ -377,10 +378,14 @@ def enforce_budgets(session: Session, period: str, lookup: Lookup, result: Watch
                 if res.provider is Provider.openrouter:
                     snap = last_snapshot(session, res.id)
                     apply_key_limit(session, res, adapter, snap.cumulative_usd if snap else ZERO, available, result)
-                elif res.status == ResourceStatus.running and (team_low or available <= ZERO):
-                    reason = STOP_REASON.format(whose="team") if team_low else "user budget used up"
-                    stop_pod(session, res, adapter, by="watchdog", reason=reason)
-                    result.pods_stopped += 1
+                elif res.status == ResourceStatus.running:
+                    # The team's margin counts all its running pods; a user's own budget only his.
+                    user_low = user is not None and runs_out_within_margin(
+                        user.remaining, [p for p in running_pods if p.user_id == res.user_id])
+                    if team_low or user_low:
+                        reason = STOP_REASON.format(whose="team" if team_low else "user")
+                        stop_pod(session, res, adapter, by="watchdog", reason=reason)
+                        result.pods_stopped += 1
             except AdapterError as e:
                 result.errors.append(f"enforce {res.id}: {type(e).__name__}")
                 log.warning("watchdog: could not act on %s (%s)", res.id, type(e).__name__)

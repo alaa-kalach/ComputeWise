@@ -228,8 +228,67 @@ def test_a_user_out_of_his_own_budget_has_only_his_pod_stopped(session):
     pod = at_provider(session, OMAR_POD, "25.3")  # Omar: $25.30 of his $25; the team is fine
     run_sync(session)
     assert pod.state is ResourceState.disabled
-    assert audits(session, "pod.stop", OMAR_POD)[-1].details["reason"] == "user budget used up"
+    assert audits(session, "pod.stop", OMAR_POD)[-1].details["reason"] == "user budget: less than 5 minutes left"
     assert notifications(session, FYP1) == []  # the team itself is at 34%
+
+
+# Omar's own budget in FYP Team 1: $25, spent $12.30, so $12.70 left; the team has $79.20.
+# His pod costs $0.17/h: 5 minutes of it is $0.0142. His pod's last total is $12.30.
+def omar_left(session, left: str):
+    """Omar's pod at RunPod with a total that leaves Omar's own budget exactly `left`."""
+    return at_provider(session, OMAR_POD, str(D("12.3") + D("12.70") - D(left)))
+
+
+def extra_running_pod(session, user_id, cost_per_hr: str) -> str:
+    """Another running pod in FYP Team 1, on the same RunPod credential, with nothing spent."""
+    omar_pod = session.get(IssuedResource, OMAR_POD)
+    pod = IssuedResource(
+        user_id=user_id, group_id=FYP1, provider=Provider.runpod, credential_id=omar_pod.credential_id,
+        external_ref=f"extra-{user_id}", status=ResourceStatus.running, details={"cost_per_hr": cost_per_hr},
+    )
+    session.add(pod)
+    session.flush()
+    WORLD.resources[pod.external_ref] = MockResource(
+        provider=Provider.runpod, name="extra", user_id=str(user_id), group_id=str(FYP1),
+        total_usd=D(0), billed_usd=D(0), cost_per_hr=D(cost_per_hr),
+    )
+    return pod.external_ref
+
+
+def test_a_users_pods_stop_with_less_than_5_minutes_of_his_own_budget_left(session):
+    pod = omar_left(session, "0.01")  # under $0.0142; the team still has about $66.50
+    result = run_sync(session)
+    assert pod.state is ResourceState.disabled
+    assert resource(session, OMAR_POD).details["stopped_by"] == "watchdog"
+    (stop,) = audits(session, "pod.stop", OMAR_POD)
+    assert stop.details["reason"] == "user budget: less than 5 minutes left"
+    assert result.watchdog.pods_stopped == 1
+    assert notifications(session, FYP1) == []  # the team is fine: nothing to tell the team
+
+
+def test_a_users_pods_keep_running_with_more_than_5_minutes_left(session):
+    pod = omar_left(session, "0.02")  # above $0.0142: about 7 minutes left
+    run_sync(session)
+    assert pod.state is ResourceState.active
+    assert resource(session, OMAR_POD).status == ResourceStatus.running
+
+
+def test_a_users_margin_counts_all_his_running_pods(session):
+    second = extra_running_pod(session, seed_id("u_omar"), "0.17")  # 5 minutes of both: $0.0283
+    pod = omar_left(session, "0.02")
+    result = run_sync(session)
+    assert pod.state is ResourceState.disabled
+    assert WORLD.resources[second].state is ResourceState.disabled
+    assert result.watchdog.pods_stopped == 2
+
+
+def test_a_teammates_pods_dont_count_against_a_users_own_budget(session):
+    # Sara's $1.64/h pod runs in the same team; Omar's own $0.02 still covers 5 minutes of his.
+    saras = extra_running_pod(session, seed_id("u_sara"), "1.64")
+    pod = omar_left(session, "0.02")
+    run_sync(session)
+    assert pod.state is ResourceState.active
+    assert WORLD.resources[saras].state is ResourceState.active  # Sara's own $11.50 is plenty
 
 
 def test_a_top_up_reopens_a_capped_key(client, session):
