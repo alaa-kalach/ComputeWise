@@ -308,7 +308,10 @@ dialog.modal::backdrop { background: rgba(14, 22, 30, 0.45); }
 .signin-points { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 12px; font-size: 15px; color: rgba(255, 255, 255, 0.9); }
 .signin-points li { display: flex; gap: 10px; align-items: center; }
 .signin-points svg { flex: none; width: 24px; height: 24px; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); }
-.signin-chart { position: relative; height: 170px; max-width: 420px; display: flex; align-items: flex-end; gap: 10px; }
+.signin-chart {
+  position: relative; align-self: flex-end; /* on the right of the panel */
+  width: min(420px, 100%); height: 170px; display: flex; align-items: flex-end; gap: 10px;
+}
 .signin-chart .bar { flex: 1; border-radius: 6px 6px 0 0; background: rgba(255, 255, 255, 0.18); }
 .signin-chart .bar.last { background: #ffd1df; }
 .signin-limit { position: absolute; left: 0; right: 0; top: 0; border-top: 2px dashed rgba(255, 255, 255, 0.6); }
