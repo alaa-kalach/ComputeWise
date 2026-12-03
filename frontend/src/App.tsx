@@ -7,11 +7,14 @@ import { Loading } from "./components/ui";
 import type { Role } from "./lib/api/types";
 import { AuthProvider, useAuth } from "./lib/auth";
 import { DepartmentDashboard } from "./pages/department/DepartmentDashboard";
+import { PlatformDashboard } from "./pages/platform/PlatformDashboard";
 import { ProfessorDashboard } from "./pages/professor/ProfessorDashboard";
 import { UserDashboard } from "./pages/user/UserDashboard";
 
 /** Each role's home page. The view switch (D21) moves between them. */
-const HOME: Record<Role, string> = { user: "/me", professor: "/professor", department_admin: "/department" };
+const HOME: Record<Role, string> = {
+  user: "/me", professor: "/professor", department_admin: "/department", platform_admin: "/platform",
+};
 
 function Guard({ role, children }: { role: Role; children: JSX.Element }) {
   const { me, view } = useAuth();
@@ -44,6 +47,7 @@ function Routed() {
       <Route path="/me" element={<Guard role="user"><UserDashboard /></Guard>} />
       <Route path="/professor" element={<Guard role="professor"><ProfessorDashboard /></Guard>} />
       <Route path="/department" element={<Guard role="department_admin"><DepartmentDashboard /></Guard>} />
+      <Route path="/platform" element={<Guard role="platform_admin"><PlatformDashboard /></Guard>} />
       <Route path="*" element={<Navigate to={HOME[view]} replace />} />
     </Routes>
   );

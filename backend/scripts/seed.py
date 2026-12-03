@@ -6,6 +6,7 @@ Run from backend/:
 
 The shape follows the design document's own diagram:
 
+    Platform admin: Nadim Saleh (enrolls departments, sees no department's data)
     Computer Science (admin: Dana Haddad)
     |- Prof. Karim Nassar (A)  budget ceiling $400/month, uses DEPARTMENT credentials
     |    |- FYP Team 1   $50/month, rollover cap $100   Sara*, Omar
@@ -50,6 +51,7 @@ from app.models import (
     LedgerEntry,
     LedgerType,
     OwnerType,
+    PlatformAdmin,
     Professor,
     ProfessorProviderBinding,
     Provider,
@@ -71,6 +73,7 @@ def seed_id(name: str) -> uuid.UUID:
 
 IDS = [
     "dept",
+    "u_nadim",
     "u_dana", "u_karim", "u_rania", "u_sara", "u_omar", "u_lina", "u_jad", "u_maya",
     "prof_a", "prof_b",
     "fyp1", "fyp2", "research_lab",
@@ -96,6 +99,7 @@ def build(now: datetime) -> list[SQLModel]:
     # ---------------------------------------------------------------- org and roles
     add(Department(id=I["dept"], name="Computer Science"))
     people = {
+        "u_nadim": ("Nadim Saleh", "nadim.saleh@platform.example.edu"),  # platform admin (task 30)
         "u_dana": ("Dana Haddad", "dana.haddad@cs.example.edu"),
         "u_karim": ("Prof. Karim Nassar", "karim.nassar@cs.example.edu"),
         "u_rania": ("Prof. Rania Khoury", "rania.khoury@cs.example.edu"),
@@ -108,6 +112,7 @@ def build(now: datetime) -> list[SQLModel]:
     for key, (name, email) in people.items():
         add(User(id=I[key], name=name, email=email))
 
+    add(PlatformAdmin(user_id=I["u_nadim"]))  # enrolls departments; sees none of their data
     add(DepartmentAdmin(department_id=I["dept"], user_id=I["u_dana"]))
     add(Professor(id=I["prof_a"], department_id=I["dept"], user_id=I["u_karim"]))
     add(Professor(id=I["prof_b"], department_id=I["dept"], user_id=I["u_rania"]))

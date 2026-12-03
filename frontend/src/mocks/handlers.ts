@@ -4,6 +4,8 @@
 import { usd } from "../lib/money";
 import { ApiError } from "../lib/api/client";
 import type {
+  DepartmentAdminAdded,
+  DepartmentCreated,
   AccessRequest,
   GpuOption,
   GroupBudget,
@@ -187,6 +189,25 @@ function memberBudget(group: string, key: string): MemberBudget {
   };
 }
 // ------------------------------------------------------------------ C6 (Person 1): department helpers
+function requirePlatform(): Persona {
+  const p = me();
+  if (!p.roles.includes("platform_admin")) fail(403, "Only a platform admin enrolls departments");
+  return p;
+}
+
+/** A department admin by email: a known person keeps his name and needs no invite. */
+function newAdmin(body: { email?: unknown; name?: unknown }) {
+  const email = String(body.email ?? "").trim().toLowerCase();
+  const name = String(body.name ?? "").trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) fail(422, "not a valid email address");
+  if (!name) fail(422, "name is empty");
+  const known = PERSONAS.find((x) => x.email === email);
+  return {
+    person: { user_id: known ? USER_IDS[known.key] : `u-admin-${email}`, name: known?.name ?? name, email, signed_in: !!known },
+    invited: !known,
+  };
+}
+
 function requireAdmin(): Persona {
   const p = me();
   if (!p.admin) fail(403, "Only the department admin manages professors");
@@ -654,6 +675,35 @@ const routes: [string, RegExp, Route][] = [
     pod.state = "terminated";
     pod.started_at = null;
     return undefined;
+  }],
+
+  // ---------------------------------------------------------------- task 30: the platform admin
+  ["GET", /^\/platform\/departments$/, () => {
+    requirePlatform();
+    return world.departments;
+  }],
+
+  ["POST", /^\/platform\/departments$/, (_m, body): DepartmentCreated => {
+    requirePlatform();
+    const name = String(body.name ?? "").split(/\s+/).filter(Boolean).join(" ");
+    if (!name) fail(422, "name is empty");
+    if (world.departments.some((d) => d.name.toLowerCase() === name.toLowerCase())) {
+      fail(409, "A department with this name already exists");
+    }
+    const admin = newAdmin(body.admin ?? {});
+    const dept = { id: `d-added-${world.departments.length + 1}`, name, created_at: new Date().toISOString(),
+      professor_count: 0, admins: [admin.person] };
+    world.departments.push(dept);
+    return { ...dept, invited: admin.invited };
+  }],
+
+  ["POST", /^\/platform\/departments\/([^/]+)\/admins$/, (m, body): DepartmentAdminAdded => {
+    requirePlatform();
+    const dept = world.departments.find((d) => d.id === m[1]) ?? fail(404, "Department not found");
+    const admin = newAdmin(body ?? {});
+    if (dept.admins.some((a) => a.email === admin.person.email)) fail(409, "Already an admin of this department");
+    dept.admins.push(admin.person);
+    return { ...admin.person, invited: admin.invited };
   }],
 
   // ---------------------------------------------------------------- C6 (Person 1): the department

@@ -20,7 +20,7 @@ from app.models.base import (
 from app.models.budget import BudgetPolicy, LedgerEntry
 from app.models.credentials import CredentialGrant, ProfessorProviderBinding, ProviderCredential
 from app.models.insight import Escalation, Notification
-from app.models.org import Department, DepartmentAdmin, Group, GroupMember, Professor, User
+from app.models.org import Department, DepartmentAdmin, Group, GroupMember, PlatformAdmin, Professor, User
 
 # Tables a trigger keeps append-only (see the initial migration).
 APPEND_ONLY_TABLES = ("ledger_entries", "audit_log")
@@ -44,6 +44,7 @@ __all__ = [
     "MemberStatus",
     "Notification",
     "OwnerType",
+    "PlatformAdmin",
     "Professor",
     "ProfessorProviderBinding",
     "Provider",

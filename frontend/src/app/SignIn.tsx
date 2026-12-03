@@ -5,7 +5,7 @@ import { USE_MOCKS } from "../lib/api/client";
 import { useAuth } from "../lib/auth";
 import { PERSONAS } from "../mocks/world";
 
-const ROLE_TEXT = { user: "Student", professor: "Professor", department_admin: "Department" } as const;
+const ROLE_TEXT = { user: "Student", professor: "Professor", department_admin: "Department", platform_admin: "Platform" } as const;
 
 const POINTS = [
   "Keys and GPU pods for every team, in one place",

@@ -30,7 +30,7 @@ from sqlmodel import Session, select
 from app.core.audit import write_audit
 from app.core.config import get_settings
 from app.core.db import get_session
-from app.models import DepartmentAdmin, Professor, User
+from app.models import DepartmentAdmin, PlatformAdmin, Professor, User
 
 
 class Role(str, enum.Enum):
@@ -44,6 +44,9 @@ class Role(str, enum.Enum):
     department_admin = "department_admin"
     professor = "professor"
     user = "user"
+    # Task 30: above departments. Only enrolls departments and invites their first admin;
+    # sees no department's data unless he also holds one of the roles above.
+    platform_admin = "platform_admin"
 
 
 @dataclass(frozen=True)
@@ -62,8 +65,8 @@ class CurrentUser:
 
     @property
     def role(self) -> Role:
-        """Primary role, for the default dashboard: department_admin > professor > user."""
-        for r in (Role.department_admin, Role.professor):
+        """Primary role, for the default dashboard: department_admin > professor > platform_admin > user."""
+        for r in (Role.department_admin, Role.professor, Role.platform_admin):
             if r in self.roles:
                 return r
         return Role.user
@@ -71,6 +74,10 @@ class CurrentUser:
     @property
     def is_admin(self) -> bool:
         return Role.department_admin in self.roles
+
+    @property
+    def is_platform_admin(self) -> bool:
+        return Role.platform_admin in self.roles
 
     @property
     def is_professor(self) -> bool:
@@ -190,6 +197,8 @@ def load_current_user(session: Session, user: User) -> CurrentUser:
     ).first()
 
     roles: set[Role] = set()
+    if session.get(PlatformAdmin, user.id) is not None:
+        roles.add(Role.platform_admin)
     if admin_of:
         roles.add(Role.department_admin)
     if prof:
@@ -227,4 +236,3 @@ def require_role(*roles: Role):
         return me
 
     return _check
-

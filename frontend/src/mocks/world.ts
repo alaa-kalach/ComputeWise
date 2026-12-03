@@ -2,7 +2,7 @@
 // budgets, keys and pods, so screens built on mocks show the numbers the real API will.
 // State lives in memory and resets on reload (resetWorld()).
 
-import type { AccessRequest, BudgetPolicy, BudgetSetting, Credential, Escalation, KeySummary, Me, Pod, Provider, Role } from "../lib/api/types";
+import type { AccessRequest, BudgetPolicy, BudgetSetting, Credential, Escalation, KeySummary, Me, PlatformDepartment, Pod, Provider, Role } from "../lib/api/types";
 
 export interface Persona {
   key: string;
@@ -31,6 +31,7 @@ export const PERSONAS: Persona[] = [
   { key: "karim", name: "Prof. Karim Nassar", email: "karim.nassar@cs.example.edu", roles: ["professor"], professor_id: PROF_A, admin: false, blurb: "Professor, $400 ceiling" },
   { key: "rania", name: "Prof. Rania Khoury", email: "rania.khoury@cs.example.edu", roles: ["professor"], professor_id: PROF_B, admin: false, blurb: "Professor, tracking only" },
   { key: "dana", name: "Dana Haddad", email: "dana.haddad@cs.example.edu", roles: ["department_admin"], professor_id: null, admin: true, blurb: "Department admin" },
+  { key: "nadim", name: "Nadim Saleh", email: "nadim.saleh@platform.example.edu", roles: ["platform_admin"], professor_id: null, admin: false, blurb: "Platform admin (enrolls departments)" },
   { key: "dana2", name: "Dana Haddad", email: "dana.haddad@cs.example.edu", roles: ["department_admin", "professor"], professor_id: PROF_DANA, admin: true, blurb: "Admin who is also a professor (view switch)" },
 ];
 
@@ -44,6 +45,7 @@ export const USER_IDS: Record<string, string> = {
   rania: "u0000000-0000-4000-8000-0000000000ra",
   dana: "u0000000-0000-4000-8000-0000000000da",
   dana2: "u0000000-0000-4000-8000-0000000000da",
+  nadim: "u0000000-0000-4000-8000-0000000000na",
 };
 
 export const GROUPS = [
@@ -92,6 +94,8 @@ export interface World {
   /** C6: each professor's budget setting from the department (CEILINGS is only the start value). */
   settings: Record<string, BudgetSetting>;
   professors: MockProfessor[];
+  /** Task 30: departments as the platform admin sees them. */
+  departments: PlatformDepartment[];
   escalations: Escalation[];
   lastSync: string;
   /** Provider accounts, as in the backend seed. Secrets are never kept, not even in the mock. */
@@ -144,6 +148,12 @@ function freshWorld(): World {
     professors: [
       { id: PROF_A, user_id: USER_IDS.karim, name: "Prof. Karim Nassar", email: "karim.nassar@cs.example.edu", removed: false },
       { id: PROF_B, user_id: USER_IDS.rania, name: "Prof. Rania Khoury", email: "rania.khoury@cs.example.edu", removed: false },
+    ],
+    departments: [
+      {
+        id: DEPT, name: "Computer Science", created_at: lastMonth, professor_count: 2,
+        admins: [{ user_id: USER_IDS.dana, name: "Dana Haddad", email: "dana.haddad@cs.example.edu", signed_in: true }],
+      },
     ],
     escalations: [
       {

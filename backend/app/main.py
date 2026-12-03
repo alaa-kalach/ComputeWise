@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from sqlmodel import select
 
-from app.access import credentials, department, groups, keys, pods, requests
+from app.access import credentials, department, groups, keys, platform, pods, requests
 from app.analyst import api as analyst_api
 from app.budget import api as budget_api
 from app.jobs import api as jobs_api
@@ -84,6 +84,7 @@ app.include_router(pods.router)
 app.include_router(keys.router)
 app.include_router(department.router)
 app.include_router(department.sync_router)
+app.include_router(platform.router)
 app.include_router(budget_api.router)
 app.include_router(jobs_api.router)
 app.include_router(agent_job.router)

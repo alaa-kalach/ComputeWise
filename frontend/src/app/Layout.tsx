@@ -6,7 +6,9 @@ import type { Role } from "../lib/api/types";
 import { useAuth } from "../lib/auth";
 import { MockTools } from "../mocks/MockTools";
 
-const VIEW_TEXT: Record<Role, string> = { user: "Student", professor: "Professor", department_admin: "Department" };
+const VIEW_TEXT: Record<Role, string> = {
+  user: "Student", professor: "Professor", department_admin: "Department", platform_admin: "Platform",
+};
 
 /** The frame around every dashboard: who you are, a view switch if you hold several roles (D21). */
 export function Layout({ children }: { children: ReactNode }) {

@@ -36,6 +36,9 @@ import type {
   OwnerType,
   SyncStatus,
   AnalystAnswer,
+  PlatformDepartment,
+  DepartmentCreated,
+  DepartmentAdminAdded,
 } from "./types";
 
 const q = (params: Record<string, string | boolean | undefined>) => {
@@ -141,3 +144,9 @@ export const revokeGrant = (id: string, grant_id: string) => api<void>("DELETE",
 // history: the last few chat messages, so a follow-up question makes sense.
 export const askAnalyst = (question: string, history: { role: "user" | "assistant"; content: string }[] = []) =>
   api<AnalystAnswer>("POST", "/analyst/ask", { question, history });
+// ---------------------------------------------------------------- task 30: platform admin
+export const listDepartments = () => api<PlatformDepartment[]>("GET", "/platform/departments");
+export const createDepartment = (name: string, admin: { email: string; name: string }) =>
+  api<DepartmentCreated>("POST", "/platform/departments", { name, admin });
+export const addDepartmentAdmin = (department_id: string, email: string, name: string) =>
+  api<DepartmentAdminAdded>("POST", `/platform/departments/${department_id}/admins`, { email, name });

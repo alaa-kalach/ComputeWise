@@ -2,7 +2,7 @@
 // a JS number (D7): format it with lib/money.ts, never parseFloat it for arithmetic you keep.
 
 export type Money = string;
-export type Role = "department_admin" | "professor" | "user";
+export type Role = "department_admin" | "professor" | "user" | "platform_admin";
 export type Provider = "openrouter" | "runpod";
 export type MemberStatus = "active" | "suspended";
 export type RequestStatus = "pending" | "approved" | "rejected";
@@ -355,4 +355,28 @@ export interface ActivityItem {
   group_id: string | null;
   team_name: string | null;
   by: string; // a person's name, or "the system"
+}
+
+// ---------------------------------------------------------------- task 30: the platform admin
+export interface DepartmentAdminPerson {
+  user_id: string;
+  name: string;
+  email: string;
+  signed_in: boolean; // false until he first signs in (the invite is still open)
+}
+
+export interface PlatformDepartment {
+  id: string;
+  name: string;
+  created_at: string;
+  admins: DepartmentAdminPerson[];
+  professor_count: number;
+}
+
+export interface DepartmentCreated extends PlatformDepartment {
+  invited: boolean;
+}
+
+export interface DepartmentAdminAdded extends DepartmentAdminPerson {
+  invited: boolean;
 }

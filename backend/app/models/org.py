@@ -42,6 +42,18 @@ class DepartmentAdmin(SQLModel, table=True):
     created_at: datetime = created_at_field()
 
 
+class PlatformAdmin(SQLModel, table=True):
+    """Platform admin (task 30): one level above departments. He only enrolls departments and
+    invites their first admin. He sees no department's professors, groups, budgets or spend
+    unless he ALSO holds one of the other roles. Nobody becomes one through the API: the first
+    one is added with `python -m scripts.platform_admin <email>` (migration 0005)."""
+
+    __tablename__ = "platform_admins"
+
+    user_id: uuid.UUID = Field(foreign_key="users.id", primary_key=True, ondelete="CASCADE")
+    created_at: datetime = created_at_field()
+
+
 class Professor(SQLModel, table=True):
     __tablename__ = "professors"
 
