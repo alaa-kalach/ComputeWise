@@ -233,7 +233,7 @@ def test_professor_approves_the_agents_budget_move_and_the_money_moves(client, s
 def test_another_professor_cannot_approve_the_agents_proposal(client, session):
     out = tool_propose_key_disable(session, SARA_KEY, REASON)
     r = client.post(f"/escalations/{out['escalation_id']}/approve", headers=auth("rania"))
-    assert r.status_code == 404
+    assert r.status_code == 404  # another professor's team: the same answer as an unknown id
 
 
 # ------------------------------------------------------------------ the agent job with the real tools
@@ -259,6 +259,7 @@ class ScriptedLLM:
 
 def test_a_team_run_on_the_real_tools_warns_the_team(client, session, monkeypatch):
     monkeypatch.setenv("JOB_SECRET", "s")
+    monkeypatch.setenv("REVIEW_MODE", "agent")  # this test is about the agent path
     llm = ScriptedLLM([
         ("get_budgets", {"team_id": FYP1}),
         ("get_usage", {"team_id": FYP1}),

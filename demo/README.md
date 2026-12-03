@@ -56,6 +56,8 @@ curl -X POST https://compute-wise.vercel.app/jobs/agent \
   -d '{"team_id": "717c723b-dfc8-5efa-b218-61981b5d3519"}'
 ```
 
+This runs the **workflow** by default (fixed rules decide, the LLM only writes the text). To show the agent instead, set `REVIEW_MODE=agent` in the backend `.env` and restart it.
+
 After the demo: **Terminate** every test pod (a stopped pod still pays for its disk).
 
 Say: the agent never acts by itself; approving re-checks the professor's permission first.

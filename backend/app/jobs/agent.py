@@ -9,6 +9,12 @@ only the scheduler can trigger it.
 
 The agent only reads, warns and proposes (it creates escalations); a human approves.
 
+TWO WAYS TO REVIEW, chosen by REVIEW_MODE in .env (default "workflow"):
+    workflow   fixed steps and rules in code (app/workflow); the LLM only writes the text.
+    agent      the LLM chooses the tools (app/agent); kept as the evaluated system and as a
+               safe fallback: set REVIEW_MODE=agent and the same calls run the agent again.
+The URL, the secret and the pg_cron schedules do not change.
+
 HOW THE TOOLS PLUG IN. The agent's tools are plain functions in app/agent/tools/*.py. A tool
 is found by name: a function called `tool_<name>` whose first argument is the database
 session and whose other arguments are the tool's own, for example
@@ -25,7 +31,7 @@ from __future__ import annotations
 import calendar
 import hmac
 import uuid
-from datetime import date
+from datetime import date, datetime, timezone
 from importlib import import_module
 from typing import Annotated, Any, Callable
 
@@ -49,6 +55,7 @@ TOOL_MODULES = ["budgets", "usage", "idle_pods", "warn", "propose", "forecast", 
 class _JobSettings(BaseSettings):
     model_config = SettingsConfigDict(env_file=("../.env", ".env"), env_file_encoding="utf-8", extra="ignore")
     job_secret: str = ""
+    review_mode: str = "workflow"  # REVIEW_MODE: "workflow" or "agent"
 
 
 def require_job_secret(x_job_secret: Annotated[str | None, Header()] = None) -> None:
@@ -153,6 +160,67 @@ def run_agent(
     }
 
 
+# ---------------------------------------------------------------- the workflow
+REVIEW_MODES = ("workflow", "agent")
+
+
+def review_mode() -> str:
+    """REVIEW_MODE from .env: "workflow" (default) or "agent". Anything else is refused."""
+    mode = (_JobSettings().review_mode or "workflow").strip().lower()
+    if mode not in REVIEW_MODES:
+        raise HTTPException(503, f"REVIEW_MODE must be one of {', '.join(REVIEW_MODES)}, not {mode!r}")
+    return mode
+
+
+def run_review_workflow(
+    session: Session,
+    *,
+    team_id: uuid.UUID | None = None,
+    professor_id: uuid.UUID | None = None,
+    llm: Any = None,
+    now: datetime | None = None,
+) -> dict[str, Any]:
+    """Run the workflow once for one team or one professor. Returns a short summary.
+
+    Same subjects as run_agent. The LLM only writes text: if it is missing or fails, the
+    template text is used, so this never fails because of the model."""
+    from app.workflow.professor_review import review_professor
+    from app.workflow.team_review import review_team
+    from app.workflow.writer import LLMWriter
+
+    if (team_id is None) == (professor_id is None):
+        raise ValueError("give exactly one of team_id or professor_id")
+    now = now or datetime.now(timezone.utc)
+    writer = LLMWriter(llm)
+    if team_id:
+        group = session.get(Group, team_id)
+        if group is None:
+            raise SubjectNotFound(f"team {team_id}")
+        subject = {"id": str(group.id), "name": group.name, "professor_id": str(group.professor_id)}
+        result = review_team(session, team_id, now, write=writer)
+    else:
+        prof = session.get(Professor, professor_id)
+        if prof is None:
+            raise SubjectNotFound(f"professor {professor_id}")
+        user = session.get(User, prof.user_id)
+        subject = {"id": str(prof.id), "name": user.name if user else None}
+        result = review_professor(session, professor_id, now, write=writer)
+
+    sent = [r for r in result.results if r.get("created") or r.get("sent")]
+    return {
+        "mode": "workflow",
+        "subject": subject,
+        "period": _period(now.date()),
+        "actions": [{"kind": a.kind, "target": a.target} for a in result.actions],
+        "results": result.results,
+        "problems": result.problems,
+        "text": writer.stats(),
+        "summary": (f"Could not review: {'; '.join(result.problems)}" if result.problems else
+                    f"{len(result.actions)} action(s) decided, {len(sent)} new." if result.actions else
+                    "Nothing needs attention."),
+    }
+
+
 # ---------------------------------------------------------------- the endpoint
 class AgentRunIn(BaseModel):
     team_id: uuid.UUID | None = None
@@ -183,6 +251,8 @@ def run_agent_job(
     llm: Annotated[Any, Depends(get_llm)],
 ) -> dict[str, Any]:
     try:
+        if review_mode() == "workflow":
+            return run_review_workflow(session, team_id=body.team_id, professor_id=body.professor_id, llm=llm)
         return run_agent(session, tools, team_id=body.team_id, professor_id=body.professor_id, llm=llm)
     except ToolsNotReady as exc:
         raise HTTPException(503, {"error": "agent tools are not ready", "missing": exc.missing})

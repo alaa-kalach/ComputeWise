@@ -80,10 +80,11 @@ select cron.schedule(
   $$
 );
 
--- The agent (C5). POST /jobs/agent reviews ONE subject per call, because a serverless
+-- The review (C5). By default POST /jobs/agent runs the workflow; REVIEW_MODE=agent runs the agent.
+-- POST /jobs/agent reviews ONE subject per call, because a serverless
 -- function has a time limit, so each schedule sends one request per team or per professor.
 -- pg_net queues the requests and sends them in the background, so the cron job itself
--- finishes at once. The agent only reads, warns and proposes; a human approves.
+-- finishes at once. The review only reads, warns and proposes; a human approves.
 --
 -- Daily at 05:00 UTC (07:00 Beirut): every team of every current professor, for warnings and
 -- proposals to the professor. It runs at the same minute as a sync; that is fine, because

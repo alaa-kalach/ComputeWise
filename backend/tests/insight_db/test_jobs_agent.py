@@ -15,6 +15,7 @@ SECRET = "job-secret-for-tests"
 @pytest.fixture(autouse=True)
 def secret(monkeypatch):
     monkeypatch.setenv("JOB_SECRET", SECRET)
+    monkeypatch.setenv("REVIEW_MODE", "agent")  # these tests are about the agent path; the workflow has its own
 
 
 class ScriptedLLM:
