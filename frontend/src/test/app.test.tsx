@@ -46,8 +46,17 @@ describe("C1: shell", () => {
     await signInAs(/Omar Itani/);
     await screen.findByText(/You can spend/);
     expect(screen.queryByRole("group", { name: "Switch view" })).toBeNull();
+    expect(window.location.pathname).toBe("/me");
     await userEvent.click(screen.getByRole("button", { name: "Sign out" }));
     expect(await screen.findByText(/pick someone from the seed data/)).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/"); // not left on /me
+  });
+
+  it("opening a dashboard link while signed out shows the sign-in page at /", async () => {
+    window.history.pushState({}, "", "/professor");
+    render(<App />);
+    expect(await screen.findByText(/pick someone from the seed data/)).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/");
   });
 });
 

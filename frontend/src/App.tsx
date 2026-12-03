@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 
 import { Layout } from "./app/Layout";
 import { SignIn } from "./app/SignIn";
@@ -22,6 +22,7 @@ function Guard({ role, children }: { role: Role; children: JSX.Element }) {
 
 function Routed() {
   const { me, loading, view } = useAuth();
+  const { pathname } = useLocation();
   if (loading) {
     return (
       <main className="signin">
@@ -29,7 +30,12 @@ function Routed() {
       </main>
     );
   }
-  if (!me || !view) return <SignIn />;
+  if (!me || !view) {
+    // Signed out (or not yet signed in): the address says so too, not /me or /professor.
+    // Nothing is lost: after signing in, everyone lands on their own dashboard anyway.
+    if (pathname !== "/") return <Navigate to="/" replace />;
+    return <SignIn />;
+  }
   return (
     <Routes>
       <Route path="/me" element={<Guard role="user"><UserDashboard /></Guard>} />
