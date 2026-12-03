@@ -3,6 +3,7 @@
 import { api, apiText } from "./client";
 import type {
   AccessRequest,
+  ActivityItem,
   GpuOption,
   Group,
   GroupBudget,
@@ -104,6 +105,9 @@ export const rejectEscalation = (id: string, note?: string) =>
 
 // Person 3: weekly report. Without week_start the server uses the last full week (Monday to Sunday).
 export const getWeeklyReport = (week_start?: string) => api<WeeklyReport>("GET", `/reports/weekly${q({ week_start })}`);
+
+// Person 3: the latest things that happened to a professor's teams (professors only).
+export const listActivity = (limit = 15) => api<ActivityItem[]>("GET", `/activity${q({ limit: String(limit) })}`);
 
 // Person 1 (C6): the department dashboard.
 export const listProfessors = () => api<Professor[]>("GET", "/professors");

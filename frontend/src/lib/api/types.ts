@@ -347,3 +347,12 @@ export interface AnalystAnswer {
   tools_used: string[];
   stopped: "done" | "max_steps";
 }
+// ---- Person 3: recent activity on the professor dashboard (GET /activity) ----
+export interface ActivityItem {
+  id: string;
+  at: string; // ISO time
+  text: string; // one plain sentence, e.g. "A pod was stopped"
+  group_id: string | null;
+  team_name: string | null;
+  by: string; // a person's name, or "the system"
+}

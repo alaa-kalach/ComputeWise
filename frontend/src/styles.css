@@ -642,6 +642,12 @@ dialog.modal::backdrop { background: rgba(14, 22, 30, 0.45); }
 .res-error td { padding-top: 0; }
 .res-more { margin-top: var(--s2); }
 
+/* Recent activity. */
+.activity-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
+.activity-item { display: flex; flex-direction: column; gap: 2px; padding: var(--s3) var(--s5); }
+.activity-item + .activity-item { border-top: 1px solid var(--line); }
+.activity-text { font-weight: 600; }
+
 /* Last week, folded. */
 .prof-fold { margin-top: var(--s7); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
 .prof-fold > summary { padding: var(--s4) var(--s5); cursor: pointer; font-weight: 700; font-size: 17px; }

@@ -845,6 +845,18 @@ const routes: [string, RegExp, Route][] = [
       totals: { this_week_usd: "0.0000", last_week_usd: "0.0000", change_pct: null }, escalations: {} };
   }],
 
+  ["GET", /^\/activity$/, () => {
+    const p = me();
+    if (!p.professor_id) fail(403, "Only professors can see recent activity");
+    const now = Date.now();
+    return GROUPS.filter((g) => ownsGroup(p, g.id)).flatMap((g, i) => [
+      { id: `mock-act-${g.id}-1`, at: new Date(now - (i + 1) * 20 * 60_000).toISOString(),
+        text: "A pod was stopped", group_id: g.id, team_name: g.name, by: "the system" },
+      { id: `mock-act-${g.id}-2`, at: new Date(now - (i + 1) * 3 * 3_600_000).toISOString(),
+        text: "A top-up or correction was added to the budget", group_id: g.id, team_name: g.name, by: p.name },
+    ]).sort((a, b) => b.at.localeCompare(a.at));
+  }],
+
   ["GET", /^\/escalations$/, (_m, _b, query) => {
     const p = me();
     const status = query.get("status");

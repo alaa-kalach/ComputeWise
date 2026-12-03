@@ -9,6 +9,7 @@ import { BudgetRibbon } from "./BudgetRibbon";
 import { TeamCard } from "./TeamCard";
 import { ResourcesSection } from "./ResourcesSection";
 import { EscalationsSlot } from "./EscalationsSlot";
+import { RecentActivity } from "./RecentActivity";
 import { WeeklyReport } from "../reports/WeeklyReport";
 import { AskAnalyst } from "../reports/AskAnalyst";
 
@@ -93,6 +94,8 @@ export function ProfessorDashboard() {
       </section>
 
       <ResourcesSection teams={data.groups} keys={data.keys} pods={data.pods} onChange={reload} />
+
+      <RecentActivity />
 
       <details className="prof-fold">
         <summary>Last week's report</summary>

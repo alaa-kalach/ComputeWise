@@ -32,6 +32,14 @@ const section = (name: string) =>
   screen.getByRole("heading", { name }).closest("section") as HTMLElement;
 
 describe("Professor dashboard", () => {
+  it("lists the latest changes to his teams under Recent activity", async () => {
+    await asKarim();
+    await screen.findByRole("heading", { name: "Recent activity" });
+    const list = within(section("Recent activity"));
+    expect(list.getAllByText("A pod was stopped").length).toBeGreaterThan(0);
+    expect(list.getAllByText(/FYP Team 1/).length).toBeGreaterThan(0);
+  });
+
   it("shows all of his money in the ribbon, with its numbers as the legend", async () => {
     await asKarim();
     expect(screen.getByRole("img", { name: /Your money this month\. FYP Team 1: \$20\.80 spent/ })).toBeInTheDocument();
