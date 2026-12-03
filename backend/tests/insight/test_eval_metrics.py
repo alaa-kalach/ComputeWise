@@ -127,3 +127,21 @@ def test_results_are_saved_as_json(tmp_path, monkeypatch):
     assert path.name == "rule_edge_tune.json"
     saved = json.loads(path.read_text())
     assert saved["summary"]["scenarios"] == 3 and len(saved["rows"]) == 3
+
+def test_workflow_with_the_llm_writer_counts_the_writers_calls():
+    """--writer llm: the same decisions, plus one model call per message, logged as kept or fallen back."""
+    llm = fake_llm("Your team is fine.")  # fails the checks on every message, so each falls back
+    res = run_eval.evaluate("workflow", 1, area="keys_pods", llm=llm, writer="llm")
+    plain = run_eval.evaluate("workflow", 1, area="keys_pods")
+    assert res["passes"] == plain["passes"]                       # decisions do not change
+    rows = res["rows"]
+    texts = sum(r["texts_llm"] + r["texts_template"] for r in rows)
+    assert texts > 0 and res["summary"]["llm_calls"] == texts     # one call per message
+    assert sum(r["texts_template"] for r in rows) == texts        # every one fell back
+    assert res["summary"]["cost_usd"] > 0 and res["writer"] == "llm"
+
+
+def test_a_workflow_llm_run_is_saved_under_its_own_name(tmp_path, monkeypatch):
+    monkeypatch.setattr(run_eval, "RESULTS_DIR", tmp_path)
+    res = run_eval.evaluate("workflow", 1, area="edge", llm=fake_llm("x"), writer="llm", split="tune")
+    assert run_eval.save(res).name == "workflow-llm_edge_tune.json"
