@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 
 import { Layout } from "./app/Layout";
@@ -10,6 +11,7 @@ import { AuthProvider, useAuth } from "./lib/auth";
 import { DepartmentDashboard } from "./pages/department/DepartmentDashboard";
 import { PlatformDashboard } from "./pages/platform/PlatformDashboard";
 import { ProfessorDashboard } from "./pages/professor/ProfessorDashboard";
+import { keepAskFromAddress } from "./pages/reports/AskAnalyst";
 import { UserDashboard } from "./pages/user/UserDashboard";
 
 /** Each role's home page. The view switch (D21) moves between them. */
@@ -57,6 +59,7 @@ function Routed() {
 }
 
 export function App() {
+  useState(keepAskFromAddress); // once, as the app opens: a question from a weekly email's link
   return (
     <AuthProvider>
       <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>

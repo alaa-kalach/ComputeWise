@@ -273,6 +273,7 @@ export interface UnsubscribeResult {
 export interface WeeklySummary {
   week_start: string;
   text: string | null;
+  questions: string[]; // for the chat analyst, made by code from the same report
 }
 
 export interface WeeklyReport {

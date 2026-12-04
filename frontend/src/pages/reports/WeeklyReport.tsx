@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Loading, Notice, Tag } from "../../components/ui";
 import { getEmailSettings, getWeeklyReport, getWeeklySummary, listGroups, setEmailSetting } from "../../lib/api/endpoints";
 import type { WeeklyEmailKind } from "../../lib/api/types";
+import { askTheAnalyst } from "./AskAnalyst";
 import { usd } from "../../lib/money";
 import { useAsync } from "../../lib/useAsync";
 
@@ -33,11 +34,27 @@ const STATUS_TEXT: Record<(typeof STATUS_ORDER)[number], string> = {
  *  waits for the model; nothing is shown while it loads, when there is none, or if it fails. */
 function Summary() {
   const { data } = useAsync(() => getWeeklySummary(), []);
-  if (!data?.text) return null;
+  const questions = data?.questions ?? [];
+  if (!data?.text && questions.length === 0) return null;
   return (
     <div className="weekly-summary" aria-label="Summary of last week">
-      <p>{data.text}</p>
-      <p className="item-meta">Written by AI from the numbers below. Every number in it was checked against them.</p>
+      {data?.text && (
+        <>
+          <p>{data.text}</p>
+          <p className="item-meta">Written by AI from the numbers below. Every number in it was checked against them.</p>
+        </>
+      )}
+      {questions.length > 0 && (
+        // The summary says what happened; the analyst (the agent) can find out why.
+        <div className="weekly-questions" role="group" aria-label="Ask the analyst why">
+          <span className="item-meta">Ask the analyst:</span>
+          {questions.map((q) => (
+            <button key={q} type="button" className="analyst-example" onClick={() => askTheAnalyst(q)}>
+              {q}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -52,4 +52,32 @@ describe("Task 7: weekly summary", () => {
     expect(within(report).queryByLabelText("Summary of last week")).toBeNull();
     expect(within(report).queryByText(/Written by AI/)).toBeNull();
   });
+
+  it("asks the analyst one of the week's questions when it is clicked", async () => {
+    world.weeklySummary = SUMMARY;
+    world.weeklyQuestions = ["Why did FYP Team 2 spend more last week than the week before?"];
+    const report = await openAs(/Karim Nassar/);
+    const ask = await within(report).findByRole("group", { name: "Ask the analyst why" });
+    await userEvent.click(within(ask).getByRole("button", { name: /Why did FYP Team 2 spend more/ }));
+    const chat = await screen.findByRole("dialog", { name: "Ask the analyst" });
+    // the mock analyst repeats the question it was asked
+    expect(await within(chat).findByText(/You asked: "Why did FYP Team 2 spend more last week/)).toBeInTheDocument();
+  });
+
+  it("shows the questions even on a week with no summary", async () => {
+    world.weeklySummary = null;
+    world.weeklyQuestions = ["Which of my teams is closest to running out of budget, and why?"];
+    const report = await openAs(/Karim Nassar/);
+    expect(await within(report).findByRole("button", { name: /closest to running out/ })).toBeInTheDocument();
+    expect(within(report).queryByText(/Written by AI/)).toBeNull();
+  });
+
+  it("asks a question from a weekly email's link once the person has signed in", async () => {
+    window.history.pushState({}, "", "/?ask=" + encodeURIComponent("Which professors are close to their budget ceiling?"));
+    render(<App />);
+    expect(window.location.search).toBe(""); // taken out of the address, so a refresh doesn't ask again
+    await userEvent.click(await screen.findByRole("button", { name: /Department admin$/ }));
+    const chat = await screen.findByRole("dialog", { name: "Ask the analyst" });
+    expect(await within(chat).findByText(/You asked: "Which professors are close to their budget ceiling\?"/)).toBeInTheDocument();
+  });
 });

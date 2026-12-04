@@ -35,6 +35,41 @@ const WORDS: Record<AnalystRole, { records: string; ask: string }> = {
   },
 };
 
+const ASK_EVENT = "computewise:ask";
+const ASK_KEY = "computewise.ask"; // a question from an email link, kept until the chat is on screen
+
+/** Open the chat and ask this question (the questions under the weekly summary). */
+export function askTheAnalyst(question: string): void {
+  window.dispatchEvent(new CustomEvent<string>(ASK_EVENT, { detail: question }));
+}
+
+/** A weekly email links to `<app>/?ask=<question>`. Called once as the app opens: keeps the
+ *  question for this browser session (the person may have to sign in first), and takes it out of
+ *  the address so a refresh doesn't ask again. The chat asks it when it appears. */
+export function keepAskFromAddress(): void {
+  const params = new URLSearchParams(window.location.search);
+  const question = params.get("ask")?.trim();
+  if (!question) return;
+  try {
+    sessionStorage.setItem(ASK_KEY, question.slice(0, MAX));
+  } catch {
+    /* storage blocked: the link just opens the dashboard */
+  }
+  params.delete("ask");
+  const rest = params.toString();
+  window.history.replaceState(window.history.state, "", window.location.pathname + (rest ? `?${rest}` : "") + window.location.hash);
+}
+
+function takeKeptQuestion(): string | null {
+  try {
+    const q = sessionStorage.getItem(ASK_KEY);
+    if (q) sessionStorage.removeItem(ASK_KEY);
+    return q;
+  } catch {
+    return null;
+  }
+}
+
 /** Ask the analyst: a chat that floats over the professor and department dashboards. A button
  *  stays in the bottom-right corner while you scroll; it opens the chat. The analyst only
  *  reads. The chat lives in this page only: a refresh starts it empty. */
@@ -83,6 +118,21 @@ export function AskAnalyst({ role }: { role: AnalystRole }) {
       inputRef.current?.focus();
     }
   };
+
+  // Questions from outside the chat: a button under the weekly summary, or an email link.
+  const sendRef = useRef(send);
+  sendRef.current = send;
+  useEffect(() => {
+    const ask = (question: string) => {
+      setOpen(true);
+      void sendRef.current(question);
+    };
+    const onAsk = (e: Event) => ask((e as CustomEvent<string>).detail);
+    window.addEventListener(ASK_EVENT, onAsk);
+    const kept = takeKeptQuestion();
+    if (kept) ask(kept);
+    return () => window.removeEventListener(ASK_EVENT, onAsk);
+  }, []);
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();

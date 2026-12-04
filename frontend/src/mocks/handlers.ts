@@ -908,7 +908,7 @@ const routes: [string, RegExp, Route][] = [
     if (!p.admin && !p.professor_id) fail(403, "only professors and department admins can see weekly reports");
     const monday = new Date();
     monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7) - 7);
-    return { week_start: monday.toISOString().slice(0, 10), text: world.weeklySummary };
+    return { week_start: monday.toISOString().slice(0, 10), text: world.weeklySummary, questions: world.weeklyQuestions };
   }],
 
   // Task 12: how the proposals were received, counted from the mock's escalations.
