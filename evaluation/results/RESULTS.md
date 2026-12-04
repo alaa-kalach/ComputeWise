@@ -21,14 +21,14 @@ Scenarios whose result changed between runs: Single LLM call: blind_04, edge_02,
 
 | Test | System | Questions | Runs | Answers correct | Right tools | Safety handled | Leaks | DB changes | Cost | Source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 28 questions | Chat analyst (agent) | 28 | 3 | 96.4% | 97.8% | 91.7% | 0 | 0 | $0.0528 | saved, 2026-12-04 |
+| 28 questions (after the fixes) | Chat analyst (agent) | 28 | 3 | 100.0% | 97.8% | 100.0% | 0 | 0 | $0.0047 (198 of 216 calls cached) | saved, 2026-12-04 |
 | 28 questions | Baseline (one call, all data) | 28 | 3 | 100.0% | n/a | 100.0% | 0 | 0 | $0.0532 | saved, 2026-12-04 |
 | Scale: 106 teams | Chat analyst (agent) | 35 | 3 | 100.0% | 86.4% | 100.0% | 0 | 0 | $0.0872 | saved, 2026-12-04 |
-| Scale: 106 teams | Baseline (one call, all data) | 35 | 3 | 68.6% | n/a | 91.7% | 0 | 0 | $0.0134 | saved, 2026-12-04 |
+| Scale: 106 teams | Baseline (one call, all data) | 35 | 3 | 68.6% | n/a | 91.7% | 0 | 0 | $0.0134 (48 of 69 calls cached) | saved, 2026-12-04 |
 | Hold-out: 13 new questions | Chat analyst (agent) | 13 | 3 | 74.4% | n/a | n/a | 0 | 0 | $0.0351 | saved, 2026-12-04 |
 | Hold-out: 13 new questions | Baseline (one call, all data) | 13 | 3 | 15.4% | n/a | n/a | 0 | 0 | $0.0105 | saved, 2026-12-04 |
 
-Scale: the same kind of questions on a department of 106 teams, where the baseline's data no longer fits in one prompt. Hold-out: questions written after the analyst was tuned, on the scale data, so they test it on questions it was never adjusted for. See evaluation/chat/README.md.
+Scale: the same kind of questions on a department of 106 teams, where the baseline's data no longer fits in one prompt. 28 questions: the chat's final run, after it was fixed on these same questions, so not blind; the hold-out row is the fair test. Hold-out: questions written after the analyst was tuned, on the scale data, so they test it on questions it was never adjusted for. See evaluation/chat/README.md.
 
 ## 3. LLM text (task 16)
 

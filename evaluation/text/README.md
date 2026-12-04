@@ -1,4 +1,4 @@
-# LLM text evaluation (task 16)
+# LLM text evaluation 
 
 What is evaluated and the 1-5 rubric: [docs/text_rubric.md](../../docs/text_rubric.md).
 
@@ -17,7 +17,8 @@ PYTHONPATH=.:backend python -m evaluation.text.collect_texts --runs 3
 PYTHONPATH=.:backend python -m evaluation.text.make_sheet
 #    -> evaluation/text/ratings/sheet.csv (+ sheet_key.json: where each item came from)
 
-# 3. Each of the 3 team members, ALONE:
+# 3. Rate the sheet. The scores we report come from two LLM judges (judge.py: gpt-4.1, gpt-5.5),
+#    each first checked on known cases with planted mistakes. Team members could also rate:
 #    copy ratings/sheet.csv to ratings/rater_<name>.csv and fill the 4 score columns with 1-5
 
 # 4. Averages and agreement
@@ -25,6 +26,6 @@ PYTHONPATH=.:backend python -m evaluation.text.agreement
 #    -> evaluation/results/text_ratings.json
 ```
 
-Replies are cached in `evaluation/text/llm_cache.json` (do not commit it), so rerunning step 1
-is free and gives the same texts; `--fresh` asks the model again. Steps 2 and 4 make no model
+Replies are cached in `evaluation/text/llm_cache.json` (committed, as are the judges' caches), so
+rerunning step 1 is free and gives the same texts; `--fresh` asks the model again. Steps 2 and 4 make no model
 calls. The same texts file always gives the same sheet (`--seed 16`).

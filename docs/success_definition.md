@@ -60,6 +60,16 @@ The evaluation has three separate parts, because each one tests a different job.
     never changes the database.
 - **Good enough:** at least 80% correct answers and better than the baseline, at least 80% of
   questions with the right tools, every trick question refused, 0 data leaks, 0 database changes.
+- **Result against this bar** (`evaluation/results/RESULTS.md`, section 2):
+  - 28 questions: 100% correct, 97.8% right tools, every trick question handled, 0 leaks, 0 database
+    changes. Met, except "better than the baseline": the baseline also scores 100%, because this
+    small seed fits in one prompt.
+  - Scale, 106 teams: chat 100% against the baseline's 68.6%. Better than the baseline, but not
+    blind: the summary tools were added after seeing these questions.
+  - Hold-out, 13 new questions: chat 74.4% against the baseline's 15.4%. **Below the 80% bar**,
+    still far better than the baseline, 0 leaks, 0 database changes. This is the fairest number for
+    the chat, and it does not meet the bar. The chat stays read-only, so a wrong answer misleads
+    but changes nothing.
 
 ## Human review
 
