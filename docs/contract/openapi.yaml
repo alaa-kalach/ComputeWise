@@ -1547,10 +1547,14 @@ components:
 
     WeeklySummary:
       type: object
-      required: [week_start, text]
+      required: [week_start, text, questions]
       properties:
         week_start: {type: string, format: date}
         text: {type: [string, "null"], description: "The summary, or null when there is none"}
+        questions:
+          type: array
+          items: {type: string}
+          description: "Up to 3 questions for the chat analyst about that week (e.g. why a team spent more), made by code from the same report; empty when the week isn't over"
 
     WeeklyReport:
       type: object

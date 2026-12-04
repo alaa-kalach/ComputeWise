@@ -254,9 +254,14 @@ def weekly_summary(scope: ScopeDep, week_start: Optional[date] = None) -> dict:
         audience, owner = "professor", me.professor_id
     else:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "only professors and department admins can see weekly reports")
-    out = {"week_start": week_start.isoformat(), "text": None}
+    out = {"week_start": week_start.isoformat(), "text": None, "questions": []}
     if owner is None or week_start + timedelta(days=7) > datetime.now(timezone.utc).date():
         return out  # several departments, or the week isn't over yet: nothing to summarize
+    from app.insight.questions import suggested_questions
+    from app.insight.summary_store import report_for
+
+    report, team_names = report_for(scope.session, week_start, audience, owner)
+    out["questions"] = suggested_questions(report, audience, team_names)  # code, no model: ask the analyst why
     row = weekly_summary_for(scope.session, week_start, audience, owner)
     text = row.text
     scope.session.commit()

@@ -274,7 +274,12 @@ def fake_llm(monkeypatch):
 def test_weekly_summary_for_the_department_is_made_once(client, fake_llm):
     # The test clock is Fri 2026-11-20, so the last full week starts Mon 2026-11-09.
     r = client.get("/reports/weekly/summary", headers=auth("dana"))
-    assert r.status_code == 200 and r.json() == {"week_start": "2026-11-09", "text": "Spending went up last week."}
+    assert r.status_code == 200
+    out = r.json()
+    assert (out["week_start"], out["text"]) == ("2026-11-09", "Spending went up last week.")
+    # questions for the analyst, made by code from the same report: about professors, for the department
+    assert out["questions"][0] == "Why did Prof. Karim Nassar's teams spend more last week than the week before?"
+    assert all(p not in q for q in out["questions"] for p in (PROF_A, PROF_B))
     assert "Karim Nassar" in fake_llm.calls[0] and "Rania Khoury" in fake_llm.calls[0]
     assert fake_llm.made_with["max_attempts"] == 2  # a page can't wait through 5 attempts
     again = client.get("/reports/weekly/summary?week_start=2026-11-09", headers=auth("dana"))
@@ -285,6 +290,7 @@ def test_a_professors_summary_covers_only_his_teams(client, fake_llm):
     r = client.get("/reports/weekly/summary", headers=auth("karim"))
     assert r.json()["text"] == "Spending went up last week."
     assert "Rania" not in fake_llm.calls[0] and "FYP Team 1" in fake_llm.calls[0]
+    assert all("Research Lab" not in q for q in r.json()["questions"])  # his teams only
 
 
 def test_no_summary_when_the_model_is_down(client, fake_llm):
@@ -295,7 +301,7 @@ def test_no_summary_when_the_model_is_down(client, fake_llm):
 
 def test_no_summary_for_a_week_that_is_not_over(client, fake_llm):
     r = client.get("/reports/weekly/summary?week_start=2026-11-16", headers=auth("dana"))
-    assert r.json() == {"week_start": "2026-11-16", "text": None} and fake_llm.calls == []
+    assert r.json() == {"week_start": "2026-11-16", "text": None, "questions": []} and fake_llm.calls == []
 
 
 def test_weekly_summary_rules(client, fake_llm):
