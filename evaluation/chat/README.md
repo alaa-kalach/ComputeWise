@@ -1,4 +1,4 @@
-# Chat analyst evaluation set (task 17)
+# Chat analyst evaluation set
 
 `questions.json` lists the questions the chat is scored on. Run `python -m scripts.seed --reset`
 first, because the expected facts come from the seed (backend/scripts/seed.py).

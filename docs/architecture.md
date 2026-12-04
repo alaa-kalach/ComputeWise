@@ -18,7 +18,8 @@ flowchart LR
   end
   subgraph Backend["Backend (FastAPI)"]
     API[REST API<br/>access, budget, insight,<br/>analyst]
-    JOBS["Job endpoints<br/>/jobs/sync, /jobs/rollover,<br/>/jobs/agent (secret header)"]
+    JOBS["Job endpoints<br/>/jobs/sync, /jobs/rollover, /jobs/agent,<br/>/jobs/weekly-email (secret header)"]
+    MAIL[Weekly emails<br/>professor and department]
     WD[Watchdog<br/>plain code, hard limits]
     WF[Review workflow<br/>rules in code]
     TOOLS[Tools<br/>11 tools, one contract]
@@ -29,6 +30,7 @@ flowchart LR
   CRON[pg_cron<br/>every 5 min, daily, weekly, monthly]
   LLM[OpenAI model<br/>writes text, answers chat]
   ADP[Provider adapters<br/>OpenRouter, RunPod, mock]
+  SMTP[Email provider<br/>Brevo SMTP]
   OR[OpenRouter]
   RP[RunPod]
 
@@ -49,6 +51,10 @@ flowchart LR
   ESC -->|approved action| ADP
   ADP --> OR
   ADP --> RP
+  JOBS --> MAIL
+  MAIL -. summary words only .-> LLM
+  MAIL --> SMTP
+  SMTP --> P & D
 ```
 
 | Part | What it does | Where |
@@ -57,11 +63,13 @@ flowchart LR
 | REST API | Groups, access requests, keys, pods, budgets, top-ups, escalations, notifications, reports, chat. Every route checks the caller's role and scope. | `backend/app/access`, `budget`, `insight`, `analyst`; contract in `docs/contract/openapi.yaml` |
 | Sync | Every 5 minutes: read usage from the providers, write it to the ledger as spend, then run the watchdog. | `backend/app/jobs/sync.py` |
 | Watchdog | The hard limits, in plain code: warn at 80%, stop pods when under 5 minutes of money is left, cap keys at 100%, cut off revoked access. It never waits for a human or a model. | `backend/app/jobs/watchdog.py` |
-| Review workflow | Daily per team, weekly per professor. Rules in code decide; the model only words the text, and a number check or a template stands in if it fails. It proposes, it never acts. `REVIEW_MODE=agent` runs the evaluated agent instead. | `backend/app/workflow/` |
+| Review workflow | Daily per team, weekly per professor. Rules in code decide; the model only words the text (code fills in every number), and a template stands in if its text breaks a rule. It proposes, it never acts. `REVIEW_MODE=agent` runs the evaluated agent instead. | `backend/app/workflow/` |
 | Escalations | A proposal waits for a person. Approving it runs the real action, after checking the permission again. | `backend/app/insight/` |
 | Chat analyst | A professor or the department asks in plain words. A read-only agent with scope-checked tools; nothing is written. | `backend/app/analyst/` |
 | Adapters | One interface for OpenRouter, RunPod and a mock, so the rest never talks to a provider directly. | `backend/app/adapters/` |
 | Audit log | Every change, who made it, written by one function. | `backend/app/core/audit.py` |
+| Weekly report and summary | Last week's spend per team and professor against the week before, a short summary written by the model (it never writes a number: code fills in the figures), and questions to ask the chat analyst. The summary is made once per week and stored, so the page and the email share it. | `backend/app/insight/reports.py`, `weekly_summary.py`, `summary_store.py` |
+| Weekly emails | Mondays, one per professor and one per department admin: the week's spend, warnings, proposals waiting, the summary and the questions as links. Never sent twice; each person can turn it off from his dashboard or a signed link in the email; every send is logged. | `backend/app/email/` |
 
 ## The interfaces between the parts
 
@@ -71,7 +79,8 @@ flowchart LR
 | Scheduler and backend | `POST /jobs/*` with the `X-Job-Secret` header | Only pg_cron holds the secret; each call does one unit of work |
 | Backend and providers | The adapter interface (create key, set limit, disable, fetch usage, fetch balance; launch, stop, start, terminate pod) | A provider that is down is skipped and retried; a lost reply is checked by name before anything is created twice |
 | Workflow or agent and the system | The tool contract, `docs/tool_contracts.md` | Every answer has a status; a failure explains itself and changes nothing; the agent can only propose |
-| Backend and the model | One `chat(messages, tools)` call | The model never gets a database handle; its numbers are checked against the facts |
+| Backend and the model | One `chat(messages, tools)` call | The model never gets a database handle; in the text it writes, the numbers are placeholders that code fills in |
+| Backend and email | SMTP through one email provider (Brevo), also used by Supabase for invites and password resets | A failed send is retried for a passing fault, then logged; nothing is sent without a sender set up |
 
 ## The user's route through one task
 
