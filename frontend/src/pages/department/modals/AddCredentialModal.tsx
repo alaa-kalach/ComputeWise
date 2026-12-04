@@ -2,17 +2,19 @@ import { useEffect, useState } from "react";
 
 import { Button, Modal, Notice } from "../../../components/ui";
 import { addCredential } from "../../../lib/api/endpoints";
-import type { Provider } from "../../../lib/api/types";
+import type { OwnerType, Provider } from "../../../lib/api/types";
 
 const KEY_NAME: Record<Provider, string> = { openrouter: "management key", runpod: "API key" };
 
-/** A3/C6: the department adds one of its own provider accounts. The key is checked with the
- *  provider, stored encrypted, and never shown again, not even to the department. */
+/** A3/C6: the department, or a professor, adds one of its own provider accounts. The key is
+ *  checked with the provider, stored encrypted, and never shown again, not even to its owner. */
 export function AddCredentialModal({
   open,
   onClose,
   onDone,
+  owner = "department",
 }: {
+  owner?: OwnerType;
   open: boolean;
   onClose: () => void;
   onDone: (label: string) => Promise<void>;
@@ -36,7 +38,7 @@ export function AddCredentialModal({
     setBusy(true);
     setError(null);
     try {
-      const c = await addCredential("department", provider, label.trim(), secret.trim());
+      const c = await addCredential(owner, provider, label.trim(), secret.trim());
       setSecret(""); // don't keep the key in memory longer than needed
       await onDone(c.label);
     } catch (e) {
@@ -49,7 +51,7 @@ export function AddCredentialModal({
   return (
     <Modal
       open={open}
-      title="Add a department account"
+      title={owner === "department" ? "Add a department account" : "Add your own account"}
       onClose={onClose}
       footer={
         <>
@@ -60,10 +62,17 @@ export function AddCredentialModal({
         </>
       }
     >
-      <p>
-        The department pays for what professors spend on it, and bills them for it. Grant it to the professors
-        who should use it.
-      </p>
+      {owner === "department" ? (
+        <p>
+          The department pays for what professors spend on it, and bills them for it. Grant it to the professors
+          who should use it.
+        </p>
+      ) : (
+        <p>
+          You pay the provider directly for what your teams spend on it. The department sees the spend, but doesn't
+          bill you for it.
+        </p>
+      )}
       <div className="segmented" role="group" aria-label="Platform">
         <button type="button" aria-pressed={provider === "openrouter"} onClick={() => setProvider("openrouter")}>OpenRouter</button>
         <button type="button" aria-pressed={provider === "runpod"} onClick={() => setProvider("runpod")}>RunPod</button>
@@ -72,7 +81,9 @@ export function AddCredentialModal({
         <label htmlFor="cred-label">Name</label>
         <input id="cred-label" className="input" value={label} maxLength={200}
           onChange={(e) => setLabel(e.target.value)}
-          placeholder={provider === "openrouter" ? "CS Department OpenRouter" : "CS Department RunPod"} />
+          placeholder={owner === "department"
+            ? (provider === "openrouter" ? "CS Department OpenRouter" : "CS Department RunPod")
+            : (provider === "openrouter" ? "My lab OpenRouter" : "My lab RunPod")} />
       </div>
       <div className="field">
         <label htmlFor="cred-secret">{provider === "openrouter" ? "OpenRouter management key" : "RunPod API key"}</label>
@@ -86,7 +97,7 @@ export function AddCredentialModal({
         </span>
       </div>
       {error && <Notice kind="error">{error}</Notice>}
-      <p className="item-meta">Paste the {KEY_NAME[provider]} itself; nobody, the department included, can read it back later.</p>
+      <p className="item-meta">Paste the {KEY_NAME[provider]} itself; nobody, {owner === "department" ? "the department" : "you"} included, can read it back later.</p>
     </Modal>
   );
 }

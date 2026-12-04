@@ -376,6 +376,15 @@ export interface Credential {
   balance_checked_at?: string | null;
 }
 
+/** GET /bindings: which account a professor's teams use for each platform (his own, or a
+ *  department account granted to him). New keys and pods come from it. */
+export interface Binding {
+  provider: Provider;
+  credential_id: string;
+  credential_label: string;
+  is_department: boolean; // true = the department pays and bills him for it
+}
+
 /** GET /department/sync */
 export interface SyncStatus {
   last_synced_at: string | null;

@@ -10,6 +10,7 @@ import { TeamCard } from "./TeamCard";
 import { ResourcesSection } from "./ResourcesSection";
 import { EscalationsSlot } from "./EscalationsSlot";
 import { RecentActivity } from "./RecentActivity";
+import { AccountsSection } from "./AccountsSection";
 import { WeeklyReport } from "../reports/WeeklyReport";
 import { AskAnalyst } from "../reports/AskAnalyst";
 
@@ -94,6 +95,8 @@ export function ProfessorDashboard() {
       </section>
 
       <ResourcesSection teams={data.groups} keys={data.keys} pods={data.pods} onChange={reload} />
+
+      {me?.professor_id && <AccountsSection professorId={me.professor_id} onChange={reload} />}
 
       <RecentActivity />
 

@@ -21,6 +21,7 @@ import type {
   ProfessorAdded,
   SyncResult,
   TrendPoint,
+  Binding,
   Credential,
   Grant,
 } from "../lib/api/types";
@@ -305,6 +306,19 @@ function seeCredential(id: string): Credential {
 function ownsCredential(c: Credential): boolean {
   const p = me();
   return c.owner_type === "department" ? p.admin : c.owner_id === p.professor_id;
+}
+
+/** Remove bindings to a credential, for one professor or everyone (revoke, or a grant ended). */
+function unbind(credId: string, professorId?: string) {
+  for (const [prof, chosen] of Object.entries(world.bindings)) {
+    if (professorId && prof !== professorId) continue;
+    for (const [provider, id] of Object.entries(chosen)) if (id === credId) delete chosen[provider];
+  }
+}
+
+function bindingOut(provider: Provider, credId: string): Binding {
+  const cred = world.credentials.find((c) => c.id === credId)!;
+  return { provider, credential_id: cred.id, credential_label: cred.label, is_department: cred.owner_type === "department" };
 }
 
 function seeGrant(credId: string, grantId: string) {
@@ -852,6 +866,11 @@ const routes: [string, RegExp, Route][] = [
       status: "active", created_at: new Date().toISOString(), grants: [],
     };
     world.credentials.push(cred);
+    // Like the backend: a professor with no account for this platform starts using the new one.
+    if (body.owner === "professor") {
+      const mine = (world.bindings[owner_id] ??= {});
+      mine[provider] ??= cred.id;
+    }
     return cred;
   }],
 
@@ -860,6 +879,7 @@ const routes: [string, RegExp, Route][] = [
     if (!ownsCredential(cred)) fail(403, "Only the credential's owner can revoke it");
     cred.status = "revoked";
     for (const g of cred.grants) g.status = "revoked";
+    unbind(cred.id);
     return undefined;
   }],
 
@@ -890,8 +910,33 @@ const routes: [string, RegExp, Route][] = [
   }],
 
   ["DELETE", /^\/credentials\/([^/]+)\/grants\/([^/]+)$/, (m) => {
-    seeGrant(m[1], m[2]).grant.status = "revoked";
+    const { grant } = seeGrant(m[1], m[2]);
+    grant.status = "revoked";
+    unbind(m[1], grant.professor_id);
     return undefined;
+  }],
+
+  // Which account a professor's teams use, per platform: his own, or one granted to him.
+  ["GET", /^\/bindings$/, (): Binding[] => {
+    const prof = me().professor_id;
+    if (!prof) fail(403, "Only professors choose which credential they use");
+    return Object.entries(world.bindings[prof!] ?? {})
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([provider, id]) => bindingOut(provider as Provider, id));
+  }],
+
+  ["PUT", /^\/bindings\/(openrouter|runpod)$/, (m, body): Binding => {
+    const prof = me().professor_id;
+    if (!prof) fail(403, "Only professors choose which credential they use");
+    const cred = seeCredential(String(body.credential_id ?? ""));
+    const own = cred.owner_type === "professor" && cred.owner_id === prof;
+    const granted = cred.owner_type === "department"
+      && cred.grants.some((g) => g.professor_id === prof && g.status === "active");
+    if (!own && !granted) fail(403, "You can only use your own credential or one the department granted to you");
+    if (cred.provider !== m[1]) fail(422, `This credential is for ${cred.provider}`);
+    if (cred.status !== "active") fail(422, "This credential is revoked");
+    (world.bindings[prof!] ??= {})[cred.provider] = cred.id;
+    return bindingOut(cred.provider, cred.id);
   }],
 
   // Person 3's components (C7) on mocks, so the dashboards render without the backend.

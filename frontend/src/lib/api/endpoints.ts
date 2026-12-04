@@ -36,6 +36,7 @@ import type {
   ProfessorAdded,
   SyncResult,
   TrendPoint,
+  Binding,
   Credential,
   Grant,
   OwnerType,
@@ -159,6 +160,11 @@ export const setGrantCeiling = (id: string, grant_id: string, ceiling_usd: Money
   api<Grant>("PATCH", `/credentials/${id}/grants/${grant_id}`, { ceiling_usd });
 /** End one professor's grant: same cut-off as revoking, for him only. */
 export const revokeGrant = (id: string, grant_id: string) => api<void>("DELETE", `/credentials/${id}/grants/${grant_id}`);
+/** Professors: which account their teams use for each platform. */
+export const listBindings = () => api<Binding[]>("GET", "/bindings");
+/** Switch the account for one platform. Keys and pods already issued stay on the account they came from. */
+export const setBinding = (provider: Provider, credential_id: string) =>
+  api<Binding>("PUT", `/bindings/${provider}`, { credential_id });
 
 // Person 2: ask the analyst a read-only question (professors and the department only).
 // history: the last few chat messages, so a follow-up question makes sense.

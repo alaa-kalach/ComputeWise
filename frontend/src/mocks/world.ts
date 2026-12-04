@@ -111,6 +111,8 @@ export interface World {
   invitesFail?: boolean;
   /** Provider accounts, as in the backend seed. Secrets are never kept, not even in the mock. */
   credentials: Credential[];
+  /** Which account each professor's teams use: professor id -> provider -> credential id. */
+  bindings: Record<string, Record<string, string>>;
   ledger: LedgerRow[];
   /** user sub-budgets: `${group}:${user}` -> monthly amount (D9) */
   userPolicies: Record<string, string>;
@@ -202,6 +204,10 @@ function freshWorld(): World {
         label: "Khoury lab OpenRouter", status: "active", created_at: lastMonth, grants: [],
       },
     ],
+    bindings: {
+      [PROF_A]: { openrouter: "cred-dept-or", runpod: "cred-dept-rp" },
+      [PROF_B]: { openrouter: "cred-khoury-or", runpod: "cred-dept-rp" },
+    },
     ledger: [
       { group_id: FYP1, user: null, type: "rollover", amount: "50" },
       { group_id: FYP1, user: null, type: "allocation", amount: "50" },
