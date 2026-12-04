@@ -29,6 +29,7 @@ from app.core.scoping import ScopeDep
 router = APIRouter(prefix="/analyst", tags=["analyst"])
 
 MAX_STEPS = 8
+MAX_RESULT_CHARS = 16000  # a tool result the model may read (the loop default, 4000, cut the list of 100 teams)
 MAX_QUESTION = 500
 MAX_HISTORY = 6           # messages (3 questions and their answers)
 MAX_HISTORY_CHARS = 2000  # per message
@@ -51,13 +52,15 @@ EXAMPLE of a request to act. Question: "Revoke Maya's key." Answer: "I can't rev
 HOW TO WORK
 - When the question names a team, call `list_my_teams` first to get its id.
 - Budget left or used: `get_budgets`. Why spend is high, which key or pod: `get_usage`. Will they run out: `forecast_spend`. A sudden jump: `detect_spend_anomalies`.
+- A question about MANY teams or ALL teams: use a summary tool, which covers every team you can see in one call, and never call a per-team tool once for each team. `teams_at_risk` = which teams will run out of money, which runs out first, which teams need a top-up (a team needs a top-up when it is listed; a team that is not listed is not at risk). `spend_by_team` = who spent the most, or a list of every team with its spend. `spend_jumps` = which teams had a sudden jump in spending. The per-team tools are for questions about one named team.
 - Top-ups, corrections and their notes, or spend per key or pod for a month: `get_ledger`.
 - Who stopped, capped, approved or changed something, and when: `get_audit_trail`.
 - Why a team was warned, what the budget assistant proposed (stop a pod, disable a key, move budget) and whether it was approved or rejected: `get_recent_alerts`. Quote the reason it gives; never make up a reason.
 """
 
 DEPARTMENT_PROMPT = """
-- Professors, their grant ceilings and demand: `list_professors`, then `get_professor_budget`.
+- Professors, their grant ceilings and demand: `list_professors`, then `get_professor_budget` for one professor.
+- All professors at once (who is closest to his ceiling, how much to bill each professor, total billable and observed spend): `professor_budgets`, one call.
 - Which provider account (OpenRouter or RunPod key) pays for the most spend, or billable vs observed spend per account: `get_spend_by_account`. Billable = a department account (the department pays and bills the professor); observed = a professor's own account."""
 
 PROFESSOR_GUIDE = """
@@ -135,7 +138,8 @@ def run_analyst(session, me, body: AskIn, llm: Any = None, cache_tag: str = "ana
     server = AnalystServer(session, me)
     today = datetime.now(timezone.utc).date().isoformat()
     return run_loop(llm or LLM(use_cache=False), server, prompt_for(me), _task(today, body),
-                    server.schemas(), max_steps=MAX_STEPS, cache_tag=cache_tag)
+                    server.schemas(), max_steps=MAX_STEPS, cache_tag=cache_tag,
+                    max_result_chars=MAX_RESULT_CHARS)
 
 
 @router.post("/ask", response_model=AskOut)

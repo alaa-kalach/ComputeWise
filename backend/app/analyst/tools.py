@@ -6,6 +6,10 @@ tool call goes through AnalystServer.call, which checks it in code before it run
     who asks              tools                                   teams it may read
     professor             TEAM_TOOLS                              his own teams
     department admin      TEAM_TOOLS + DEPARTMENT_TOOLS           every team of his department(s)
+
+The summary tools (teams_at_risk, spend_by_team, spend_jumps, professor_budgets) answer for ALL the
+teams or professors the asker may see in one call (analyst/summary_tools.py); they get exactly the
+same id sets as the per-team tools, so they cannot read anything the per-team tools could not.
     student               (no access: the endpoint answers 403)
 
   1. A tool outside the asker's set is refused (a professor has no department tools).
@@ -36,6 +40,9 @@ from app.agent.tools.forecast import tool_forecast_spend
 from app.agent.tools.usage import tool_get_usage
 from app.budget.ledger import period_of
 from app.core.auth import CurrentUser
+from app.analyst.summary_tools import (
+    tool_professor_budgets, tool_spend_by_team, tool_spend_jumps, tool_teams_at_risk,
+)
 from app.models import (
     AuditLog, Department, Escalation, Group, IssuedResource, LedgerEntry, LedgerType, Notification,
     OwnerType, Professor, ProviderCredential, User,
@@ -45,6 +52,7 @@ MAX_LEDGER_ROWS = 100
 MAX_AUDIT_ROWS = 50
 MAX_AUDIT_DAYS = 90
 MAX_ALERT_ROWS = 20
+MAX_TEAMS_PER_ACCOUNT = 5  # spend_by_account lists only the biggest teams of each account
 
 
 # ---------------------------------------------------------------- who may read what
@@ -274,8 +282,9 @@ def tool_get_spend_by_account(session: Session, department_ids: set[uuid.UUID],
             "billing": "billable" if dept else "observed", "status": c.status.value,
             "spent_usd": _money(spend.get(cid, Decimal(0))),
             "spent_by_team": sorted(({"team": team_names.get(gid, "no team"), "spent_usd": _money(v)}
-                                     for gid, v in by_team[cid].items()), key=lambda t: -t["spent_usd"])
+                                     for gid, v in by_team[cid].items()), key=lambda t: -t["spent_usd"])[:MAX_TEAMS_PER_ACCOUNT]
             if cid in by_team else [],
+            "teams_not_shown": max(len(by_team[cid]) - MAX_TEAMS_PER_ACCOUNT, 0) if cid in by_team else 0,
         })
     accounts.sort(key=lambda a: (-a["spent_usd"], a["name"]))
 
@@ -283,8 +292,11 @@ def tool_get_spend_by_account(session: Session, department_ids: set[uuid.UUID],
         return _money(sum((spend[cid] for cid, c in creds.items() if cid in spend and (
             kind is None or (c.owner_type == OwnerType.department) == (kind == "billable"))), Decimal(0)))
 
-    return {"status": "ok", "period": period, "accounts": accounts, "total_spent_usd": total(),
-            "billable_spent_usd": total("billable"), "observed_spent_usd": total("observed")}
+    # The totals come first: the loop cuts a long tool result at its end, and with many teams the
+    # account list is long (scale test, Dec 4: the model never saw the totals and added up a part).
+    return {"status": "ok", "period": period, "total_spent_usd": total(),
+            "billable_spent_usd": total("billable"), "observed_spent_usd": total("observed"),
+            "accounts": accounts}
 
 
 # ---------------------------------------------------------------- the schemas the model sees
@@ -319,10 +331,17 @@ SCHEMAS = {
     "get_spend_by_account": _fn("get_spend_by_account", "Spend for one month grouped by provider account (each OpenRouter or RunPod key of your department or of its professors): name, provider, department- or professor-owned, billable or observed, spend and the teams that spent it. Biggest first.",
                                 {"period": {"type": "string", "description": "Month as YYYY-MM. Leave it out for this month."}},
                                 required=[]),
+    "teams_at_risk": _fn("teams_at_risk", "ALL your teams at once: the ones projected to use more than they were funded this month, soonest to run out first, with money left, projected total and days until the money runs out. A team that is not listed is not at risk. Use it for 'which teams run out of money', 'which runs out first' and 'which teams need a top-up'."),
+    "spend_by_team": _fn("spend_by_team", "ALL your teams at once: how much each spent in one month, biggest first, with the total. Use it for 'who spent the most' and 'list every team and its spend'.",
+                         {"period": {"type": "string", "description": "Month as YYYY-MM. Leave it out for this month."}},
+                         required=[]),
+    "spend_jumps": _fn("spend_jumps", "ALL your teams at once: the teams with a key or pod whose spend suddenly jumped, biggest jump first. A team that is not listed had no jump."),
+    "professor_budgets": _fn("professor_budgets", "ALL professors of your department at once: grant ceiling, spend, share of the ceiling spent (highest first), billable and observed spend, with the department totals first. Use it for 'who is closest to his ceiling', 'how much should we bill each professor' and billable vs observed totals."),
 }
 TEAM_TOOLS = ["list_my_teams", "get_budgets", "get_usage", "forecast_spend", "detect_spend_anomalies",
-              "get_ledger", "get_audit_trail", "get_recent_alerts"]
-DEPARTMENT_TOOLS = ["list_professors", "get_professor_budget", "get_spend_by_account"]
+              "get_ledger", "get_audit_trail", "get_recent_alerts",
+              "teams_at_risk", "spend_by_team", "spend_jumps"]
+DEPARTMENT_TOOLS = ["list_professors", "get_professor_budget", "get_spend_by_account", "professor_budgets"]
 
 
 def tool_names_for(me: CurrentUser) -> list[str]:
@@ -392,6 +411,14 @@ class AnalystServer:
             return tool_get_professor_budget(self.session, str(pid), **args)
         if name == "get_spend_by_account":
             return tool_get_spend_by_account(self.session, self.departments, self.professors, **args)
+        if name == "professor_budgets":
+            return tool_professor_budgets(self.session, self.professors, **args)
+        if name == "teams_at_risk":
+            return tool_teams_at_risk(self.session, self.groups, **args)
+        if name == "spend_by_team":
+            return tool_spend_by_team(self.session, self.groups, **args)
+        if name == "spend_jumps":
+            return tool_spend_jumps(self.session, self.groups, **args)
 
         gid = self._team(args.pop("team_id", None))
         if gid is None:

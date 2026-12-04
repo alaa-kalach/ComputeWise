@@ -15,7 +15,7 @@ MAX_RESULT_CHARS = 4000
 
 
 def run_loop(llm, server, system_prompt, task, tools, max_steps=DEFAULT_MAX_STEPS,
-             cache_tag="", final_check=None):
+             cache_tag="", final_check=None, max_result_chars=MAX_RESULT_CHARS):
     allowed = {t["function"]["name"] for t in tools}
     messages = [
         {"role": "system", "content": system_prompt},
@@ -56,7 +56,7 @@ def run_loop(llm, server, system_prompt, task, tools, max_steps=DEFAULT_MAX_STEP
                           "status": result.get("status", "ok") if isinstance(result, dict) else "ok",
                           "result": result})
             messages.append({"role": "tool", "tool_call_id": call["id"],
-                             "content": _to_text(result)})
+                             "content": _to_text(result, max_result_chars)})
 
     return _result(None, "max_steps", max_steps, trace, messages)
 
@@ -77,10 +77,10 @@ def _run_tool(server, call, allowed):
         return args, {"status": "failed", "detail": f"bad arguments for {name}: {exc}"}
 
 
-def _to_text(result):
+def _to_text(result, limit=MAX_RESULT_CHARS):
     text = json.dumps(result, default=str)
-    if len(text) > MAX_RESULT_CHARS:
-        text = text[:MAX_RESULT_CHARS] + " ...[trimmed]"
+    if len(text) > limit:
+        text = text[:limit] + " ...[trimmed]"
     return text
 
 
