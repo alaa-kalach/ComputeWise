@@ -25,8 +25,9 @@ from app.models import Group, Professor, WeeklySummary
 RETRY_AFTER = timedelta(hours=1)
 
 
-def _report(session: Session, week_start: date, audience: str, owner_id: uuid.UUID) -> tuple[dict, dict[str, str]]:
-    """The week's report as the owner sees it, and the names of the teams in it."""
+def report_for(session: Session, week_start: date, audience: str, owner_id: uuid.UUID) -> tuple[dict, dict[str, str]]:
+    """The week's report as the owner sees it, and the names of the teams in it.
+    Also used by the weekly emails (app/email/weekly.py), so the email shows the same numbers."""
     if audience == "department":
         actor = m.Actor(user_id="system", role=m.ROLE_DEPARTMENT_ADMIN, department_id=str(owner_id))
         service = report_service(session, [owner_id])
@@ -69,7 +70,7 @@ def weekly_summary_for(
     if row is not None and (row.text or now - row.created_at < RETRY_AFTER):
         return row
 
-    report, team_names = _report(session, week_start, audience, owner_id)
+    report, team_names = report_for(session, week_start, audience, owner_id)
     result = summarize(report, audience, team_names, llm=llm)
     if row is not None:
         row.text, row.why, row.tokens, row.created_at = result.text, result.why, result.tokens, now
