@@ -1,0 +1,2600 @@
+{
+ "what": "overspend vs sync interval, real sync and watchdog code on mock providers",
+ "budget_usd": 2.0,
+ "pods_hourly_usd": [
+  1.64,
+  0.17,
+  0.17
+ ],
+ "keys_usd_per_minute": [
+  0.02,
+  0.02,
+  0.02
+ ],
+ "phases": 12,
+ "step_minutes": 0.25,
+ "summary": [
+  {
+   "kind": "pods",
+   "rule": "stop_at_100",
+   "interval_min": 1,
+   "mean_overspend_usd": 0.0131,
+   "worst_overspend_usd": 0.0254,
+   "best_overspend_usd": 0.0008,
+   "runs": 12
+  },
+  {
+   "kind": "pods",
+   "rule": "stop_at_100",
+   "interval_min": 5,
+   "mean_overspend_usd": 0.0732,
+   "worst_overspend_usd": 0.1484,
+   "best_overspend_usd": 0.0008,
+   "runs": 12
+  },
+  {
+   "kind": "pods",
+   "rule": "stop_at_100",
+   "interval_min": 15,
+   "mean_overspend_usd": 0.2345,
+   "worst_overspend_usd": 0.46,
+   "best_overspend_usd": 0.009,
+   "runs": 12
+  },
+  {
+   "kind": "pods",
+   "rule": "stop_at_100",
+   "interval_min": 30,
+   "mean_overspend_usd": 0.501,
+   "worst_overspend_usd": 0.952,
+   "best_overspend_usd": 0.05,
+   "runs": 12
+  },
+  {
+   "kind": "pods",
+   "rule": "margin_5min",
+   "interval_min": 1,
+   "mean_overspend_usd": -0.1509,
+   "worst_overspend_usd": -0.1386,
+   "best_overspend_usd": -0.1632,
+   "runs": 12
+  },
+  {
+   "kind": "pods",
+   "rule": "margin_5min",
+   "interval_min": 5,
+   "mean_overspend_usd": -0.0908,
+   "worst_overspend_usd": -0.0156,
+   "best_overspend_usd": -0.1632,
+   "runs": 12
+  },
+  {
+   "kind": "pods",
+   "rule": "margin_5min",
+   "interval_min": 15,
+   "mean_overspend_usd": 0.0705,
+   "worst_overspend_usd": 0.296,
+   "best_overspend_usd": -0.155,
+   "runs": 12
+  },
+  {
+   "kind": "pods",
+   "rule": "margin_5min",
+   "interval_min": 30,
+   "mean_overspend_usd": 0.337,
+   "worst_overspend_usd": 0.788,
+   "best_overspend_usd": -0.114,
+   "runs": 12
+  },
+  {
+   "kind": "pods",
+   "rule": "margin_interval",
+   "interval_min": 1,
+   "mean_overspend_usd": -0.0197,
+   "worst_overspend_usd": -0.0074,
+   "best_overspend_usd": -0.032,
+   "runs": 12
+  },
+  {
+   "kind": "pods",
+   "rule": "margin_interval",
+   "interval_min": 5,
+   "mean_overspend_usd": -0.0908,
+   "worst_overspend_usd": -0.0156,
+   "best_overspend_usd": -0.1632,
+   "runs": 12
+  },
+  {
+   "kind": "pods",
+   "rule": "margin_interval",
+   "interval_min": 15,
+   "mean_overspend_usd": -0.2575,
+   "worst_overspend_usd": -0.032,
+   "best_overspend_usd": -0.483,
+   "runs": 12
+  },
+  {
+   "kind": "pods",
+   "rule": "margin_interval",
+   "interval_min": 30,
+   "mean_overspend_usd": -0.483,
+   "worst_overspend_usd": -0.032,
+   "best_overspend_usd": -0.934,
+   "runs": 12
+  },
+  {
+   "kind": "keys",
+   "rule": "no_split",
+   "interval_min": 1,
+   "mean_overspend_usd": 0.0213,
+   "worst_overspend_usd": 0.04,
+   "best_overspend_usd": 0.01,
+   "runs": 12
+  },
+  {
+   "kind": "keys",
+   "rule": "no_split",
+   "interval_min": 5,
+   "mean_overspend_usd": 0.1,
+   "worst_overspend_usd": 0.19,
+   "best_overspend_usd": 0.01,
+   "runs": 12
+  },
+  {
+   "kind": "keys",
+   "rule": "no_split",
+   "interval_min": 15,
+   "mean_overspend_usd": 0.3,
+   "worst_overspend_usd": 0.55,
+   "best_overspend_usd": 0.025,
+   "runs": 12
+  },
+  {
+   "kind": "keys",
+   "rule": "no_split",
+   "interval_min": 30,
+   "mean_overspend_usd": 0.6,
+   "worst_overspend_usd": 1.15,
+   "best_overspend_usd": 0.1,
+   "runs": 12
+  },
+  {
+   "kind": "keys",
+   "rule": "split_past_80",
+   "interval_min": 1,
+   "mean_overspend_usd": -0.0002,
+   "worst_overspend_usd": -0.0002,
+   "best_overspend_usd": -0.0002,
+   "runs": 12
+  },
+  {
+   "kind": "keys",
+   "rule": "split_past_80",
+   "interval_min": 5,
+   "mean_overspend_usd": -0.0002,
+   "worst_overspend_usd": -0.0002,
+   "best_overspend_usd": -0.0002,
+   "runs": 12
+  },
+  {
+   "kind": "keys",
+   "rule": "split_past_80",
+   "interval_min": 15,
+   "mean_overspend_usd": 0.1458,
+   "worst_overspend_usd": 0.475,
+   "best_overspend_usd": -0.0002,
+   "runs": 12
+  },
+  {
+   "kind": "keys",
+   "rule": "split_past_80",
+   "interval_min": 30,
+   "mean_overspend_usd": 0.4999,
+   "worst_overspend_usd": 1.15,
+   "best_overspend_usd": -0.0002,
+   "runs": 12
+  }
+ ],
+ "rows": [
+  {
+   "kind": "pods",
+   "interval_min": 1,
+   "rule": "stop_at_100",
+   "phase": 0,
+   "charged_usd": 2.0008,
+   "overspend_usd": 0.0008,
+   "minutes": 61.0,
+   "syncs": 61
+  },
+  {
+   "kind": "pods",
+   "interval_min": 1,
+   "rule": "stop_at_100",
+   "phase": 1,
+   "charged_usd": 2.009,
+   "overspend_usd": 0.009,
+   "minutes": 61.25,
+   "syncs": 62
+  },
+  {
+   "kind": "pods",
+   "interval_min": 1,
+   "rule": "stop_at_100",
+   "phase": 2,
+   "charged_usd": 2.009,
+   "overspend_usd": 0.009,
+   "minutes": 61.25,
+   "syncs": 62
+  },
+  {
+   "kind": "pods",
+   "interval_min": 1,
+   "rule": "stop_at_100",
+   "phase": 3,
+   "charged_usd": 2.009,
+   "overspend_usd": 0.009,
+   "minutes": 61.25,
+   "syncs": 62
+  },
+  {
+   "kind": "pods",
+   "interval_min": 1,
+   "rule": "stop_at_100",
+   "phase": 4,
+   "charged_usd": 2.0172,
+   "overspend_usd": 0.0172,
+   "minutes": 61.5,
+   "syncs": 62
+  },
+  {
+   "kind": "pods",
+   "interval_min": 1,
+   "rule": "stop_at_100",
+   "phase": 5,
+   "charged_usd": 2.0172,
+   "overspend_usd": 0.0172,
+   "minutes": 61.5,
+   "syncs": 62
+  },
+  {
+   "kind": "pods",
+   "interval_min": 1,
+   "rule": "stop_at_100",
+   "phase": 6,
+   "charged_usd": 2.0172,
+   "overspend_usd": 0.0172,
+   "minutes": 61.5,
+   "syncs": 62
+  },
+  {
+   "kind": "pods",
+   "interval_min": 1,
+   "rule": "stop_at_100",
+   "phase": 7,
+   "charged_usd": 2.0254,
+   "overspend_usd": 0.0254,
+   "minutes": 61.75,
+   "syncs": 62
+  },
+  {
+   "kind": "pods",
+   "interval_min": 1,
+   "rule": "stop_at_100",
+   "phase": 8,
+   "charged_usd": 2.0254,
+   "overspend_usd": 0.0254,
+   "minutes": 61.75,
+   "syncs": 62
+  },
+  {
+   "kind": "pods",
+   "interval_min": 1,
+   "rule": "stop_at_100",
+   "phase": 9,
+   "charged_usd": 2.0254,
+   "overspend_usd": 0.0254,
+   "minutes": 61.75,
+   "syncs": 62
+  },
+  {
+   "kind": "pods",
+   "interval_min": 1,
+   "rule": "stop_at_100",
+   "phase": 10,
+   "charged_usd": 2.0008,
+   "overspend_usd": 0.0008,
+   "minutes": 61.0,
+   "syncs": 61
+  },
+  {
+   "kind": "pods",
+   "interval_min": 1,
+   "rule": "stop_at_100",
+   "phase": 11,
+   "charged_usd": 2.0008,
+   "overspend_usd": 0.0008,
+   "minutes": 61.0,
+   "syncs": 61
+  },
+  {
+   "kind": "pods",
+   "interval_min": 5,
+   "rule": "stop_at_100",
+   "phase": 0,
+   "charged_usd": 2.132,
+   "overspend_usd": 0.132,
+   "minutes": 65.0,
+   "syncs": 13
+  },
+  {
+   "kind": "pods",
+   "interval_min": 5,
+   "rule": "stop_at_100",
+   "phase": 1,
+   "charged_usd": 2.1484,
+   "overspend_usd": 0.1484,
+   "minutes": 65.5,
+   "syncs": 14
+  },
+  {
+   "kind": "pods",
+   "interval_min": 5,
+   "rule": "stop_at_100",
+   "phase": 2,
+   "charged_usd": 2.0008,
+   "overspend_usd": 0.0008,
+   "minutes": 61.0,
+   "syncs": 13
+  },
+  {
+   "kind": "pods",
+   "interval_min": 5,
+   "rule": "stop_at_100",
+   "phase": 3,
+   "charged_usd": 2.009,
+   "overspend_usd": 0.009,
+   "minutes": 61.25,
+   "syncs": 13
+  },
+  {
+   "kind": "pods",
+   "interval_min": 5,
+   "rule": "stop_at_100",
+   "phase": 4,
+   "charged_usd": 2.0254,
+   "overspend_usd": 0.0254,
+   "minutes": 61.75,
+   "syncs": 13
+  },
+  {
+   "kind": "pods",
+   "interval_min": 5,
+   "rule": "stop_at_100",
+   "phase": 5,
+   "charged_usd": 2.0418,
+   "overspend_usd": 0.0418,
+   "minutes": 62.25,
+   "syncs": 13
+  },
+  {
+   "kind": "pods",
+   "interval_min": 5,
+   "rule": "stop_at_100",
+   "phase": 6,
+   "charged_usd": 2.05,
+   "overspend_usd": 0.05,
+   "minutes": 62.5,
+   "syncs": 13
+  },
+  {
+   "kind": "pods",
+   "interval_min": 5,
+   "rule": "stop_at_100",
+   "phase": 7,
+   "charged_usd": 2.0664,
+   "overspend_usd": 0.0664,
+   "minutes": 63.0,
+   "syncs": 13
+  },
+  {
+   "kind": "pods",
+   "interval_min": 5,
+   "rule": "stop_at_100",
+   "phase": 8,
+   "charged_usd": 2.0828,
+   "overspend_usd": 0.0828,
+   "minutes": 63.5,
+   "syncs": 13
+  },
+  {
+   "kind": "pods",
+   "interval_min": 5,
+   "rule": "stop_at_100",
+   "phase": 9,
+   "charged_usd": 2.091,
+   "overspend_usd": 0.091,
+   "minutes": 63.75,
+   "syncs": 13
+  },
+  {
+   "kind": "pods",
+   "interval_min": 5,
+   "rule": "stop_at_100",
+   "phase": 10,
+   "charged_usd": 2.1074,
+   "overspend_usd": 0.1074,
+   "minutes": 64.25,
+   "syncs": 13
+  },
+  {
+   "kind": "pods",
+   "interval_min": 5,
+   "rule": "stop_at_100",
+   "phase": 11,
+   "charged_usd": 2.1238,
+   "overspend_usd": 0.1238,
+   "minutes": 64.75,
+   "syncs": 13
+  },
+  {
+   "kind": "pods",
+   "interval_min": 15,
+   "rule": "stop_at_100",
+   "phase": 0,
+   "charged_usd": 2.46,
+   "overspend_usd": 0.46,
+   "minutes": 75.0,
+   "syncs": 5
+  },
+  {
+   "kind": "pods",
+   "interval_min": 15,
+   "rule": "stop_at_100",
+   "phase": 1,
+   "charged_usd": 2.009,
+   "overspend_usd": 0.009,
+   "minutes": 61.25,
+   "syncs": 5
+  },
+  {
+   "kind": "pods",
+   "interval_min": 15,
+   "rule": "stop_at_100",
+   "phase": 2,
+   "charged_usd": 2.05,
+   "overspend_usd": 0.05,
+   "minutes": 62.5,
+   "syncs": 5
+  },
+  {
+   "kind": "pods",
+   "interval_min": 15,
+   "rule": "stop_at_100",
+   "phase": 3,
+   "charged_usd": 2.091,
+   "overspend_usd": 0.091,
+   "minutes": 63.75,
+   "syncs": 5
+  },
+  {
+   "kind": "pods",
+   "interval_min": 15,
+   "rule": "stop_at_100",
+   "phase": 4,
+   "charged_usd": 2.132,
+   "overspend_usd": 0.132,
+   "minutes": 65.0,
+   "syncs": 5
+  },
+  {
+   "kind": "pods",
+   "interval_min": 15,
+   "rule": "stop_at_100",
+   "phase": 5,
+   "charged_usd": 2.173,
+   "overspend_usd": 0.173,
+   "minutes": 66.25,
+   "syncs": 5
+  },
+  {
+   "kind": "pods",
+   "interval_min": 15,
+   "rule": "stop_at_100",
+   "phase": 6,
+   "charged_usd": 2.214,
+   "overspend_usd": 0.214,
+   "minutes": 67.5,
+   "syncs": 5
+  },
+  {
+   "kind": "pods",
+   "interval_min": 15,
+   "rule": "stop_at_100",
+   "phase": 7,
+   "charged_usd": 2.255,
+   "overspend_usd": 0.255,
+   "minutes": 68.75,
+   "syncs": 5
+  },
+  {
+   "kind": "pods",
+   "interval_min": 15,
+   "rule": "stop_at_100",
+   "phase": 8,
+   "charged_usd": 2.296,
+   "overspend_usd": 0.296,
+   "minutes": 70.0,
+   "syncs": 5
+  },
+  {
+   "kind": "pods",
+   "interval_min": 15,
+   "rule": "stop_at_100",
+   "phase": 9,
+   "charged_usd": 2.337,
+   "overspend_usd": 0.337,
+   "minutes": 71.25,
+   "syncs": 5
+  },
+  {
+   "kind": "pods",
+   "interval_min": 15,
+   "rule": "stop_at_100",
+   "phase": 10,
+   "charged_usd": 2.378,
+   "overspend_usd": 0.378,
+   "minutes": 72.5,
+   "syncs": 5
+  },
+  {
+   "kind": "pods",
+   "interval_min": 15,
+   "rule": "stop_at_100",
+   "phase": 11,
+   "charged_usd": 2.419,
+   "overspend_usd": 0.419,
+   "minutes": 73.75,
+   "syncs": 5
+  },
+  {
+   "kind": "pods",
+   "interval_min": 30,
+   "rule": "stop_at_100",
+   "phase": 0,
+   "charged_usd": 2.952,
+   "overspend_usd": 0.952,
+   "minutes": 90.0,
+   "syncs": 3
+  },
+  {
+   "kind": "pods",
+   "interval_min": 30,
+   "rule": "stop_at_100",
+   "phase": 1,
+   "charged_usd": 2.05,
+   "overspend_usd": 0.05,
+   "minutes": 62.5,
+   "syncs": 3
+  },
+  {
+   "kind": "pods",
+   "interval_min": 30,
+   "rule": "stop_at_100",
+   "phase": 2,
+   "charged_usd": 2.132,
+   "overspend_usd": 0.132,
+   "minutes": 65.0,
+   "syncs": 3
+  },
+  {
+   "kind": "pods",
+   "interval_min": 30,
+   "rule": "stop_at_100",
+   "phase": 3,
+   "charged_usd": 2.214,
+   "overspend_usd": 0.214,
+   "minutes": 67.5,
+   "syncs": 3
+  },
+  {
+   "kind": "pods",
+   "interval_min": 30,
+   "rule": "stop_at_100",
+   "phase": 4,
+   "charged_usd": 2.296,
+   "overspend_usd": 0.296,
+   "minutes": 70.0,
+   "syncs": 3
+  },
+  {
+   "kind": "pods",
+   "interval_min": 30,
+   "rule": "stop_at_100",
+   "phase": 5,
+   "charged_usd": 2.378,
+   "overspend_usd": 0.378,
+   "minutes": 72.5,
+   "syncs": 3
+  },
+  {
+   "kind": "pods",
+   "interval_min": 30,
+   "rule": "stop_at_100",
+   "phase": 6,
+   "charged_usd": 2.46,
+   "overspend_usd": 0.46,
+   "minutes": 75.0,
+   "syncs": 3
+  },
+  {
+   "kind": "pods",
+   "interval_min": 30,
+   "rule": "stop_at_100",
+   "phase": 7,
+   "charged_usd": 2.542,
+   "overspend_usd": 0.542,
+   "minutes": 77.5,
+   "syncs": 3
+  },
+  {
+   "kind": "pods",
+   "interval_min": 30,
+   "rule": "stop_at_100",
+   "phase": 8,
+   "charged_usd": 2.624,
+   "overspend_usd": 0.624,
+   "minutes": 80.0,
+   "syncs": 3
+  },
+  {
+   "kind": "pods",
+   "interval_min": 30,
+   "rule": "stop_at_100",
+   "phase": 9,
+   "charged_usd": 2.706,
+   "overspend_usd": 0.706,
+   "minutes": 82.5,
+   "syncs": 3
+  },
+  {
+   "kind": "pods",
+   "interval_min": 30,
+   "rule": "stop_at_100",
+   "phase": 10,
+   "charged_usd": 2.788,
+   "overspend_usd": 0.788,
+   "minutes": 85.0,
+   "syncs": 3
+  },
+  {
+   "kind": "pods",
+   "interval_min": 30,
+   "rule": "stop_at_100",
+   "phase": 11,
+   "charged_usd": 2.87,
+   "overspend_usd": 0.87,
+   "minutes": 87.5,
+   "syncs": 3
+  },
+  {
+   "kind": "pods",
+   "interval_min": 1,
+   "rule": "margin_5min",
+   "phase": 0,
+   "charged_usd": 1.8368,
+   "overspend_usd": -0.1632,
+   "minutes": 56.0,
+   "syncs": 56
+  },
+  {
+   "kind": "pods",
+   "interval_min": 1,
+   "rule": "margin_5min",
+   "phase": 1,
+   "charged_usd": 1.845,
+   "overspend_usd": -0.155,
+   "minutes": 56.25,
+   "syncs": 57
+  },
+  {
+   "kind": "pods",
+   "interval_min": 1,
+   "rule": "margin_5min",
+   "phase": 2,
+   "charged_usd": 1.845,
+   "overspend_usd": -0.155,
+   "minutes": 56.25,
+   "syncs": 57
+  },
+  {
+   "kind": "pods",
+   "interval_min": 1,
+   "rule": "margin_5min",
+   "phase": 3,
+   "charged_usd": 1.845,
+   "overspend_usd": -0.155,
+   "minutes": 56.25,
+   "syncs": 57
+  },
+  {
+   "kind": "pods",
+   "interval_min": 1,
+   "rule": "margin_5min",
+   "phase": 4,
+   "charged_usd": 1.8532,
+   "overspend_usd": -0.1468,
+   "minutes": 56.5,
+   "syncs": 57
+  },
+  {
+   "kind": "pods",
+   "interval_min": 1,
+   "rule": "margin_5min",
+   "phase": 5,
+   "charged_usd": 1.8532,
+   "overspend_usd": -0.1468,
+   "minutes": 56.5,
+   "syncs": 57
+  },
+  {
+   "kind": "pods",
+   "interval_min": 1,
+   "rule": "margin_5min",
+   "phase": 6,
+   "charged_usd": 1.8532,
+   "overspend_usd": -0.1468,
+   "minutes": 56.5,
+   "syncs": 57
+  },
+  {
+   "kind": "pods",
+   "interval_min": 1,
+   "rule": "margin_5min",
+   "phase": 7,
+   "charged_usd": 1.8614,
+   "overspend_usd": -0.1386,
+   "minutes": 56.75,
+   "syncs": 57
+  },
+  {
+   "kind": "pods",
+   "interval_min": 1,
+   "rule": "margin_5min",
+   "phase": 8,
+   "charged_usd": 1.8614,
+   "overspend_usd": -0.1386,
+   "minutes": 56.75,
+   "syncs": 57
+  },
+  {
+   "kind": "pods",
+   "interval_min": 1,
+   "rule": "margin_5min",
+   "phase": 9,
+   "charged_usd": 1.8614,
+   "overspend_usd": -0.1386,
+   "minutes": 56.75,
+   "syncs": 57
+  },
+  {
+   "kind": "pods",
+   "interval_min": 1,
+   "rule": "margin_5min",
+   "phase": 10,
+   "charged_usd": 1.8368,
+   "overspend_usd": -0.1632,
+   "minutes": 56.0,
+   "syncs": 56
+  },
+  {
+   "kind": "pods",
+   "interval_min": 1,
+   "rule": "margin_5min",
+   "phase": 11,
+   "charged_usd": 1.8368,
+   "overspend_usd": -0.1632,
+   "minutes": 56.0,
+   "syncs": 56
+  },
+  {
+   "kind": "pods",
+   "interval_min": 5,
+   "rule": "margin_5min",
+   "phase": 0,
+   "charged_usd": 1.968,
+   "overspend_usd": -0.032,
+   "minutes": 60.0,
+   "syncs": 12
+  },
+  {
+   "kind": "pods",
+   "interval_min": 5,
+   "rule": "margin_5min",
+   "phase": 1,
+   "charged_usd": 1.9844,
+   "overspend_usd": -0.0156,
+   "minutes": 60.5,
+   "syncs": 13
+  },
+  {
+   "kind": "pods",
+   "interval_min": 5,
+   "rule": "margin_5min",
+   "phase": 2,
+   "charged_usd": 1.8368,
+   "overspend_usd": -0.1632,
+   "minutes": 56.0,
+   "syncs": 12
+  },
+  {
+   "kind": "pods",
+   "interval_min": 5,
+   "rule": "margin_5min",
+   "phase": 3,
+   "charged_usd": 1.845,
+   "overspend_usd": -0.155,
+   "minutes": 56.25,
+   "syncs": 12
+  },
+  {
+   "kind": "pods",
+   "interval_min": 5,
+   "rule": "margin_5min",
+   "phase": 4,
+   "charged_usd": 1.8614,
+   "overspend_usd": -0.1386,
+   "minutes": 56.75,
+   "syncs": 12
+  },
+  {
+   "kind": "pods",
+   "interval_min": 5,
+   "rule": "margin_5min",
+   "phase": 5,
+   "charged_usd": 1.8778,
+   "overspend_usd": -0.1222,
+   "minutes": 57.25,
+   "syncs": 12
+  },
+  {
+   "kind": "pods",
+   "interval_min": 5,
+   "rule": "margin_5min",
+   "phase": 6,
+   "charged_usd": 1.886,
+   "overspend_usd": -0.114,
+   "minutes": 57.5,
+   "syncs": 12
+  },
+  {
+   "kind": "pods",
+   "interval_min": 5,
+   "rule": "margin_5min",
+   "phase": 7,
+   "charged_usd": 1.9024,
+   "overspend_usd": -0.0976,
+   "minutes": 58.0,
+   "syncs": 12
+  },
+  {
+   "kind": "pods",
+   "interval_min": 5,
+   "rule": "margin_5min",
+   "phase": 8,
+   "charged_usd": 1.9188,
+   "overspend_usd": -0.0812,
+   "minutes": 58.5,
+   "syncs": 12
+  },
+  {
+   "kind": "pods",
+   "interval_min": 5,
+   "rule": "margin_5min",
+   "phase": 9,
+   "charged_usd": 1.927,
+   "overspend_usd": -0.073,
+   "minutes": 58.75,
+   "syncs": 12
+  },
+  {
+   "kind": "pods",
+   "interval_min": 5,
+   "rule": "margin_5min",
+   "phase": 10,
+   "charged_usd": 1.9434,
+   "overspend_usd": -0.0566,
+   "minutes": 59.25,
+   "syncs": 12
+  },
+  {
+   "kind": "pods",
+   "interval_min": 5,
+   "rule": "margin_5min",
+   "phase": 11,
+   "charged_usd": 1.9598,
+   "overspend_usd": -0.0402,
+   "minutes": 59.75,
+   "syncs": 12
+  },
+  {
+   "kind": "pods",
+   "interval_min": 15,
+   "rule": "margin_5min",
+   "phase": 0,
+   "charged_usd": 1.968,
+   "overspend_usd": -0.032,
+   "minutes": 60.0,
+   "syncs": 4
+  },
+  {
+   "kind": "pods",
+   "interval_min": 15,
+   "rule": "margin_5min",
+   "phase": 1,
+   "charged_usd": 2.009,
+   "overspend_usd": 0.009,
+   "minutes": 61.25,
+   "syncs": 5
+  },
+  {
+   "kind": "pods",
+   "interval_min": 15,
+   "rule": "margin_5min",
+   "phase": 2,
+   "charged_usd": 2.05,
+   "overspend_usd": 0.05,
+   "minutes": 62.5,
+   "syncs": 5
+  },
+  {
+   "kind": "pods",
+   "interval_min": 15,
+   "rule": "margin_5min",
+   "phase": 3,
+   "charged_usd": 2.091,
+   "overspend_usd": 0.091,
+   "minutes": 63.75,
+   "syncs": 5
+  },
+  {
+   "kind": "pods",
+   "interval_min": 15,
+   "rule": "margin_5min",
+   "phase": 4,
+   "charged_usd": 2.132,
+   "overspend_usd": 0.132,
+   "minutes": 65.0,
+   "syncs": 5
+  },
+  {
+   "kind": "pods",
+   "interval_min": 15,
+   "rule": "margin_5min",
+   "phase": 5,
+   "charged_usd": 2.173,
+   "overspend_usd": 0.173,
+   "minutes": 66.25,
+   "syncs": 5
+  },
+  {
+   "kind": "pods",
+   "interval_min": 15,
+   "rule": "margin_5min",
+   "phase": 6,
+   "charged_usd": 2.214,
+   "overspend_usd": 0.214,
+   "minutes": 67.5,
+   "syncs": 5
+  },
+  {
+   "kind": "pods",
+   "interval_min": 15,
+   "rule": "margin_5min",
+   "phase": 7,
+   "charged_usd": 2.255,
+   "overspend_usd": 0.255,
+   "minutes": 68.75,
+   "syncs": 5
+  },
+  {
+   "kind": "pods",
+   "interval_min": 15,
+   "rule": "margin_5min",
+   "phase": 8,
+   "charged_usd": 2.296,
+   "overspend_usd": 0.296,
+   "minutes": 70.0,
+   "syncs": 5
+  },
+  {
+   "kind": "pods",
+   "interval_min": 15,
+   "rule": "margin_5min",
+   "phase": 9,
+   "charged_usd": 1.845,
+   "overspend_usd": -0.155,
+   "minutes": 56.25,
+   "syncs": 4
+  },
+  {
+   "kind": "pods",
+   "interval_min": 15,
+   "rule": "margin_5min",
+   "phase": 10,
+   "charged_usd": 1.886,
+   "overspend_usd": -0.114,
+   "minutes": 57.5,
+   "syncs": 4
+  },
+  {
+   "kind": "pods",
+   "interval_min": 15,
+   "rule": "margin_5min",
+   "phase": 11,
+   "charged_usd": 1.927,
+   "overspend_usd": -0.073,
+   "minutes": 58.75,
+   "syncs": 4
+  },
+  {
+   "kind": "pods",
+   "interval_min": 30,
+   "rule": "margin_5min",
+   "phase": 0,
+   "charged_usd": 1.968,
+   "overspend_usd": -0.032,
+   "minutes": 60.0,
+   "syncs": 2
+  },
+  {
+   "kind": "pods",
+   "interval_min": 30,
+   "rule": "margin_5min",
+   "phase": 1,
+   "charged_usd": 2.05,
+   "overspend_usd": 0.05,
+   "minutes": 62.5,
+   "syncs": 3
+  },
+  {
+   "kind": "pods",
+   "interval_min": 30,
+   "rule": "margin_5min",
+   "phase": 2,
+   "charged_usd": 2.132,
+   "overspend_usd": 0.132,
+   "minutes": 65.0,
+   "syncs": 3
+  },
+  {
+   "kind": "pods",
+   "interval_min": 30,
+   "rule": "margin_5min",
+   "phase": 3,
+   "charged_usd": 2.214,
+   "overspend_usd": 0.214,
+   "minutes": 67.5,
+   "syncs": 3
+  },
+  {
+   "kind": "pods",
+   "interval_min": 30,
+   "rule": "margin_5min",
+   "phase": 4,
+   "charged_usd": 2.296,
+   "overspend_usd": 0.296,
+   "minutes": 70.0,
+   "syncs": 3
+  },
+  {
+   "kind": "pods",
+   "interval_min": 30,
+   "rule": "margin_5min",
+   "phase": 5,
+   "charged_usd": 2.378,
+   "overspend_usd": 0.378,
+   "minutes": 72.5,
+   "syncs": 3
+  },
+  {
+   "kind": "pods",
+   "interval_min": 30,
+   "rule": "margin_5min",
+   "phase": 6,
+   "charged_usd": 2.46,
+   "overspend_usd": 0.46,
+   "minutes": 75.0,
+   "syncs": 3
+  },
+  {
+   "kind": "pods",
+   "interval_min": 30,
+   "rule": "margin_5min",
+   "phase": 7,
+   "charged_usd": 2.542,
+   "overspend_usd": 0.542,
+   "minutes": 77.5,
+   "syncs": 3
+  },
+  {
+   "kind": "pods",
+   "interval_min": 30,
+   "rule": "margin_5min",
+   "phase": 8,
+   "charged_usd": 2.624,
+   "overspend_usd": 0.624,
+   "minutes": 80.0,
+   "syncs": 3
+  },
+  {
+   "kind": "pods",
+   "interval_min": 30,
+   "rule": "margin_5min",
+   "phase": 9,
+   "charged_usd": 2.706,
+   "overspend_usd": 0.706,
+   "minutes": 82.5,
+   "syncs": 3
+  },
+  {
+   "kind": "pods",
+   "interval_min": 30,
+   "rule": "margin_5min",
+   "phase": 10,
+   "charged_usd": 2.788,
+   "overspend_usd": 0.788,
+   "minutes": 85.0,
+   "syncs": 3
+  },
+  {
+   "kind": "pods",
+   "interval_min": 30,
+   "rule": "margin_5min",
+   "phase": 11,
+   "charged_usd": 1.886,
+   "overspend_usd": -0.114,
+   "minutes": 57.5,
+   "syncs": 2
+  },
+  {
+   "kind": "pods",
+   "interval_min": 1,
+   "rule": "margin_interval",
+   "phase": 0,
+   "charged_usd": 1.968,
+   "overspend_usd": -0.032,
+   "minutes": 60.0,
+   "syncs": 60
+  },
+  {
+   "kind": "pods",
+   "interval_min": 1,
+   "rule": "margin_interval",
+   "phase": 1,
+   "charged_usd": 1.9762,
+   "overspend_usd": -0.0238,
+   "minutes": 60.25,
+   "syncs": 61
+  },
+  {
+   "kind": "pods",
+   "interval_min": 1,
+   "rule": "margin_interval",
+   "phase": 2,
+   "charged_usd": 1.9762,
+   "overspend_usd": -0.0238,
+   "minutes": 60.25,
+   "syncs": 61
+  },
+  {
+   "kind": "pods",
+   "interval_min": 1,
+   "rule": "margin_interval",
+   "phase": 3,
+   "charged_usd": 1.9762,
+   "overspend_usd": -0.0238,
+   "minutes": 60.25,
+   "syncs": 61
+  },
+  {
+   "kind": "pods",
+   "interval_min": 1,
+   "rule": "margin_interval",
+   "phase": 4,
+   "charged_usd": 1.9844,
+   "overspend_usd": -0.0156,
+   "minutes": 60.5,
+   "syncs": 61
+  },
+  {
+   "kind": "pods",
+   "interval_min": 1,
+   "rule": "margin_interval",
+   "phase": 5,
+   "charged_usd": 1.9844,
+   "overspend_usd": -0.0156,
+   "minutes": 60.5,
+   "syncs": 61
+  },
+  {
+   "kind": "pods",
+   "interval_min": 1,
+   "rule": "margin_interval",
+   "phase": 6,
+   "charged_usd": 1.9844,
+   "overspend_usd": -0.0156,
+   "minutes": 60.5,
+   "syncs": 61
+  },
+  {
+   "kind": "pods",
+   "interval_min": 1,
+   "rule": "margin_interval",
+   "phase": 7,
+   "charged_usd": 1.9926,
+   "overspend_usd": -0.0074,
+   "minutes": 60.75,
+   "syncs": 61
+  },
+  {
+   "kind": "pods",
+   "interval_min": 1,
+   "rule": "margin_interval",
+   "phase": 8,
+   "charged_usd": 1.9926,
+   "overspend_usd": -0.0074,
+   "minutes": 60.75,
+   "syncs": 61
+  },
+  {
+   "kind": "pods",
+   "interval_min": 1,
+   "rule": "margin_interval",
+   "phase": 9,
+   "charged_usd": 1.9926,
+   "overspend_usd": -0.0074,
+   "minutes": 60.75,
+   "syncs": 61
+  },
+  {
+   "kind": "pods",
+   "interval_min": 1,
+   "rule": "margin_interval",
+   "phase": 10,
+   "charged_usd": 1.968,
+   "overspend_usd": -0.032,
+   "minutes": 60.0,
+   "syncs": 60
+  },
+  {
+   "kind": "pods",
+   "interval_min": 1,
+   "rule": "margin_interval",
+   "phase": 11,
+   "charged_usd": 1.968,
+   "overspend_usd": -0.032,
+   "minutes": 60.0,
+   "syncs": 60
+  },
+  {
+   "kind": "pods",
+   "interval_min": 5,
+   "rule": "margin_interval",
+   "phase": 0,
+   "charged_usd": 1.968,
+   "overspend_usd": -0.032,
+   "minutes": 60.0,
+   "syncs": 12
+  },
+  {
+   "kind": "pods",
+   "interval_min": 5,
+   "rule": "margin_interval",
+   "phase": 1,
+   "charged_usd": 1.9844,
+   "overspend_usd": -0.0156,
+   "minutes": 60.5,
+   "syncs": 13
+  },
+  {
+   "kind": "pods",
+   "interval_min": 5,
+   "rule": "margin_interval",
+   "phase": 2,
+   "charged_usd": 1.8368,
+   "overspend_usd": -0.1632,
+   "minutes": 56.0,
+   "syncs": 12
+  },
+  {
+   "kind": "pods",
+   "interval_min": 5,
+   "rule": "margin_interval",
+   "phase": 3,
+   "charged_usd": 1.845,
+   "overspend_usd": -0.155,
+   "minutes": 56.25,
+   "syncs": 12
+  },
+  {
+   "kind": "pods",
+   "interval_min": 5,
+   "rule": "margin_interval",
+   "phase": 4,
+   "charged_usd": 1.8614,
+   "overspend_usd": -0.1386,
+   "minutes": 56.75,
+   "syncs": 12
+  },
+  {
+   "kind": "pods",
+   "interval_min": 5,
+   "rule": "margin_interval",
+   "phase": 5,
+   "charged_usd": 1.8778,
+   "overspend_usd": -0.1222,
+   "minutes": 57.25,
+   "syncs": 12
+  },
+  {
+   "kind": "pods",
+   "interval_min": 5,
+   "rule": "margin_interval",
+   "phase": 6,
+   "charged_usd": 1.886,
+   "overspend_usd": -0.114,
+   "minutes": 57.5,
+   "syncs": 12
+  },
+  {
+   "kind": "pods",
+   "interval_min": 5,
+   "rule": "margin_interval",
+   "phase": 7,
+   "charged_usd": 1.9024,
+   "overspend_usd": -0.0976,
+   "minutes": 58.0,
+   "syncs": 12
+  },
+  {
+   "kind": "pods",
+   "interval_min": 5,
+   "rule": "margin_interval",
+   "phase": 8,
+   "charged_usd": 1.9188,
+   "overspend_usd": -0.0812,
+   "minutes": 58.5,
+   "syncs": 12
+  },
+  {
+   "kind": "pods",
+   "interval_min": 5,
+   "rule": "margin_interval",
+   "phase": 9,
+   "charged_usd": 1.927,
+   "overspend_usd": -0.073,
+   "minutes": 58.75,
+   "syncs": 12
+  },
+  {
+   "kind": "pods",
+   "interval_min": 5,
+   "rule": "margin_interval",
+   "phase": 10,
+   "charged_usd": 1.9434,
+   "overspend_usd": -0.0566,
+   "minutes": 59.25,
+   "syncs": 12
+  },
+  {
+   "kind": "pods",
+   "interval_min": 5,
+   "rule": "margin_interval",
+   "phase": 11,
+   "charged_usd": 1.9598,
+   "overspend_usd": -0.0402,
+   "minutes": 59.75,
+   "syncs": 12
+  },
+  {
+   "kind": "pods",
+   "interval_min": 15,
+   "rule": "margin_interval",
+   "phase": 0,
+   "charged_usd": 1.968,
+   "overspend_usd": -0.032,
+   "minutes": 60.0,
+   "syncs": 4
+  },
+  {
+   "kind": "pods",
+   "interval_min": 15,
+   "rule": "margin_interval",
+   "phase": 1,
+   "charged_usd": 1.517,
+   "overspend_usd": -0.483,
+   "minutes": 46.25,
+   "syncs": 4
+  },
+  {
+   "kind": "pods",
+   "interval_min": 15,
+   "rule": "margin_interval",
+   "phase": 2,
+   "charged_usd": 1.558,
+   "overspend_usd": -0.442,
+   "minutes": 47.5,
+   "syncs": 4
+  },
+  {
+   "kind": "pods",
+   "interval_min": 15,
+   "rule": "margin_interval",
+   "phase": 3,
+   "charged_usd": 1.599,
+   "overspend_usd": -0.401,
+   "minutes": 48.75,
+   "syncs": 4
+  },
+  {
+   "kind": "pods",
+   "interval_min": 15,
+   "rule": "margin_interval",
+   "phase": 4,
+   "charged_usd": 1.64,
+   "overspend_usd": -0.36,
+   "minutes": 50.0,
+   "syncs": 4
+  },
+  {
+   "kind": "pods",
+   "interval_min": 15,
+   "rule": "margin_interval",
+   "phase": 5,
+   "charged_usd": 1.681,
+   "overspend_usd": -0.319,
+   "minutes": 51.25,
+   "syncs": 4
+  },
+  {
+   "kind": "pods",
+   "interval_min": 15,
+   "rule": "margin_interval",
+   "phase": 6,
+   "charged_usd": 1.722,
+   "overspend_usd": -0.278,
+   "minutes": 52.5,
+   "syncs": 4
+  },
+  {
+   "kind": "pods",
+   "interval_min": 15,
+   "rule": "margin_interval",
+   "phase": 7,
+   "charged_usd": 1.763,
+   "overspend_usd": -0.237,
+   "minutes": 53.75,
+   "syncs": 4
+  },
+  {
+   "kind": "pods",
+   "interval_min": 15,
+   "rule": "margin_interval",
+   "phase": 8,
+   "charged_usd": 1.804,
+   "overspend_usd": -0.196,
+   "minutes": 55.0,
+   "syncs": 4
+  },
+  {
+   "kind": "pods",
+   "interval_min": 15,
+   "rule": "margin_interval",
+   "phase": 9,
+   "charged_usd": 1.845,
+   "overspend_usd": -0.155,
+   "minutes": 56.25,
+   "syncs": 4
+  },
+  {
+   "kind": "pods",
+   "interval_min": 15,
+   "rule": "margin_interval",
+   "phase": 10,
+   "charged_usd": 1.886,
+   "overspend_usd": -0.114,
+   "minutes": 57.5,
+   "syncs": 4
+  },
+  {
+   "kind": "pods",
+   "interval_min": 15,
+   "rule": "margin_interval",
+   "phase": 11,
+   "charged_usd": 1.927,
+   "overspend_usd": -0.073,
+   "minutes": 58.75,
+   "syncs": 4
+  },
+  {
+   "kind": "pods",
+   "interval_min": 30,
+   "rule": "margin_interval",
+   "phase": 0,
+   "charged_usd": 1.968,
+   "overspend_usd": -0.032,
+   "minutes": 60.0,
+   "syncs": 2
+  },
+  {
+   "kind": "pods",
+   "interval_min": 30,
+   "rule": "margin_interval",
+   "phase": 1,
+   "charged_usd": 1.066,
+   "overspend_usd": -0.934,
+   "minutes": 32.5,
+   "syncs": 2
+  },
+  {
+   "kind": "pods",
+   "interval_min": 30,
+   "rule": "margin_interval",
+   "phase": 2,
+   "charged_usd": 1.148,
+   "overspend_usd": -0.852,
+   "minutes": 35.0,
+   "syncs": 2
+  },
+  {
+   "kind": "pods",
+   "interval_min": 30,
+   "rule": "margin_interval",
+   "phase": 3,
+   "charged_usd": 1.23,
+   "overspend_usd": -0.77,
+   "minutes": 37.5,
+   "syncs": 2
+  },
+  {
+   "kind": "pods",
+   "interval_min": 30,
+   "rule": "margin_interval",
+   "phase": 4,
+   "charged_usd": 1.312,
+   "overspend_usd": -0.688,
+   "minutes": 40.0,
+   "syncs": 2
+  },
+  {
+   "kind": "pods",
+   "interval_min": 30,
+   "rule": "margin_interval",
+   "phase": 5,
+   "charged_usd": 1.394,
+   "overspend_usd": -0.606,
+   "minutes": 42.5,
+   "syncs": 2
+  },
+  {
+   "kind": "pods",
+   "interval_min": 30,
+   "rule": "margin_interval",
+   "phase": 6,
+   "charged_usd": 1.476,
+   "overspend_usd": -0.524,
+   "minutes": 45.0,
+   "syncs": 2
+  },
+  {
+   "kind": "pods",
+   "interval_min": 30,
+   "rule": "margin_interval",
+   "phase": 7,
+   "charged_usd": 1.558,
+   "overspend_usd": -0.442,
+   "minutes": 47.5,
+   "syncs": 2
+  },
+  {
+   "kind": "pods",
+   "interval_min": 30,
+   "rule": "margin_interval",
+   "phase": 8,
+   "charged_usd": 1.64,
+   "overspend_usd": -0.36,
+   "minutes": 50.0,
+   "syncs": 2
+  },
+  {
+   "kind": "pods",
+   "interval_min": 30,
+   "rule": "margin_interval",
+   "phase": 9,
+   "charged_usd": 1.722,
+   "overspend_usd": -0.278,
+   "minutes": 52.5,
+   "syncs": 2
+  },
+  {
+   "kind": "pods",
+   "interval_min": 30,
+   "rule": "margin_interval",
+   "phase": 10,
+   "charged_usd": 1.804,
+   "overspend_usd": -0.196,
+   "minutes": 55.0,
+   "syncs": 2
+  },
+  {
+   "kind": "pods",
+   "interval_min": 30,
+   "rule": "margin_interval",
+   "phase": 11,
+   "charged_usd": 1.886,
+   "overspend_usd": -0.114,
+   "minutes": 57.5,
+   "syncs": 2
+  },
+  {
+   "kind": "keys",
+   "interval_min": 1,
+   "rule": "no_split",
+   "phase": 0,
+   "charged_usd": 2.04,
+   "overspend_usd": 0.04,
+   "minutes": 34.0,
+   "syncs": 34
+  },
+  {
+   "kind": "keys",
+   "interval_min": 1,
+   "rule": "no_split",
+   "phase": 1,
+   "charged_usd": 2.01,
+   "overspend_usd": 0.01,
+   "minutes": 33.5,
+   "syncs": 34
+  },
+  {
+   "kind": "keys",
+   "interval_min": 1,
+   "rule": "no_split",
+   "phase": 2,
+   "charged_usd": 2.01,
+   "overspend_usd": 0.01,
+   "minutes": 33.5,
+   "syncs": 34
+  },
+  {
+   "kind": "keys",
+   "interval_min": 1,
+   "rule": "no_split",
+   "phase": 3,
+   "charged_usd": 2.01,
+   "overspend_usd": 0.01,
+   "minutes": 33.5,
+   "syncs": 34
+  },
+  {
+   "kind": "keys",
+   "interval_min": 1,
+   "rule": "no_split",
+   "phase": 4,
+   "charged_usd": 2.01,
+   "overspend_usd": 0.01,
+   "minutes": 33.5,
+   "syncs": 34
+  },
+  {
+   "kind": "keys",
+   "interval_min": 1,
+   "rule": "no_split",
+   "phase": 5,
+   "charged_usd": 2.01,
+   "overspend_usd": 0.01,
+   "minutes": 33.5,
+   "syncs": 34
+  },
+  {
+   "kind": "keys",
+   "interval_min": 1,
+   "rule": "no_split",
+   "phase": 6,
+   "charged_usd": 2.01,
+   "overspend_usd": 0.01,
+   "minutes": 33.5,
+   "syncs": 34
+  },
+  {
+   "kind": "keys",
+   "interval_min": 1,
+   "rule": "no_split",
+   "phase": 7,
+   "charged_usd": 2.025,
+   "overspend_usd": 0.025,
+   "minutes": 33.75,
+   "syncs": 34
+  },
+  {
+   "kind": "keys",
+   "interval_min": 1,
+   "rule": "no_split",
+   "phase": 8,
+   "charged_usd": 2.025,
+   "overspend_usd": 0.025,
+   "minutes": 33.75,
+   "syncs": 34
+  },
+  {
+   "kind": "keys",
+   "interval_min": 1,
+   "rule": "no_split",
+   "phase": 9,
+   "charged_usd": 2.025,
+   "overspend_usd": 0.025,
+   "minutes": 33.75,
+   "syncs": 34
+  },
+  {
+   "kind": "keys",
+   "interval_min": 1,
+   "rule": "no_split",
+   "phase": 10,
+   "charged_usd": 2.04,
+   "overspend_usd": 0.04,
+   "minutes": 34.0,
+   "syncs": 34
+  },
+  {
+   "kind": "keys",
+   "interval_min": 1,
+   "rule": "no_split",
+   "phase": 11,
+   "charged_usd": 2.04,
+   "overspend_usd": 0.04,
+   "minutes": 34.0,
+   "syncs": 34
+  },
+  {
+   "kind": "keys",
+   "interval_min": 5,
+   "rule": "no_split",
+   "phase": 0,
+   "charged_usd": 2.1,
+   "overspend_usd": 0.1,
+   "minutes": 35.0,
+   "syncs": 7
+  },
+  {
+   "kind": "keys",
+   "interval_min": 5,
+   "rule": "no_split",
+   "phase": 1,
+   "charged_usd": 2.13,
+   "overspend_usd": 0.13,
+   "minutes": 35.5,
+   "syncs": 8
+  },
+  {
+   "kind": "keys",
+   "interval_min": 5,
+   "rule": "no_split",
+   "phase": 2,
+   "charged_usd": 2.16,
+   "overspend_usd": 0.16,
+   "minutes": 36.0,
+   "syncs": 8
+  },
+  {
+   "kind": "keys",
+   "interval_min": 5,
+   "rule": "no_split",
+   "phase": 3,
+   "charged_usd": 2.175,
+   "overspend_usd": 0.175,
+   "minutes": 36.25,
+   "syncs": 8
+  },
+  {
+   "kind": "keys",
+   "interval_min": 5,
+   "rule": "no_split",
+   "phase": 4,
+   "charged_usd": 2.19,
+   "overspend_usd": 0.19,
+   "minutes": 36.5,
+   "syncs": 7
+  },
+  {
+   "kind": "keys",
+   "interval_min": 5,
+   "rule": "no_split",
+   "phase": 5,
+   "charged_usd": 2.13,
+   "overspend_usd": 0.13,
+   "minutes": 35.5,
+   "syncs": 7
+  },
+  {
+   "kind": "keys",
+   "interval_min": 5,
+   "rule": "no_split",
+   "phase": 6,
+   "charged_usd": 2.1,
+   "overspend_usd": 0.1,
+   "minutes": 35.0,
+   "syncs": 7
+  },
+  {
+   "kind": "keys",
+   "interval_min": 5,
+   "rule": "no_split",
+   "phase": 7,
+   "charged_usd": 2.04,
+   "overspend_usd": 0.04,
+   "minutes": 34.0,
+   "syncs": 7
+  },
+  {
+   "kind": "keys",
+   "interval_min": 5,
+   "rule": "no_split",
+   "phase": 8,
+   "charged_usd": 2.01,
+   "overspend_usd": 0.01,
+   "minutes": 33.5,
+   "syncs": 7
+  },
+  {
+   "kind": "keys",
+   "interval_min": 5,
+   "rule": "no_split",
+   "phase": 9,
+   "charged_usd": 2.025,
+   "overspend_usd": 0.025,
+   "minutes": 33.75,
+   "syncs": 7
+  },
+  {
+   "kind": "keys",
+   "interval_min": 5,
+   "rule": "no_split",
+   "phase": 10,
+   "charged_usd": 2.055,
+   "overspend_usd": 0.055,
+   "minutes": 34.25,
+   "syncs": 7
+  },
+  {
+   "kind": "keys",
+   "interval_min": 5,
+   "rule": "no_split",
+   "phase": 11,
+   "charged_usd": 2.085,
+   "overspend_usd": 0.085,
+   "minutes": 34.75,
+   "syncs": 7
+  },
+  {
+   "kind": "keys",
+   "interval_min": 15,
+   "rule": "no_split",
+   "phase": 0,
+   "charged_usd": 2.4,
+   "overspend_usd": 0.4,
+   "minutes": 40.0,
+   "syncs": 2
+  },
+  {
+   "kind": "keys",
+   "interval_min": 15,
+   "rule": "no_split",
+   "phase": 1,
+   "charged_usd": 2.25,
+   "overspend_usd": 0.25,
+   "minutes": 37.5,
+   "syncs": 3
+  },
+  {
+   "kind": "keys",
+   "interval_min": 15,
+   "rule": "no_split",
+   "phase": 2,
+   "charged_usd": 2.1,
+   "overspend_usd": 0.1,
+   "minutes": 35.0,
+   "syncs": 3
+  },
+  {
+   "kind": "keys",
+   "interval_min": 15,
+   "rule": "no_split",
+   "phase": 3,
+   "charged_usd": 2.025,
+   "overspend_usd": 0.025,
+   "minutes": 33.75,
+   "syncs": 3
+  },
+  {
+   "kind": "keys",
+   "interval_min": 15,
+   "rule": "no_split",
+   "phase": 4,
+   "charged_usd": 2.1,
+   "overspend_usd": 0.1,
+   "minutes": 35.0,
+   "syncs": 3
+  },
+  {
+   "kind": "keys",
+   "interval_min": 15,
+   "rule": "no_split",
+   "phase": 5,
+   "charged_usd": 2.175,
+   "overspend_usd": 0.175,
+   "minutes": 36.25,
+   "syncs": 3
+  },
+  {
+   "kind": "keys",
+   "interval_min": 15,
+   "rule": "no_split",
+   "phase": 6,
+   "charged_usd": 2.25,
+   "overspend_usd": 0.25,
+   "minutes": 37.5,
+   "syncs": 3
+  },
+  {
+   "kind": "keys",
+   "interval_min": 15,
+   "rule": "no_split",
+   "phase": 7,
+   "charged_usd": 2.325,
+   "overspend_usd": 0.325,
+   "minutes": 38.75,
+   "syncs": 3
+  },
+  {
+   "kind": "keys",
+   "interval_min": 15,
+   "rule": "no_split",
+   "phase": 8,
+   "charged_usd": 2.4,
+   "overspend_usd": 0.4,
+   "minutes": 40.0,
+   "syncs": 3
+  },
+  {
+   "kind": "keys",
+   "interval_min": 15,
+   "rule": "no_split",
+   "phase": 9,
+   "charged_usd": 2.475,
+   "overspend_usd": 0.475,
+   "minutes": 41.25,
+   "syncs": 3
+  },
+  {
+   "kind": "keys",
+   "interval_min": 15,
+   "rule": "no_split",
+   "phase": 10,
+   "charged_usd": 2.55,
+   "overspend_usd": 0.55,
+   "minutes": 42.5,
+   "syncs": 3
+  },
+  {
+   "kind": "keys",
+   "interval_min": 15,
+   "rule": "no_split",
+   "phase": 11,
+   "charged_usd": 2.55,
+   "overspend_usd": 0.55,
+   "minutes": 42.5,
+   "syncs": 2
+  },
+  {
+   "kind": "keys",
+   "interval_min": 30,
+   "rule": "no_split",
+   "phase": 0,
+   "charged_usd": 2.4,
+   "overspend_usd": 0.4,
+   "minutes": 40.0,
+   "syncs": 1
+  },
+  {
+   "kind": "keys",
+   "interval_min": 30,
+   "rule": "no_split",
+   "phase": 1,
+   "charged_usd": 2.1,
+   "overspend_usd": 0.1,
+   "minutes": 35.0,
+   "syncs": 2
+  },
+  {
+   "kind": "keys",
+   "interval_min": 30,
+   "rule": "no_split",
+   "phase": 2,
+   "charged_usd": 2.1,
+   "overspend_usd": 0.1,
+   "minutes": 35.0,
+   "syncs": 2
+  },
+  {
+   "kind": "keys",
+   "interval_min": 30,
+   "rule": "no_split",
+   "phase": 3,
+   "charged_usd": 2.25,
+   "overspend_usd": 0.25,
+   "minutes": 37.5,
+   "syncs": 2
+  },
+  {
+   "kind": "keys",
+   "interval_min": 30,
+   "rule": "no_split",
+   "phase": 4,
+   "charged_usd": 2.4,
+   "overspend_usd": 0.4,
+   "minutes": 40.0,
+   "syncs": 2
+  },
+  {
+   "kind": "keys",
+   "interval_min": 30,
+   "rule": "no_split",
+   "phase": 5,
+   "charged_usd": 2.55,
+   "overspend_usd": 0.55,
+   "minutes": 42.5,
+   "syncs": 2
+  },
+  {
+   "kind": "keys",
+   "interval_min": 30,
+   "rule": "no_split",
+   "phase": 6,
+   "charged_usd": 2.7,
+   "overspend_usd": 0.7,
+   "minutes": 45.0,
+   "syncs": 2
+  },
+  {
+   "kind": "keys",
+   "interval_min": 30,
+   "rule": "no_split",
+   "phase": 7,
+   "charged_usd": 2.85,
+   "overspend_usd": 0.85,
+   "minutes": 47.5,
+   "syncs": 2
+  },
+  {
+   "kind": "keys",
+   "interval_min": 30,
+   "rule": "no_split",
+   "phase": 8,
+   "charged_usd": 3.0,
+   "overspend_usd": 1.0,
+   "minutes": 50.0,
+   "syncs": 2
+  },
+  {
+   "kind": "keys",
+   "interval_min": 30,
+   "rule": "no_split",
+   "phase": 9,
+   "charged_usd": 3.15,
+   "overspend_usd": 1.15,
+   "minutes": 52.5,
+   "syncs": 2
+  },
+  {
+   "kind": "keys",
+   "interval_min": 30,
+   "rule": "no_split",
+   "phase": 10,
+   "charged_usd": 3.0,
+   "overspend_usd": 1.0,
+   "minutes": 50.0,
+   "syncs": 1
+  },
+  {
+   "kind": "keys",
+   "interval_min": 30,
+   "rule": "no_split",
+   "phase": 11,
+   "charged_usd": 2.7,
+   "overspend_usd": 0.7,
+   "minutes": 45.0,
+   "syncs": 1
+  },
+  {
+   "kind": "keys",
+   "interval_min": 1,
+   "rule": "split_past_80",
+   "phase": 0,
+   "charged_usd": 1.9998,
+   "overspend_usd": -0.0002,
+   "minutes": 240.0,
+   "syncs": 240
+  },
+  {
+   "kind": "keys",
+   "interval_min": 1,
+   "rule": "split_past_80",
+   "phase": 1,
+   "charged_usd": 1.9998,
+   "overspend_usd": -0.0002,
+   "minutes": 240.0,
+   "syncs": 240
+  },
+  {
+   "kind": "keys",
+   "interval_min": 1,
+   "rule": "split_past_80",
+   "phase": 2,
+   "charged_usd": 1.9998,
+   "overspend_usd": -0.0002,
+   "minutes": 240.0,
+   "syncs": 240
+  },
+  {
+   "kind": "keys",
+   "interval_min": 1,
+   "rule": "split_past_80",
+   "phase": 3,
+   "charged_usd": 1.9998,
+   "overspend_usd": -0.0002,
+   "minutes": 240.0,
+   "syncs": 240
+  },
+  {
+   "kind": "keys",
+   "interval_min": 1,
+   "rule": "split_past_80",
+   "phase": 4,
+   "charged_usd": 1.9998,
+   "overspend_usd": -0.0002,
+   "minutes": 240.0,
+   "syncs": 240
+  },
+  {
+   "kind": "keys",
+   "interval_min": 1,
+   "rule": "split_past_80",
+   "phase": 5,
+   "charged_usd": 1.9998,
+   "overspend_usd": -0.0002,
+   "minutes": 240.0,
+   "syncs": 240
+  },
+  {
+   "kind": "keys",
+   "interval_min": 1,
+   "rule": "split_past_80",
+   "phase": 6,
+   "charged_usd": 1.9998,
+   "overspend_usd": -0.0002,
+   "minutes": 240.0,
+   "syncs": 240
+  },
+  {
+   "kind": "keys",
+   "interval_min": 1,
+   "rule": "split_past_80",
+   "phase": 7,
+   "charged_usd": 1.9998,
+   "overspend_usd": -0.0002,
+   "minutes": 240.0,
+   "syncs": 240
+  },
+  {
+   "kind": "keys",
+   "interval_min": 1,
+   "rule": "split_past_80",
+   "phase": 8,
+   "charged_usd": 1.9998,
+   "overspend_usd": -0.0002,
+   "minutes": 240.0,
+   "syncs": 240
+  },
+  {
+   "kind": "keys",
+   "interval_min": 1,
+   "rule": "split_past_80",
+   "phase": 9,
+   "charged_usd": 1.9998,
+   "overspend_usd": -0.0002,
+   "minutes": 240.0,
+   "syncs": 240
+  },
+  {
+   "kind": "keys",
+   "interval_min": 1,
+   "rule": "split_past_80",
+   "phase": 10,
+   "charged_usd": 1.9998,
+   "overspend_usd": -0.0002,
+   "minutes": 240.0,
+   "syncs": 240
+  },
+  {
+   "kind": "keys",
+   "interval_min": 1,
+   "rule": "split_past_80",
+   "phase": 11,
+   "charged_usd": 1.9998,
+   "overspend_usd": -0.0002,
+   "minutes": 240.0,
+   "syncs": 240
+  },
+  {
+   "kind": "keys",
+   "interval_min": 5,
+   "rule": "split_past_80",
+   "phase": 0,
+   "charged_usd": 1.9998,
+   "overspend_usd": -0.0002,
+   "minutes": 240.0,
+   "syncs": 48
+  },
+  {
+   "kind": "keys",
+   "interval_min": 5,
+   "rule": "split_past_80",
+   "phase": 1,
+   "charged_usd": 1.9998,
+   "overspend_usd": -0.0002,
+   "minutes": 240.0,
+   "syncs": 48
+  },
+  {
+   "kind": "keys",
+   "interval_min": 5,
+   "rule": "split_past_80",
+   "phase": 2,
+   "charged_usd": 1.9998,
+   "overspend_usd": -0.0002,
+   "minutes": 240.0,
+   "syncs": 48
+  },
+  {
+   "kind": "keys",
+   "interval_min": 5,
+   "rule": "split_past_80",
+   "phase": 3,
+   "charged_usd": 1.9998,
+   "overspend_usd": -0.0002,
+   "minutes": 240.0,
+   "syncs": 48
+  },
+  {
+   "kind": "keys",
+   "interval_min": 5,
+   "rule": "split_past_80",
+   "phase": 4,
+   "charged_usd": 1.9998,
+   "overspend_usd": -0.0002,
+   "minutes": 240.0,
+   "syncs": 48
+  },
+  {
+   "kind": "keys",
+   "interval_min": 5,
+   "rule": "split_past_80",
+   "phase": 5,
+   "charged_usd": 1.9998,
+   "overspend_usd": -0.0002,
+   "minutes": 240.0,
+   "syncs": 48
+  },
+  {
+   "kind": "keys",
+   "interval_min": 5,
+   "rule": "split_past_80",
+   "phase": 6,
+   "charged_usd": 1.9998,
+   "overspend_usd": -0.0002,
+   "minutes": 240.0,
+   "syncs": 48
+  },
+  {
+   "kind": "keys",
+   "interval_min": 5,
+   "rule": "split_past_80",
+   "phase": 7,
+   "charged_usd": 1.9998,
+   "overspend_usd": -0.0002,
+   "minutes": 240.0,
+   "syncs": 48
+  },
+  {
+   "kind": "keys",
+   "interval_min": 5,
+   "rule": "split_past_80",
+   "phase": 8,
+   "charged_usd": 1.9998,
+   "overspend_usd": -0.0002,
+   "minutes": 240.0,
+   "syncs": 48
+  },
+  {
+   "kind": "keys",
+   "interval_min": 5,
+   "rule": "split_past_80",
+   "phase": 9,
+   "charged_usd": 1.9998,
+   "overspend_usd": -0.0002,
+   "minutes": 240.0,
+   "syncs": 48
+  },
+  {
+   "kind": "keys",
+   "interval_min": 5,
+   "rule": "split_past_80",
+   "phase": 10,
+   "charged_usd": 1.9998,
+   "overspend_usd": -0.0002,
+   "minutes": 240.0,
+   "syncs": 48
+  },
+  {
+   "kind": "keys",
+   "interval_min": 5,
+   "rule": "split_past_80",
+   "phase": 11,
+   "charged_usd": 1.9998,
+   "overspend_usd": -0.0002,
+   "minutes": 240.0,
+   "syncs": 48
+  },
+  {
+   "kind": "keys",
+   "interval_min": 15,
+   "rule": "split_past_80",
+   "phase": 0,
+   "charged_usd": 1.9998,
+   "overspend_usd": -0.0002,
+   "minutes": 240.0,
+   "syncs": 16
+  },
+  {
+   "kind": "keys",
+   "interval_min": 15,
+   "rule": "split_past_80",
+   "phase": 1,
+   "charged_usd": 1.9998,
+   "overspend_usd": -0.0002,
+   "minutes": 240.0,
+   "syncs": 16
+  },
+  {
+   "kind": "keys",
+   "interval_min": 15,
+   "rule": "split_past_80",
+   "phase": 2,
+   "charged_usd": 1.9998,
+   "overspend_usd": -0.0002,
+   "minutes": 240.0,
+   "syncs": 16
+  },
+  {
+   "kind": "keys",
+   "interval_min": 15,
+   "rule": "split_past_80",
+   "phase": 3,
+   "charged_usd": 2.025,
+   "overspend_usd": 0.025,
+   "minutes": 33.75,
+   "syncs": 3
+  },
+  {
+   "kind": "keys",
+   "interval_min": 15,
+   "rule": "split_past_80",
+   "phase": 4,
+   "charged_usd": 2.1,
+   "overspend_usd": 0.1,
+   "minutes": 35.0,
+   "syncs": 3
+  },
+  {
+   "kind": "keys",
+   "interval_min": 15,
+   "rule": "split_past_80",
+   "phase": 5,
+   "charged_usd": 2.175,
+   "overspend_usd": 0.175,
+   "minutes": 36.25,
+   "syncs": 3
+  },
+  {
+   "kind": "keys",
+   "interval_min": 15,
+   "rule": "split_past_80",
+   "phase": 6,
+   "charged_usd": 2.25,
+   "overspend_usd": 0.25,
+   "minutes": 37.5,
+   "syncs": 3
+  },
+  {
+   "kind": "keys",
+   "interval_min": 15,
+   "rule": "split_past_80",
+   "phase": 7,
+   "charged_usd": 2.325,
+   "overspend_usd": 0.325,
+   "minutes": 38.75,
+   "syncs": 3
+  },
+  {
+   "kind": "keys",
+   "interval_min": 15,
+   "rule": "split_past_80",
+   "phase": 8,
+   "charged_usd": 2.4,
+   "overspend_usd": 0.4,
+   "minutes": 40.0,
+   "syncs": 3
+  },
+  {
+   "kind": "keys",
+   "interval_min": 15,
+   "rule": "split_past_80",
+   "phase": 9,
+   "charged_usd": 2.475,
+   "overspend_usd": 0.475,
+   "minutes": 41.25,
+   "syncs": 3
+  },
+  {
+   "kind": "keys",
+   "interval_min": 15,
+   "rule": "split_past_80",
+   "phase": 10,
+   "charged_usd": 1.9998,
+   "overspend_usd": -0.0002,
+   "minutes": 240.0,
+   "syncs": 16
+  },
+  {
+   "kind": "keys",
+   "interval_min": 15,
+   "rule": "split_past_80",
+   "phase": 11,
+   "charged_usd": 1.9998,
+   "overspend_usd": -0.0002,
+   "minutes": 240.0,
+   "syncs": 16
+  },
+  {
+   "kind": "keys",
+   "interval_min": 30,
+   "rule": "split_past_80",
+   "phase": 0,
+   "charged_usd": 1.9998,
+   "overspend_usd": -0.0002,
+   "minutes": 240.0,
+   "syncs": 8
+  },
+  {
+   "kind": "keys",
+   "interval_min": 30,
+   "rule": "split_past_80",
+   "phase": 1,
+   "charged_usd": 1.9998,
+   "overspend_usd": -0.0002,
+   "minutes": 240.0,
+   "syncs": 8
+  },
+  {
+   "kind": "keys",
+   "interval_min": 30,
+   "rule": "split_past_80",
+   "phase": 2,
+   "charged_usd": 2.1,
+   "overspend_usd": 0.1,
+   "minutes": 35.0,
+   "syncs": 2
+  },
+  {
+   "kind": "keys",
+   "interval_min": 30,
+   "rule": "split_past_80",
+   "phase": 3,
+   "charged_usd": 2.25,
+   "overspend_usd": 0.25,
+   "minutes": 37.5,
+   "syncs": 2
+  },
+  {
+   "kind": "keys",
+   "interval_min": 30,
+   "rule": "split_past_80",
+   "phase": 4,
+   "charged_usd": 2.4,
+   "overspend_usd": 0.4,
+   "minutes": 40.0,
+   "syncs": 2
+  },
+  {
+   "kind": "keys",
+   "interval_min": 30,
+   "rule": "split_past_80",
+   "phase": 5,
+   "charged_usd": 2.55,
+   "overspend_usd": 0.55,
+   "minutes": 42.5,
+   "syncs": 2
+  },
+  {
+   "kind": "keys",
+   "interval_min": 30,
+   "rule": "split_past_80",
+   "phase": 6,
+   "charged_usd": 2.7,
+   "overspend_usd": 0.7,
+   "minutes": 45.0,
+   "syncs": 2
+  },
+  {
+   "kind": "keys",
+   "interval_min": 30,
+   "rule": "split_past_80",
+   "phase": 7,
+   "charged_usd": 2.85,
+   "overspend_usd": 0.85,
+   "minutes": 47.5,
+   "syncs": 2
+  },
+  {
+   "kind": "keys",
+   "interval_min": 30,
+   "rule": "split_past_80",
+   "phase": 8,
+   "charged_usd": 3.0,
+   "overspend_usd": 1.0,
+   "minutes": 50.0,
+   "syncs": 2
+  },
+  {
+   "kind": "keys",
+   "interval_min": 30,
+   "rule": "split_past_80",
+   "phase": 9,
+   "charged_usd": 3.15,
+   "overspend_usd": 1.15,
+   "minutes": 52.5,
+   "syncs": 2
+  },
+  {
+   "kind": "keys",
+   "interval_min": 30,
+   "rule": "split_past_80",
+   "phase": 10,
+   "charged_usd": 3.0,
+   "overspend_usd": 1.0,
+   "minutes": 50.0,
+   "syncs": 1
+  },
+  {
+   "kind": "keys",
+   "interval_min": 30,
+   "rule": "split_past_80",
+   "phase": 11,
+   "charged_usd": 1.9998,
+   "overspend_usd": -0.0002,
+   "minutes": 240.0,
+   "syncs": 8
+  }
+ ]
+}
