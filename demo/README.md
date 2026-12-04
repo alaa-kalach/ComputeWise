@@ -42,7 +42,7 @@ Setup: a student's key spends over $1 in one day after about $0 on the days befo
 
 | # | Who | Action | What the audience sees |
 |---|---|---|---|
-| 1 | Karim | Open Alerts | The alert: ISSUE / EVIDENCE / PROPOSED ACTION / IF IGNORED |
+| 1 | Karim | Open the **Budget assistant** card (under Needs your attention) | The proposal: ISSUE / EVIDENCE / PROPOSED ACTION / IF IGNORED |
 | 2 | Karim | **Reject** with a note | The alert closes with the note; the key keeps working; the decision is in the audit log |
 
 ```bash

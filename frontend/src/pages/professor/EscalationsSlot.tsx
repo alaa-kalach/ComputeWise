@@ -68,8 +68,10 @@ export function EscalationsSlot() {
     <section className="group" aria-labelledby="h-alerts">
       <div className="group-head">
         <div className="group-title">
-          <h2 id="h-alerts">Agent alerts</h2>
-          <span className="muted">Suggestions from the budget assistant that need your decision</span>
+          {/* Not "agent": the review is a workflow (rules in code decide, the model writes the text);
+              the agent is the chat analyst (docs/agent_vs_workflow.md). */}
+          <h2 id="h-alerts">Budget assistant</h2>
+          <span className="muted">Its suggestions that need your decision</span>
         </div>
         {pending.length > 0 && <Tag tone="low">{pending.length} waiting</Tag>}
       </div>

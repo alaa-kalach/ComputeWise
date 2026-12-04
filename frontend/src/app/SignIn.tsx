@@ -10,7 +10,7 @@ const ROLE_TEXT = { user: "Student", professor: "Professor", department_admin: "
 const POINTS = [
   "Keys and GPU pods for every team, in one place",
   "Hard limits checked every 5 minutes",
-  "An agent proposes; a person always decides",
+  "The budget assistant proposes; a person always decides",
 ];
 
 function IconCheck() {

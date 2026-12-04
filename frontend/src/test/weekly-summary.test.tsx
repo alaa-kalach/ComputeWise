@@ -89,4 +89,10 @@ describe("Task 7: weekly summary", () => {
     expect(within(chat).getByLabelText("Your question")).toHaveFocus();
     expect(within(chat).queryByText(/You asked/)).toBeNull(); // nothing asked for him
   });
+
+  it("says how many proposals were made that week, next to the week's total", async () => {
+    const report = await openAs(/Karim Nassar/);
+    expect(await within(report).findByText("No proposals were made that week.")).toBeInTheDocument();
+    expect(within(report).queryByText(/agent alerts/i)).toBeNull();
+  });
 });

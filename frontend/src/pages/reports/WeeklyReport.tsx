@@ -30,6 +30,16 @@ const STATUS_TEXT: Record<(typeof STATUS_ORDER)[number], string> = {
   failed: "failed",
 };
 
+/** The budget assistant's proposals made during the report's week, and what became of them.
+ *  The week's, not what is waiting now: that is on the dashboard's "Budget assistant" card. */
+function proposalsMade(escalations: Record<string, number>): string {
+  const counts = STATUS_ORDER.filter((s) => (escalations[s] ?? 0) > 0);
+  const total = counts.reduce((n, s) => n + escalations[s], 0);
+  if (total === 0) return "No proposals were made that week.";
+  const parts = counts.map((s) => `${escalations[s]} ${STATUS_TEXT[s]}`).join(", ");
+  return `${total} proposal${total === 1 ? " was" : "s were"} made that week (${parts}).`;
+}
+
 /** Task 7: the LLM's few sentences on top of the report. Loaded on its own, so the report never
  *  waits for the model; nothing is shown while it loads, when there is none, or if it fails. */
 function Summary() {
@@ -107,7 +117,6 @@ export function WeeklyReport({ email }: { email?: WeeklyEmailKind } = {}) {
   if (!data) return <Loading what="the weekly report" />;
 
   const { report, names } = data;
-  const counts = STATUS_ORDER.filter((s) => (report.escalations[s] ?? 0) > 0);
 
   return (
     <section className="group" aria-labelledby="h-weekly">
@@ -119,6 +128,7 @@ export function WeeklyReport({ email }: { email?: WeeklyEmailKind } = {}) {
         <Tag>{usd(report.totals.this_week_usd)} spent</Tag>
       </div>
       <p className="item-meta">{change(report.totals.change_pct)}</p>
+      <p className="item-meta">{proposalsMade(report.escalations)}</p>
 
       <Summary />
 
@@ -147,12 +157,6 @@ export function WeeklyReport({ email }: { email?: WeeklyEmailKind } = {}) {
           ))}
         </div>
       ))}
-
-      <p className="item-meta">
-        {counts.length === 0
-          ? "No agent alerts this week."
-          : `Agent alerts this week: ${counts.map((s) => `${report.escalations[s]} ${STATUS_TEXT[s]}`).join(", ")}.`}
-      </p>
 
       {email && <EmailSwitch kind={email} />}
     </section>
