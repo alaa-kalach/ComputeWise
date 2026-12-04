@@ -14,6 +14,7 @@ from app.jobs import api as jobs_api
 from app.core.auth import Role
 from app.core.config import get_settings
 from app.core.scoping import ScopeDep
+from app.email import api as email_api
 from app.insight import api as insight_api
 from app.jobs import agent as agent_job
 from app.models import Group, GroupMember, MemberStatus
@@ -90,3 +91,4 @@ app.include_router(jobs_api.router)
 app.include_router(agent_job.router)
 app.include_router(insight_api.router)
 app.include_router(analyst_api.router)
+app.include_router(email_api.router)
