@@ -113,8 +113,8 @@ select cron.schedule(
 
 -- Mondays at 05:30 UTC: the department review, one request per current professor (a
 -- professor trending past his grant ceiling, or unusual spend on a department credential).
--- Until get_professor_budget and escalate_to_department exist, these calls answer 503
--- "agent tools are not ready" and do nothing; they start working as soon as those land.
+-- A proposal goes to the department admin to decide; the same one is not made again while it
+-- is waiting or within 24 hours.
 select cron.schedule(
   'computewise-agent-weekly',
   '30 5 * * 1',
