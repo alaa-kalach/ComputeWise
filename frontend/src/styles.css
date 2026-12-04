@@ -600,6 +600,7 @@ dialog.modal::backdrop { background: rgba(14, 22, 30, 0.45); }
 }
 .team[data-level="low"] { border-top-color: var(--low); }
 .team[data-level="out"] { border-top-color: var(--out); }
+.team[data-level="new"] { border-top-color: var(--line-strong); }
 .team-head { display: flex; align-items: flex-start; gap: var(--s3); }
 .team-title { display: grid; flex: 1; min-width: 0; }
 .team-title h3 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }

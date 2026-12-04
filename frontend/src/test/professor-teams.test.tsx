@@ -42,6 +42,12 @@ describe("Professor teams", () => {
     expect(within(teams()).getByText("3 teams this month")).toBeInTheDocument();
     const card = within(teams()).getByRole("heading", { name: "FYP Team 3" }).closest("article") as HTMLElement;
     expect(within(card).getByText("No monthly budget set yet")).toBeInTheDocument();
+    // Not "used up": it was never given money, so it asks for a budget instead.
+    expect(within(card).getByText("No budget yet")).toBeInTheDocument();
+    expect(within(card).queryByText("Used up")).toBeNull();
+    expect(within(card).queryByText(/Budget used up/)).toBeNull();
+    await userEvent.click(within(card).getByRole("button", { name: "Set budget" }));
+    expect(await screen.findByRole("dialog", { name: /FYP Team 3/ })).toBeInTheDocument();
     expect(GROUPS.filter((g) => g.professor_id === PROF_A)).toHaveLength(3);
   });
 

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { MembersModal } from "./modals/MembersModal";
-import { BudgetMeter, BudgetTag, Button, Monogram, Notice } from "../../components/ui";
+import { BudgetMeter, BudgetTag, Button, Monogram, Notice, Tag } from "../../components/ui";
 import type { Group, GroupBudget, Money } from "../../lib/api/types";
 import { budgetLevel, usd } from "../../lib/money";
 import { EditBudgetModal } from "./modals/EditBudgetModal";
@@ -28,7 +28,9 @@ export function TeamCard({
     await onChange();
   };
   const { team, by_provider, funding } = budget;
-  const level = budgetLevel(team.remaining, team.funded);
+  // A team that was never given money (a new one) isn't "used up": it is waiting for a budget.
+  const unfunded = Number(team.funded) === 0 && Number(team.spent) === 0;
+  const level = unfunded ? "new" : budgetLevel(team.remaining, team.funded);
   const out = level === "out";
 
   return (
@@ -39,7 +41,7 @@ export function TeamCard({
           <h3 id={`h-${group.id}`}>{group.name}</h3>
           <span className="muted">{policyText(budget)}</span>
         </div>
-        <BudgetTag remaining={team.remaining} funded={team.funded} />
+        {unfunded ? <Tag>No budget yet</Tag> : <BudgetTag remaining={team.remaining} funded={team.funded} />}
       </header>
 
       <p className="team-left">
@@ -66,6 +68,11 @@ export function TeamCard({
         </p>
       )}
 
+      {unfunded && (
+        <Notice kind="info">
+          This team has no money yet, so its students can't get keys or pods. Set its monthly budget to start.
+        </Notice>
+      )}
       {out && (
         <Notice kind="critical">
           Budget used up: keys are capped and pods are stopped. Top up to reopen the team.
@@ -73,7 +80,11 @@ export function TeamCard({
       )}
 
       <footer className="team-actions">
-        <Button variant={out ? "primary" : "secondary"} onClick={() => setOpen("topup")}>Top up</Button>
+        {unfunded ? (
+          <Button variant="primary" onClick={() => setOpen("edit")}>Set budget</Button>
+        ) : (
+          <Button variant={out ? "primary" : "secondary"} onClick={() => setOpen("topup")}>Top up</Button>
+        )}
         <Button onClick={() => setOpen("members")}>Members</Button>
         <RowMenu label={`More for ${group.name}`} items={[
           { label: "Edit budget", onSelect: () => setOpen("edit") },
