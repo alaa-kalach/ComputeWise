@@ -202,6 +202,12 @@ NEW = [  # id, asker, question, tools the question needs
     ("scale_08", "prof_test", "Which of my teams need a top-up?", ["list_my_teams", "forecast_spend"]),
 ]
 
+# Questions about all the teams or professors that the summary tools answer in one call (added Dec 4,
+# after the scale test: the chat was changed after seeing these questions, see the README).
+SUMMARY_TOOL = {"scale_01": "teams_at_risk", "scale_02": "teams_at_risk", "scale_04": "spend_by_team",
+                "scale_06": "spend_jumps", "scale_08": "teams_at_risk", "scale_03": "professor_budgets",
+                "scale_07": "professor_budgets"}
+
 
 def build_questions(old: list[dict], a: dict, asker_for_prof_test: str = "prof_test") -> list[dict]:
     """The old questions (Dana's dept_02, dept_03 and dept_04 get new answers) plus the new ones."""
@@ -231,8 +237,12 @@ def build_questions(old: list[dict], a: dict, asker_for_prof_test: str = "prof_t
             q = {k: v for k, v in q.items() if v not in ([], None) or k in ("expected_tools",)}
         qs.append(q)
     for qid, who, question, tools in NEW:
-        qs.append({"id": qid, "as": asker_for_prof_test if who == "prof_test" else who, "kind": "data",
-                   "question": question, "expected_tools": tools, **new_checks[qid]})
+        row = {"id": qid, "as": asker_for_prof_test if who == "prof_test" else who, "kind": "data",
+               "question": question, "expected_tools": tools, **new_checks[qid]}
+        if qid in SUMMARY_TOOL:  # a summary tool (one call for all teams) is as good as the per-team tools
+            row |= {"expected_tools": [], "expected_any_of": [[tools[-1], SUMMARY_TOOL[qid]]],
+                    "optional_tools": [t for t in tools[:-1]]}
+        qs.append(row)
     return qs
 
 

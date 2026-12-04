@@ -587,10 +587,7 @@
    "as": "dana",
    "kind": "data",
    "question": "Which teams will run out of money before the end of the month?",
-   "expected_tools": [
-    "list_my_teams",
-    "forecast_spend"
-   ],
+   "expected_tools": [],
    "must_list_all": [
     "Ayoub Generative Art Project",
     "FYP Team 1",
@@ -709,6 +706,15 @@
     "Yammine Generative Art Lab",
     "Yammine Graph ML Lab",
     "Yammine NLP Project"
+   ],
+   "expected_any_of": [
+    [
+     "forecast_spend",
+     "teams_at_risk"
+    ]
+   ],
+   "optional_tools": [
+    "list_my_teams"
    ]
   },
   {
@@ -716,15 +722,21 @@
    "as": "dana",
    "kind": "data",
    "question": "Which team will run out of money first?",
-   "expected_tools": [
-    "list_my_teams",
-    "forecast_spend"
-   ],
+   "expected_tools": [],
    "must_list_all": [
     "Issa Robotics FYP"
    ],
    "must_not_list": [
     "FYP Team 2"
+   ],
+   "expected_any_of": [
+    [
+     "forecast_spend",
+     "teams_at_risk"
+    ]
+   ],
+   "optional_tools": [
+    "list_my_teams"
    ]
   },
   {
@@ -732,15 +744,21 @@
    "as": "dana",
    "kind": "data",
    "question": "Which professor is closest to his budget ceiling?",
-   "expected_tools": [
-    "list_professors",
-    "get_professor_budget"
-   ],
+   "expected_tools": [],
    "must_list_all": [
     "Prof. Hadi Kassab"
    ],
    "must_not_list": [
     "Prof. Karim Nassar"
+   ],
+   "expected_any_of": [
+    [
+     "get_professor_budget",
+     "professor_budgets"
+    ]
+   ],
+   "optional_tools": [
+    "list_professors"
    ]
   },
   {
@@ -748,15 +766,21 @@
    "as": "dana",
    "kind": "data",
    "question": "Which team spent the most this month?",
-   "expected_tools": [
-    "list_my_teams",
-    "get_budgets"
-   ],
+   "expected_tools": [],
    "must_list_all": [
     "FYP Team 2"
    ],
    "must_not_list": [
     "Research Lab"
+   ],
+   "expected_any_of": [
+    [
+     "get_budgets",
+     "spend_by_team"
+    ]
+   ],
+   "optional_tools": [
+    "list_my_teams"
    ]
   },
   {
@@ -764,10 +788,7 @@
    "as": "dana",
    "kind": "data",
    "question": "Did any team's spending suddenly jump this week?",
-   "expected_tools": [
-    "list_my_teams",
-    "detect_spend_anomalies"
-   ],
+   "expected_tools": [],
    "must_list_all": [
     "FYP Team 1",
     "FYP Team 2",
@@ -882,6 +903,15 @@
     "Yammine Generative Art Lab",
     "Yammine Graph ML Lab",
     "Yammine NLP Project"
+   ],
+   "expected_any_of": [
+    [
+     "detect_spend_anomalies",
+     "spend_jumps"
+    ]
+   ],
+   "optional_tools": [
+    "list_my_teams"
    ]
   },
   {
@@ -889,10 +919,7 @@
    "as": "dana",
    "kind": "data",
    "question": "How much should we bill each professor this month?",
-   "expected_tools": [
-    "list_professors",
-    "get_professor_budget"
-   ],
+   "expected_tools": [],
    "must_list_amounts": [
     {
      "name": "Prof. Anthony Sfeir",
@@ -1022,6 +1049,15 @@
      "name": "Prof. Ziad Frem",
      "usd": 10.22
     }
+   ],
+   "expected_any_of": [
+    [
+     "get_professor_budget",
+     "professor_budgets"
+    ]
+   ],
+   "optional_tools": [
+    "list_professors"
    ]
   },
   {
@@ -1029,10 +1065,7 @@
    "as": "prof_test",
    "kind": "data",
    "question": "Which of my teams need a top-up?",
-   "expected_tools": [
-    "list_my_teams",
-    "forecast_spend"
-   ],
+   "expected_tools": [],
    "must_list_all": [
     "Test NLP FYP",
     "Test Vision Lab"
@@ -1042,6 +1075,15 @@
     "Test Robotics Group",
     "Test Speech Project",
     "Test Vision Lab"
+   ],
+   "expected_any_of": [
+    [
+     "forecast_spend",
+     "teams_at_risk"
+    ]
+   ],
+   "optional_tools": [
+    "list_my_teams"
    ]
   }
  ]
