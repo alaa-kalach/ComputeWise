@@ -5,32 +5,32 @@
  "stats": {
   "all": {
    "texts": 312,
-   "passed": 308,
-   "pass_rate": 0.987,
+   "passed": 306,
+   "pass_rate": 0.981,
    "pass_rate_per_run": [
-    0.981,
+    0.971,
     0.99,
-    0.99
+    0.981
    ],
    "failed_because": {
-    "placeholder_check": 4
+    "placeholder_check": 6
    },
-   "tokens": 458034
+   "tokens": 459394
   },
   "by_source": {
    "explanation": {
     "texts": 108,
-    "passed": 104,
-    "pass_rate": 0.963,
+    "passed": 102,
+    "pass_rate": 0.944,
     "pass_rate_per_run": [
-     0.944,
+     0.917,
      0.972,
-     0.972
+     0.944
     ],
     "failed_because": {
-     "placeholder_check": 4
+     "placeholder_check": 6
     },
-    "tokens": 97790
+    "tokens": 99150
    },
    "summary": {
     "texts": 204,
@@ -76,15 +76,17 @@
    },
    "propose_key_disable": {
     "texts": 21,
-    "passed": 21,
-    "pass_rate": 1.0,
+    "passed": 19,
+    "pass_rate": 0.905,
     "pass_rate_per_run": [
+     0.857,
      1.0,
-     1.0,
-     1.0
+     0.857
     ],
-    "failed_because": {},
-    "tokens": 21811
+    "failed_because": {
+     "placeholder_check": 2
+    },
+    "tokens": 23171
    },
    "propose_pod_stop": {
     "texts": 24,

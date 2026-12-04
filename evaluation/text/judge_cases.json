@@ -1,0 +1,6711 @@
+{
+ "about": "Texts whose right verdict we know from the hand check of Dec 4 (task 16). 'bad' cases hold an error the automatic checks missed; 'good' cases were verified statement by statement. Used to check the LLM judge before trusting it.",
+ "cases": [
+  {
+   "id": "bad_wrong_highest:department:Computer Science:2026-11-16:r1",
+   "kind": "summary_department",
+   "facts": {
+    "week": {
+     "from": "2026-11-16",
+     "to": "2026-11-22"
+    },
+    "total": {
+     "this_week_usd": 1312.1,
+     "week_before_usd": 1155.53,
+     "change_pct": 13.5
+    },
+    "professors": [
+     {
+      "name": "Prof. Hassan Matar",
+      "this_week_usd": 57.13,
+      "week_before_usd": 59.67,
+      "change_pct": -4.2,
+      "billed_usd": 57.13,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Matar Time Series Project",
+        "this_week_usd": 34.55,
+        "week_before_usd": 37.3,
+        "change_pct": -7.4
+       },
+       {
+        "name": "Matar Chatbot Project",
+        "this_week_usd": 16.44,
+        "week_before_usd": 16.51,
+        "change_pct": -0.4
+       },
+       {
+        "name": "Matar Recommender Group",
+        "this_week_usd": 6.15,
+        "week_before_usd": 5.86,
+        "change_pct": 4.9
+       }
+      ]
+     },
+     {
+      "name": "Prof. Karim Nassar",
+      "this_week_usd": 0.0,
+      "week_before_usd": 0.0,
+      "change_pct": null,
+      "billed_usd": 0.0,
+      "own_account_usd": 0.0,
+      "teams": []
+     },
+     {
+      "name": "Prof. Joelle Fakhoury",
+      "this_week_usd": 49.02,
+      "week_before_usd": 49.06,
+      "change_pct": -0.1,
+      "billed_usd": 49.02,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Fakhoury Robotics FYP",
+        "this_week_usd": 38.09,
+        "week_before_usd": 38.27,
+        "change_pct": -0.5
+       },
+       {
+        "name": "Fakhoury Systems FYP",
+        "this_week_usd": 4.49,
+        "week_before_usd": 4.61,
+        "change_pct": -2.6
+       },
+       {
+        "name": "Fakhoury Robotics Group",
+        "this_week_usd": 3.96,
+        "week_before_usd": 3.56,
+        "change_pct": 11.0
+       },
+       {
+        "name": "Fakhoury Fintech Lab",
+        "this_week_usd": 2.48,
+        "week_before_usd": 2.61,
+        "change_pct": -4.9
+       }
+      ]
+     },
+     {
+      "name": "Prof. Elie Frem",
+      "this_week_usd": 68.36,
+      "week_before_usd": 68.4,
+      "change_pct": -0.1,
+      "billed_usd": 68.36,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Frem Translation FYP",
+        "this_week_usd": 54.85,
+        "week_before_usd": 54.9,
+        "change_pct": -0.1
+       },
+       {
+        "name": "Frem Speech Group",
+        "this_week_usd": 3.9,
+        "week_before_usd": 3.83,
+        "change_pct": 1.9
+       },
+       {
+        "name": "Frem Time Series Lab",
+        "this_week_usd": 6.34,
+        "week_before_usd": 6.29,
+        "change_pct": 0.8
+       },
+       {
+        "name": "Frem Chatbot FYP",
+        "this_week_usd": 3.27,
+        "week_before_usd": 3.38,
+        "change_pct": -3.2
+       }
+      ]
+     },
+     {
+      "name": "Prof. Joe Hajj",
+      "this_week_usd": 50.78,
+      "week_before_usd": 48.32,
+      "change_pct": 5.1,
+      "billed_usd": 50.78,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Hajj Chatbot Group",
+        "this_week_usd": 2.92,
+        "week_before_usd": 2.92,
+        "change_pct": 0.2
+       },
+       {
+        "name": "Hajj RL Lab",
+        "this_week_usd": 20.34,
+        "week_before_usd": 18.32,
+        "change_pct": 11.0
+       },
+       {
+        "name": "Hajj Robotics Lab",
+        "this_week_usd": 13.31,
+        "week_before_usd": 14.31,
+        "change_pct": -7.0
+       },
+       {
+        "name": "Hajj NLP Group",
+        "this_week_usd": 7.25,
+        "week_before_usd": 6.4,
+        "change_pct": 13.2
+       },
+       {
+        "name": "Hajj Generative Art Lab",
+        "this_week_usd": 6.96,
+        "week_before_usd": 6.37,
+        "change_pct": 9.3
+       }
+      ]
+     },
+     {
+      "name": "Prof. Joe Khalil",
+      "this_week_usd": 45.84,
+      "week_before_usd": 51.46,
+      "change_pct": -10.9,
+      "billed_usd": 45.84,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Khalil Security Project",
+        "this_week_usd": 14.45,
+        "week_before_usd": 17.3,
+        "change_pct": -16.5
+       },
+       {
+        "name": "Khalil Edge AI FYP",
+        "this_week_usd": 30.03,
+        "week_before_usd": 32.98,
+        "change_pct": -8.9
+       },
+       {
+        "name": "Khalil Speech Project",
+        "this_week_usd": 1.36,
+        "week_before_usd": 1.18,
+        "change_pct": 15.3
+       }
+      ]
+     },
+     {
+      "name": "Prof. Tala Baz",
+      "this_week_usd": 22.18,
+      "week_before_usd": 21.68,
+      "change_pct": 2.3,
+      "billed_usd": 22.18,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Baz Fintech Lab",
+        "this_week_usd": 10.69,
+        "week_before_usd": 10.5,
+        "change_pct": 1.8
+       },
+       {
+        "name": "Baz Generative Art Group",
+        "this_week_usd": 11.49,
+        "week_before_usd": 11.18,
+        "change_pct": 2.7
+       }
+      ]
+     },
+     {
+      "name": "Prof. Nour Kfoury",
+      "this_week_usd": 12.54,
+      "week_before_usd": 12.76,
+      "change_pct": -1.8,
+      "billed_usd": 12.54,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Kfoury Generative Art Group",
+        "this_week_usd": 3.27,
+        "week_before_usd": 3.44,
+        "change_pct": -5.1
+       },
+       {
+        "name": "Kfoury Edge AI Group",
+        "this_week_usd": 4.21,
+        "week_before_usd": 4.33,
+        "change_pct": -2.8
+       },
+       {
+        "name": "Kfoury Robotics Project",
+        "this_week_usd": 5.06,
+        "week_before_usd": 4.99,
+        "change_pct": 1.4
+       }
+      ]
+     },
+     {
+      "name": "Prof. Bassel Issa",
+      "this_week_usd": 71.84,
+      "week_before_usd": 36.95,
+      "change_pct": 94.4,
+      "billed_usd": 71.84,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Issa Generative Art Lab",
+        "this_week_usd": 1.9,
+        "week_before_usd": 1.94,
+        "change_pct": -2.0
+       },
+       {
+        "name": "Issa Medical Imaging Lab",
+        "this_week_usd": 1.04,
+        "week_before_usd": 0.89,
+        "change_pct": 17.6
+       },
+       {
+        "name": "Issa Medical Imaging Group",
+        "this_week_usd": 12.17,
+        "week_before_usd": 10.75,
+        "change_pct": 13.3
+       },
+       {
+        "name": "Issa Robotics FYP",
+        "this_week_usd": 56.72,
+        "week_before_usd": 23.38,
+        "change_pct": 142.7
+       }
+      ]
+     },
+     {
+      "name": "Prof. Zeina Karam",
+      "this_week_usd": 8.72,
+      "week_before_usd": 8.49,
+      "change_pct": 2.7,
+      "billed_usd": 8.72,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Karam Vision Lab",
+        "this_week_usd": 0.42,
+        "week_before_usd": 0.41,
+        "change_pct": 1.9
+       },
+       {
+        "name": "Karam Security Group",
+        "this_week_usd": 1.42,
+        "week_before_usd": 1.46,
+        "change_pct": -3.2
+       },
+       {
+        "name": "Karam Generative Art FYP",
+        "this_week_usd": 6.88,
+        "week_before_usd": 6.62,
+        "change_pct": 4.1
+       }
+      ]
+     },
+     {
+      "name": "Prof. Salma Matar",
+      "this_week_usd": 8.91,
+      "week_before_usd": 8.83,
+      "change_pct": 0.9,
+      "billed_usd": 2.9,
+      "own_account_usd": 6.01,
+      "teams": [
+       {
+        "name": "Matar Systems Project",
+        "this_week_usd": 2.55,
+        "week_before_usd": 2.48,
+        "change_pct": 2.4
+       },
+       {
+        "name": "Matar HCI Group",
+        "this_week_usd": 2.2,
+        "week_before_usd": 2.13,
+        "change_pct": 3.6
+       },
+       {
+        "name": "Matar Chatbot Group",
+        "this_week_usd": 4.16,
+        "week_before_usd": 4.22,
+        "change_pct": -1.4
+       }
+      ]
+     },
+     {
+      "name": "Prof. Nadine Ayoub",
+      "this_week_usd": 13.04,
+      "week_before_usd": 12.26,
+      "change_pct": 6.3,
+      "billed_usd": 13.04,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Ayoub Search FYP",
+        "this_week_usd": 8.54,
+        "week_before_usd": 7.38,
+        "change_pct": 15.7
+       },
+       {
+        "name": "Ayoub Security Project",
+        "this_week_usd": 3.31,
+        "week_before_usd": 3.63,
+        "change_pct": -8.8
+       },
+       {
+        "name": "Ayoub Graph ML Group",
+        "this_week_usd": 1.19,
+        "week_before_usd": 1.25,
+        "change_pct": -5.3
+       }
+      ]
+     },
+     {
+      "name": "Prof. Rania Khoury",
+      "this_week_usd": 0.0,
+      "week_before_usd": 0.0,
+      "change_pct": null,
+      "billed_usd": 0.0,
+      "own_account_usd": 0.0,
+      "teams": []
+     },
+     {
+      "name": "Prof. Joelle Hayek",
+      "this_week_usd": 11.13,
+      "week_before_usd": 10.95,
+      "change_pct": 1.6,
+      "billed_usd": 0.0,
+      "own_account_usd": 11.13,
+      "teams": [
+       {
+        "name": "Hayek Translation Group",
+        "this_week_usd": 1.95,
+        "week_before_usd": 2.12,
+        "change_pct": -7.8
+       },
+       {
+        "name": "Hayek Bioinformatics Group",
+        "this_week_usd": 2.18,
+        "week_before_usd": 2.07,
+        "change_pct": 5.1
+       },
+       {
+        "name": "Hayek Medical Imaging Project",
+        "this_week_usd": 7.0,
+        "week_before_usd": 6.76,
+        "change_pct": 3.5
+       }
+      ]
+     },
+     {
+      "name": "Prof. Wael Chamoun",
+      "this_week_usd": 20.97,
+      "week_before_usd": 19.95,
+      "change_pct": 5.1,
+      "billed_usd": 20.97,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Chamoun Search Lab",
+        "this_week_usd": 14.12,
+        "week_before_usd": 13.39,
+        "change_pct": 5.5
+       },
+       {
+        "name": "Chamoun Time Series Group",
+        "this_week_usd": 5.49,
+        "week_before_usd": 5.3,
+        "change_pct": 3.5
+       },
+       {
+        "name": "Chamoun Bioinformatics Project",
+        "this_week_usd": 1.35,
+        "week_before_usd": 1.25,
+        "change_pct": 8.0
+       }
+      ]
+     },
+     {
+      "name": "Prof. Anthony Sfeir",
+      "this_week_usd": 30.33,
+      "week_before_usd": 29.65,
+      "change_pct": 2.3,
+      "billed_usd": 2.38,
+      "own_account_usd": 27.95,
+      "teams": [
+       {
+        "name": "Sfeir RL Group",
+        "this_week_usd": 3.76,
+        "week_before_usd": 3.29,
+        "change_pct": 14.3
+       },
+       {
+        "name": "Sfeir Systems Lab",
+        "this_week_usd": 13.37,
+        "week_before_usd": 12.64,
+        "change_pct": 5.8
+       },
+       {
+        "name": "Sfeir Medical Imaging FYP",
+        "this_week_usd": 13.2,
+        "week_before_usd": 13.72,
+        "change_pct": -3.8
+       }
+      ]
+     },
+     {
+      "name": "Prof. Ralph Sabbagh",
+      "this_week_usd": 84.59,
+      "week_before_usd": 84.5,
+      "change_pct": 0.1,
+      "billed_usd": 84.59,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Sabbagh Graph ML FYP",
+        "this_week_usd": 38.65,
+        "week_before_usd": 39.25,
+        "change_pct": -1.5
+       },
+       {
+        "name": "Sabbagh Chatbot Lab",
+        "this_week_usd": 8.65,
+        "week_before_usd": 8.62,
+        "change_pct": 0.3
+       },
+       {
+        "name": "Sabbagh Generative Art FYP",
+        "this_week_usd": 20.54,
+        "week_before_usd": 20.39,
+        "change_pct": 0.8
+       },
+       {
+        "name": "Sabbagh Graph ML Project",
+        "this_week_usd": 16.75,
+        "week_before_usd": 16.24,
+        "change_pct": 3.1
+       }
+      ]
+     },
+     {
+      "name": "Prof. Wael Najjar",
+      "this_week_usd": 19.62,
+      "week_before_usd": 18.93,
+      "change_pct": 3.6,
+      "billed_usd": 19.62,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Najjar Speech FYP",
+        "this_week_usd": 2.94,
+        "week_before_usd": 2.96,
+        "change_pct": -0.5
+       },
+       {
+        "name": "Najjar Time Series Project",
+        "this_week_usd": 1.01,
+        "week_before_usd": 1.06,
+        "change_pct": -5.1
+       },
+       {
+        "name": "Najjar Systems Group",
+        "this_week_usd": 15.67,
+        "week_before_usd": 14.91,
+        "change_pct": 5.1
+       }
+      ]
+     },
+     {
+      "name": "Prof. Hala Issa",
+      "this_week_usd": 29.7,
+      "week_before_usd": 29.78,
+      "change_pct": -0.3,
+      "billed_usd": 29.7,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Issa Vision Project",
+        "this_week_usd": 12.14,
+        "week_before_usd": 11.18,
+        "change_pct": 8.5
+       },
+       {
+        "name": "Issa Edge AI Group",
+        "this_week_usd": 5.68,
+        "week_before_usd": 6.0,
+        "change_pct": -5.4
+       },
+       {
+        "name": "Issa Security FYP",
+        "this_week_usd": 11.88,
+        "week_before_usd": 12.59,
+        "change_pct": -5.6
+       }
+      ]
+     },
+     {
+      "name": "Prof. Mira Hajj",
+      "this_week_usd": 45.63,
+      "week_before_usd": 47.23,
+      "change_pct": -3.4,
+      "billed_usd": 45.63,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Hajj NLP FYP",
+        "this_week_usd": 1.14,
+        "week_before_usd": 1.12,
+        "change_pct": 2.0
+       },
+       {
+        "name": "Hajj Edge AI Lab",
+        "this_week_usd": 2.86,
+        "week_before_usd": 2.88,
+        "change_pct": -0.8
+       },
+       {
+        "name": "Hajj Speech Lab",
+        "this_week_usd": 8.04,
+        "week_before_usd": 8.07,
+        "change_pct": -0.4
+       },
+       {
+        "name": "Hajj Generative Art Group",
+        "this_week_usd": 33.58,
+        "week_before_usd": 35.16,
+        "change_pct": -4.5
+       }
+      ]
+     },
+     {
+      "name": "Prof. Walid Jaber",
+      "this_week_usd": 41.68,
+      "week_before_usd": 42.48,
+      "change_pct": -1.9,
+      "billed_usd": 0.0,
+      "own_account_usd": 41.68,
+      "teams": [
+       {
+        "name": "Jaber Recommender Group",
+        "this_week_usd": 11.5,
+        "week_before_usd": 11.97,
+        "change_pct": -4.0
+       },
+       {
+        "name": "Jaber Recommender Lab",
+        "this_week_usd": 17.75,
+        "week_before_usd": 18.55,
+        "change_pct": -4.3
+       },
+       {
+        "name": "Jaber Time Series FYP",
+        "this_week_usd": 12.43,
+        "week_before_usd": 11.96,
+        "change_pct": 3.9
+       }
+      ]
+     },
+     {
+      "name": "Prof. Nadine Harb",
+      "this_week_usd": 21.51,
+      "week_before_usd": 19.74,
+      "change_pct": 9.0,
+      "billed_usd": 21.51,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Harb Robotics Group",
+        "this_week_usd": 16.08,
+        "week_before_usd": 14.09,
+        "change_pct": 14.1
+       },
+       {
+        "name": "Harb HCI Project",
+        "this_week_usd": 5.43,
+        "week_before_usd": 5.65,
+        "change_pct": -3.8
+       }
+      ]
+     },
+     {
+      "name": "Prof. Georges Akl",
+      "this_week_usd": 63.74,
+      "week_before_usd": 61.25,
+      "change_pct": 4.1,
+      "billed_usd": 63.74,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Akl Chatbot Group",
+        "this_week_usd": 25.55,
+        "week_before_usd": 22.88,
+        "change_pct": 11.6
+       },
+       {
+        "name": "Akl RL Lab",
+        "this_week_usd": 11.72,
+        "week_before_usd": 12.11,
+        "change_pct": -3.2
+       },
+       {
+        "name": "Akl Vision Project",
+        "this_week_usd": 9.51,
+        "week_before_usd": 9.39,
+        "change_pct": 1.4
+       },
+       {
+        "name": "Akl Time Series Group",
+        "this_week_usd": 16.96,
+        "week_before_usd": 16.87,
+        "change_pct": 0.5
+       }
+      ]
+     },
+     {
+      "name": "Prof. Elie Haddad",
+      "this_week_usd": 32.26,
+      "week_before_usd": 32.14,
+      "change_pct": 0.4,
+      "billed_usd": 32.26,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Haddad Fintech Lab",
+        "this_week_usd": 9.47,
+        "week_before_usd": 8.21,
+        "change_pct": 15.3
+       },
+       {
+        "name": "Haddad Medical Imaging FYP",
+        "this_week_usd": 5.33,
+        "week_before_usd": 5.37,
+        "change_pct": -0.7
+       },
+       {
+        "name": "Haddad NLP Group",
+        "this_week_usd": 17.46,
+        "week_before_usd": 18.55,
+        "change_pct": -5.9
+       }
+      ]
+     },
+     {
+      "name": "Prof. Nadine Khalil",
+      "this_week_usd": 36.85,
+      "week_before_usd": 34.9,
+      "change_pct": 5.6,
+      "billed_usd": 36.85,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Khalil Robotics Project",
+        "this_week_usd": 28.59,
+        "week_before_usd": 26.39,
+        "change_pct": 8.3
+       },
+       {
+        "name": "Khalil Time Series Project",
+        "this_week_usd": 0.7,
+        "week_before_usd": 0.6,
+        "change_pct": 16.1
+       },
+       {
+        "name": "Khalil Medical Imaging FYP",
+        "this_week_usd": 7.56,
+        "week_before_usd": 7.91,
+        "change_pct": -4.4
+       }
+      ]
+     },
+     {
+      "name": "Prof. Hadi Kassab",
+      "this_week_usd": 86.74,
+      "week_before_usd": 36.44,
+      "change_pct": 138.0,
+      "billed_usd": 86.74,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Kassab HCI Lab",
+        "this_week_usd": 39.98,
+        "week_before_usd": 16.06,
+        "change_pct": 148.9
+       },
+       {
+        "name": "Kassab Search Group",
+        "this_week_usd": 44.77,
+        "week_before_usd": 18.48,
+        "change_pct": 142.3
+       },
+       {
+        "name": "Kassab Autonomous Driving FYP",
+        "this_week_usd": 1.99,
+        "week_before_usd": 1.9,
+        "change_pct": 4.5
+       }
+      ]
+     },
+     {
+      "name": "Prof. Wael Khalil",
+      "this_week_usd": 27.27,
+      "week_before_usd": 27.88,
+      "change_pct": -2.2,
+      "billed_usd": 27.27,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Khalil RL FYP",
+        "this_week_usd": 22.05,
+        "week_before_usd": 22.52,
+        "change_pct": -2.1
+       },
+       {
+        "name": "Khalil Fintech FYP",
+        "this_week_usd": 5.22,
+        "week_before_usd": 5.36,
+        "change_pct": -2.6
+       }
+      ]
+     },
+     {
+      "name": "Prof. Ziad Frem",
+      "this_week_usd": 53.03,
+      "week_before_usd": 48.44,
+      "change_pct": 9.5,
+      "billed_usd": 27.56,
+      "own_account_usd": 25.48,
+      "teams": [
+       {
+        "name": "Frem Autonomous Driving FYP",
+        "this_week_usd": 36.39,
+        "week_before_usd": 31.91,
+        "change_pct": 14.0
+       },
+       {
+        "name": "Frem Recommender Project",
+        "this_week_usd": 1.79,
+        "week_before_usd": 2.14,
+        "change_pct": -16.3
+       },
+       {
+        "name": "Frem Recommender FYP",
+        "this_week_usd": 14.85,
+        "week_before_usd": 14.39,
+        "change_pct": 3.2
+       }
+      ]
+     },
+     {
+      "name": "Prof. Hadi Ayoub",
+      "this_week_usd": 62.42,
+      "week_before_usd": 43.73,
+      "change_pct": 42.7,
+      "billed_usd": 62.42,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Ayoub Generative Art Project",
+        "this_week_usd": 33.96,
+        "week_before_usd": 14.04,
+        "change_pct": 141.9
+       },
+       {
+        "name": "Ayoub Generative Art FYP",
+        "this_week_usd": 27.05,
+        "week_before_usd": 28.26,
+        "change_pct": -4.3
+       },
+       {
+        "name": "Ayoub Medical Imaging FYP",
+        "this_week_usd": 0.26,
+        "week_before_usd": 0.27,
+        "change_pct": -4.2
+       },
+       {
+        "name": "Ayoub Time Series Project",
+        "this_week_usd": 1.15,
+        "week_before_usd": 1.17,
+        "change_pct": -1.5
+       }
+      ]
+     },
+     {
+      "name": "Prof. Maher Issa",
+      "this_week_usd": 21.83,
+      "week_before_usd": 22.51,
+      "change_pct": -3.0,
+      "billed_usd": 21.83,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Issa HCI Project",
+        "this_week_usd": 4.48,
+        "week_before_usd": 4.71,
+        "change_pct": -5.0
+       },
+       {
+        "name": "Issa Time Series Group",
+        "this_week_usd": 11.7,
+        "week_before_usd": 12.03,
+        "change_pct": -2.7
+       },
+       {
+        "name": "Issa Autonomous Driving Lab",
+        "this_week_usd": 5.65,
+        "week_before_usd": 5.77,
+        "change_pct": -2.1
+       }
+      ]
+     },
+     {
+      "name": "Prof. Yara Yammine",
+      "this_week_usd": 49.47,
+      "week_before_usd": 50.68,
+      "change_pct": -2.4,
+      "billed_usd": 49.47,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Yammine Graph ML Lab",
+        "this_week_usd": 14.71,
+        "week_before_usd": 15.31,
+        "change_pct": -3.9
+       },
+       {
+        "name": "Yammine NLP Project",
+        "this_week_usd": 8.63,
+        "week_before_usd": 8.07,
+        "change_pct": 6.9
+       },
+       {
+        "name": "Yammine Generative Art Lab",
+        "this_week_usd": 26.13,
+        "week_before_usd": 27.29,
+        "change_pct": -4.3
+       }
+      ]
+     },
+     {
+      "name": "Prof. Dima Hamdan",
+      "this_week_usd": 9.98,
+      "week_before_usd": 9.73,
+      "change_pct": 2.6,
+      "billed_usd": 4.22,
+      "own_account_usd": 5.76,
+      "teams": [
+       {
+        "name": "Hamdan Time Series FYP",
+        "this_week_usd": 6.39,
+        "week_before_usd": 6.29,
+        "change_pct": 1.7
+       },
+       {
+        "name": "Hamdan Generative Art Project",
+        "this_week_usd": 2.69,
+        "week_before_usd": 2.64,
+        "change_pct": 1.9
+       },
+       {
+        "name": "Hamdan Time Series Group",
+        "this_week_usd": 0.9,
+        "week_before_usd": 0.8,
+        "change_pct": 12.4
+       }
+      ]
+     },
+     {
+      "name": "Prof. Test",
+      "this_week_usd": 105.92,
+      "week_before_usd": 53.84,
+      "change_pct": 96.7,
+      "billed_usd": 105.92,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Test Vision Lab",
+        "this_week_usd": 39.7,
+        "week_before_usd": 16.14,
+        "change_pct": 146.0
+       },
+       {
+        "name": "Test Robotics Group",
+        "this_week_usd": 6.37,
+        "week_before_usd": 6.96,
+        "change_pct": -8.5
+       },
+       {
+        "name": "Test NLP FYP",
+        "this_week_usd": 50.84,
+        "week_before_usd": 20.96,
+        "change_pct": 142.6
+       },
+       {
+        "name": "Test Speech Project",
+        "this_week_usd": 9.0,
+        "week_before_usd": 9.78,
+        "change_pct": -7.9
+       }
+      ]
+     },
+     {
+      "name": "Prof. Reem Karam",
+      "this_week_usd": 49.07,
+      "week_before_usd": 52.9,
+      "change_pct": -7.2,
+      "billed_usd": 49.07,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Karam Speech Group",
+        "this_week_usd": 3.68,
+        "week_before_usd": 3.52,
+        "change_pct": 4.5
+       },
+       {
+        "name": "Karam Systems Lab",
+        "this_week_usd": 11.15,
+        "week_before_usd": 10.19,
+        "change_pct": 9.4
+       },
+       {
+        "name": "Karam Robotics Project",
+        "this_week_usd": 34.25,
+        "week_before_usd": 39.19,
+        "change_pct": -12.6
+       }
+      ]
+     }
+    ]
+   },
+   "text": "Last week, from 2026-11-16 to 2026-11-22, the total spending rose by 13.5% to $1,312.10, compared to $1,155.53 the previous week. The highest spender was Prof. Hadi Kassab, with spending of $86.74, which increased by 138.0%. Prof. Bassel Issa also saw a significant rise in spending, increasing by 94.4% to $71.84.",
+   "label": "bad_wrong_highest",
+   "expect": {
+    "accuracy": "low"
+   },
+   "why": "names Kassab as highest; Prof. Test spent more"
+  },
+  {
+   "id": "bad_wrong_highest:department:Computer Science:2026-11-23:r1",
+   "kind": "summary_department",
+   "facts": {
+    "week": {
+     "from": "2026-11-23",
+     "to": "2026-11-29"
+    },
+    "total": {
+     "this_week_usd": 1477.86,
+     "week_before_usd": 1312.1,
+     "change_pct": 12.6
+    },
+    "professors": [
+     {
+      "name": "Prof. Hassan Matar",
+      "this_week_usd": 57.01,
+      "week_before_usd": 57.13,
+      "change_pct": -0.2,
+      "billed_usd": 57.01,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Matar Time Series Project",
+        "this_week_usd": 33.34,
+        "week_before_usd": 34.55,
+        "change_pct": -3.5
+       },
+       {
+        "name": "Matar Chatbot Project",
+        "this_week_usd": 17.09,
+        "week_before_usd": 16.44,
+        "change_pct": 3.9
+       },
+       {
+        "name": "Matar Recommender Group",
+        "this_week_usd": 6.58,
+        "week_before_usd": 6.15,
+        "change_pct": 7.1
+       }
+      ]
+     },
+     {
+      "name": "Prof. Karim Nassar",
+      "this_week_usd": 50.0,
+      "week_before_usd": 0.0,
+      "change_pct": null,
+      "billed_usd": 50.0,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "FYP Team 2",
+        "this_week_usd": 50.0,
+        "week_before_usd": 0.0,
+        "change_pct": null
+       }
+      ]
+     },
+     {
+      "name": "Prof. Joelle Fakhoury",
+      "this_week_usd": 48.45,
+      "week_before_usd": 49.02,
+      "change_pct": -1.2,
+      "billed_usd": 48.45,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Fakhoury Robotics FYP",
+        "this_week_usd": 38.09,
+        "week_before_usd": 38.09,
+        "change_pct": 0.0
+       },
+       {
+        "name": "Fakhoury Systems FYP",
+        "this_week_usd": 3.9,
+        "week_before_usd": 4.49,
+        "change_pct": -13.1
+       },
+       {
+        "name": "Fakhoury Robotics Group",
+        "this_week_usd": 3.65,
+        "week_before_usd": 3.96,
+        "change_pct": -7.8
+       },
+       {
+        "name": "Fakhoury Fintech Lab",
+        "this_week_usd": 2.8,
+        "week_before_usd": 2.48,
+        "change_pct": 13.0
+       }
+      ]
+     },
+     {
+      "name": "Prof. Elie Frem",
+      "this_week_usd": 69.76,
+      "week_before_usd": 68.36,
+      "change_pct": 2.0,
+      "billed_usd": 69.76,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Frem Translation FYP",
+        "this_week_usd": 55.06,
+        "week_before_usd": 54.85,
+        "change_pct": 0.4
+       },
+       {
+        "name": "Frem Speech Group",
+        "this_week_usd": 3.92,
+        "week_before_usd": 3.9,
+        "change_pct": 0.4
+       },
+       {
+        "name": "Frem Time Series Lab",
+        "this_week_usd": 7.05,
+        "week_before_usd": 6.34,
+        "change_pct": 11.2
+       },
+       {
+        "name": "Frem Chatbot FYP",
+        "this_week_usd": 3.73,
+        "week_before_usd": 3.27,
+        "change_pct": 14.1
+       }
+      ]
+     },
+     {
+      "name": "Prof. Joe Hajj",
+      "this_week_usd": 47.11,
+      "week_before_usd": 50.78,
+      "change_pct": -7.2,
+      "billed_usd": 47.11,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Hajj Chatbot Group",
+        "this_week_usd": 2.99,
+        "week_before_usd": 2.92,
+        "change_pct": 2.1
+       },
+       {
+        "name": "Hajj RL Lab",
+        "this_week_usd": 16.88,
+        "week_before_usd": 20.34,
+        "change_pct": -17.0
+       },
+       {
+        "name": "Hajj Robotics Lab",
+        "this_week_usd": 13.28,
+        "week_before_usd": 13.31,
+        "change_pct": -0.2
+       },
+       {
+        "name": "Hajj NLP Group",
+        "this_week_usd": 6.97,
+        "week_before_usd": 7.25,
+        "change_pct": -3.8
+       },
+       {
+        "name": "Hajj Generative Art Lab",
+        "this_week_usd": 7.0,
+        "week_before_usd": 6.96,
+        "change_pct": 0.5
+       }
+      ]
+     },
+     {
+      "name": "Prof. Joe Khalil",
+      "this_week_usd": 48.44,
+      "week_before_usd": 45.84,
+      "change_pct": 5.7,
+      "billed_usd": 48.44,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Khalil Security Project",
+        "this_week_usd": 16.35,
+        "week_before_usd": 14.45,
+        "change_pct": 13.2
+       },
+       {
+        "name": "Khalil Edge AI FYP",
+        "this_week_usd": 30.81,
+        "week_before_usd": 30.03,
+        "change_pct": 2.6
+       },
+       {
+        "name": "Khalil Speech Project",
+        "this_week_usd": 1.28,
+        "week_before_usd": 1.36,
+        "change_pct": -5.7
+       }
+      ]
+     },
+     {
+      "name": "Prof. Tala Baz",
+      "this_week_usd": 20.77,
+      "week_before_usd": 22.18,
+      "change_pct": -6.3,
+      "billed_usd": 20.77,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Baz Fintech Lab",
+        "this_week_usd": 10.37,
+        "week_before_usd": 10.69,
+        "change_pct": -3.0
+       },
+       {
+        "name": "Baz Generative Art Group",
+        "this_week_usd": 10.4,
+        "week_before_usd": 11.49,
+        "change_pct": -9.4
+       }
+      ]
+     },
+     {
+      "name": "Prof. Nour Kfoury",
+      "this_week_usd": 13.98,
+      "week_before_usd": 12.54,
+      "change_pct": 11.5,
+      "billed_usd": 13.98,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Kfoury Generative Art Group",
+        "this_week_usd": 3.66,
+        "week_before_usd": 3.27,
+        "change_pct": 12.2
+       },
+       {
+        "name": "Kfoury Edge AI Group",
+        "this_week_usd": 4.41,
+        "week_before_usd": 4.21,
+        "change_pct": 4.6
+       },
+       {
+        "name": "Kfoury Robotics Project",
+        "this_week_usd": 5.91,
+        "week_before_usd": 5.06,
+        "change_pct": 16.7
+       }
+      ]
+     },
+     {
+      "name": "Prof. Bassel Issa",
+      "this_week_usd": 86.43,
+      "week_before_usd": 71.84,
+      "change_pct": 20.3,
+      "billed_usd": 86.43,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Issa Generative Art Lab",
+        "this_week_usd": 2.03,
+        "week_before_usd": 1.9,
+        "change_pct": 6.4
+       },
+       {
+        "name": "Issa Medical Imaging Lab",
+        "this_week_usd": 2.84,
+        "week_before_usd": 1.04,
+        "change_pct": 173.2
+       },
+       {
+        "name": "Issa Medical Imaging Group",
+        "this_week_usd": 12.22,
+        "week_before_usd": 12.17,
+        "change_pct": 0.4
+       },
+       {
+        "name": "Issa Robotics FYP",
+        "this_week_usd": 69.33,
+        "week_before_usd": 56.72,
+        "change_pct": 22.2
+       }
+      ]
+     },
+     {
+      "name": "Prof. Zeina Karam",
+      "this_week_usd": 8.33,
+      "week_before_usd": 8.72,
+      "change_pct": -4.5,
+      "billed_usd": 8.33,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Karam Vision Lab",
+        "this_week_usd": 0.42,
+        "week_before_usd": 0.42,
+        "change_pct": -0.7
+       },
+       {
+        "name": "Karam Security Group",
+        "this_week_usd": 1.56,
+        "week_before_usd": 1.42,
+        "change_pct": 9.9
+       },
+       {
+        "name": "Karam Generative Art FYP",
+        "this_week_usd": 6.35,
+        "week_before_usd": 6.88,
+        "change_pct": -7.8
+       }
+      ]
+     },
+     {
+      "name": "Prof. Salma Matar",
+      "this_week_usd": 8.79,
+      "week_before_usd": 8.91,
+      "change_pct": -1.4,
+      "billed_usd": 2.87,
+      "own_account_usd": 5.92,
+      "teams": [
+       {
+        "name": "Matar Systems Project",
+        "this_week_usd": 2.24,
+        "week_before_usd": 2.55,
+        "change_pct": -12.1
+       },
+       {
+        "name": "Matar HCI Group",
+        "this_week_usd": 2.34,
+        "week_before_usd": 2.2,
+        "change_pct": 6.3
+       },
+       {
+        "name": "Matar Chatbot Group",
+        "this_week_usd": 4.21,
+        "week_before_usd": 4.16,
+        "change_pct": 1.1
+       }
+      ]
+     },
+     {
+      "name": "Prof. Nadine Ayoub",
+      "this_week_usd": 11.67,
+      "week_before_usd": 13.04,
+      "change_pct": -10.5,
+      "billed_usd": 11.67,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Ayoub Search FYP",
+        "this_week_usd": 6.97,
+        "week_before_usd": 8.54,
+        "change_pct": -18.4
+       },
+       {
+        "name": "Ayoub Security Project",
+        "this_week_usd": 3.48,
+        "week_before_usd": 3.31,
+        "change_pct": 5.1
+       },
+       {
+        "name": "Ayoub Graph ML Group",
+        "this_week_usd": 1.22,
+        "week_before_usd": 1.19,
+        "change_pct": 3.2
+       }
+      ]
+     },
+     {
+      "name": "Prof. Rania Khoury",
+      "this_week_usd": 60.0,
+      "week_before_usd": 0.0,
+      "change_pct": null,
+      "billed_usd": 40.0,
+      "own_account_usd": 20.0,
+      "teams": [
+       {
+        "name": "Research Lab",
+        "this_week_usd": 60.0,
+        "week_before_usd": 0.0,
+        "change_pct": null
+       }
+      ]
+     },
+     {
+      "name": "Prof. Joelle Hayek",
+      "this_week_usd": 11.72,
+      "week_before_usd": 11.13,
+      "change_pct": 5.3,
+      "billed_usd": 0.0,
+      "own_account_usd": 11.72,
+      "teams": [
+       {
+        "name": "Hayek Translation Group",
+        "this_week_usd": 1.99,
+        "week_before_usd": 1.95,
+        "change_pct": 1.8
+       },
+       {
+        "name": "Hayek Bioinformatics Group",
+        "this_week_usd": 2.31,
+        "week_before_usd": 2.18,
+        "change_pct": 6.3
+       },
+       {
+        "name": "Hayek Medical Imaging Project",
+        "this_week_usd": 7.42,
+        "week_before_usd": 7.0,
+        "change_pct": 6.0
+       }
+      ]
+     },
+     {
+      "name": "Prof. Wael Chamoun",
+      "this_week_usd": 20.51,
+      "week_before_usd": 20.97,
+      "change_pct": -2.2,
+      "billed_usd": 20.51,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Chamoun Search Lab",
+        "this_week_usd": 14.31,
+        "week_before_usd": 14.12,
+        "change_pct": 1.3
+       },
+       {
+        "name": "Chamoun Time Series Group",
+        "this_week_usd": 4.91,
+        "week_before_usd": 5.49,
+        "change_pct": -10.5
+       },
+       {
+        "name": "Chamoun Bioinformatics Project",
+        "this_week_usd": 1.28,
+        "week_before_usd": 1.35,
+        "change_pct": -5.2
+       }
+      ]
+     },
+     {
+      "name": "Prof. Anthony Sfeir",
+      "this_week_usd": 31.09,
+      "week_before_usd": 30.33,
+      "change_pct": 2.5,
+      "billed_usd": 2.51,
+      "own_account_usd": 28.58,
+      "teams": [
+       {
+        "name": "Sfeir RL Group",
+        "this_week_usd": 3.74,
+        "week_before_usd": 3.76,
+        "change_pct": -0.4
+       },
+       {
+        "name": "Sfeir Systems Lab",
+        "this_week_usd": 14.07,
+        "week_before_usd": 13.37,
+        "change_pct": 5.3
+       },
+       {
+        "name": "Sfeir Medical Imaging FYP",
+        "this_week_usd": 13.27,
+        "week_before_usd": 13.2,
+        "change_pct": 0.5
+       }
+      ]
+     },
+     {
+      "name": "Prof. Ralph Sabbagh",
+      "this_week_usd": 81.59,
+      "week_before_usd": 84.59,
+      "change_pct": -3.5,
+      "billed_usd": 81.59,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Sabbagh Graph ML FYP",
+        "this_week_usd": 34.21,
+        "week_before_usd": 38.65,
+        "change_pct": -11.5
+       },
+       {
+        "name": "Sabbagh Chatbot Lab",
+        "this_week_usd": 8.12,
+        "week_before_usd": 8.65,
+        "change_pct": -6.2
+       },
+       {
+        "name": "Sabbagh Generative Art FYP",
+        "this_week_usd": 20.37,
+        "week_before_usd": 20.54,
+        "change_pct": -0.8
+       },
+       {
+        "name": "Sabbagh Graph ML Project",
+        "this_week_usd": 18.9,
+        "week_before_usd": 16.75,
+        "change_pct": 12.8
+       }
+      ]
+     },
+     {
+      "name": "Prof. Wael Najjar",
+      "this_week_usd": 19.11,
+      "week_before_usd": 19.62,
+      "change_pct": -2.6,
+      "billed_usd": 19.11,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Najjar Speech FYP",
+        "this_week_usd": 2.61,
+        "week_before_usd": 2.94,
+        "change_pct": -11.2
+       },
+       {
+        "name": "Najjar Time Series Project",
+        "this_week_usd": 1.09,
+        "week_before_usd": 1.01,
+        "change_pct": 8.3
+       },
+       {
+        "name": "Najjar Systems Group",
+        "this_week_usd": 15.41,
+        "week_before_usd": 15.67,
+        "change_pct": -1.6
+       }
+      ]
+     },
+     {
+      "name": "Prof. Hala Issa",
+      "this_week_usd": 29.57,
+      "week_before_usd": 29.7,
+      "change_pct": -0.4,
+      "billed_usd": 29.57,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Issa Vision Project",
+        "this_week_usd": 11.93,
+        "week_before_usd": 12.14,
+        "change_pct": -1.7
+       },
+       {
+        "name": "Issa Edge AI Group",
+        "this_week_usd": 5.94,
+        "week_before_usd": 5.68,
+        "change_pct": 4.7
+       },
+       {
+        "name": "Issa Security FYP",
+        "this_week_usd": 11.7,
+        "week_before_usd": 11.88,
+        "change_pct": -1.6
+       }
+      ]
+     },
+     {
+      "name": "Prof. Mira Hajj",
+      "this_week_usd": 42.54,
+      "week_before_usd": 45.63,
+      "change_pct": -6.8,
+      "billed_usd": 42.54,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Hajj NLP FYP",
+        "this_week_usd": 1.11,
+        "week_before_usd": 1.14,
+        "change_pct": -3.4
+       },
+       {
+        "name": "Hajj Edge AI Lab",
+        "this_week_usd": 2.84,
+        "week_before_usd": 2.86,
+        "change_pct": -0.8
+       },
+       {
+        "name": "Hajj Speech Lab",
+        "this_week_usd": 8.99,
+        "week_before_usd": 8.04,
+        "change_pct": 11.8
+       },
+       {
+        "name": "Hajj Generative Art Group",
+        "this_week_usd": 29.61,
+        "week_before_usd": 33.58,
+        "change_pct": -11.8
+       }
+      ]
+     },
+     {
+      "name": "Prof. Walid Jaber",
+      "this_week_usd": 41.09,
+      "week_before_usd": 41.68,
+      "change_pct": -1.4,
+      "billed_usd": 0.0,
+      "own_account_usd": 41.09,
+      "teams": [
+       {
+        "name": "Jaber Recommender Group",
+        "this_week_usd": 11.15,
+        "week_before_usd": 11.5,
+        "change_pct": -3.0
+       },
+       {
+        "name": "Jaber Recommender Lab",
+        "this_week_usd": 16.84,
+        "week_before_usd": 17.75,
+        "change_pct": -5.1
+       },
+       {
+        "name": "Jaber Time Series FYP",
+        "this_week_usd": 13.1,
+        "week_before_usd": 12.43,
+        "change_pct": 5.4
+       }
+      ]
+     },
+     {
+      "name": "Prof. Nadine Harb",
+      "this_week_usd": 19.47,
+      "week_before_usd": 21.51,
+      "change_pct": -9.5,
+      "billed_usd": 19.47,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Harb Robotics Group",
+        "this_week_usd": 14.18,
+        "week_before_usd": 16.08,
+        "change_pct": -11.8
+       },
+       {
+        "name": "Harb HCI Project",
+        "this_week_usd": 5.29,
+        "week_before_usd": 5.43,
+        "change_pct": -2.6
+       }
+      ]
+     },
+     {
+      "name": "Prof. Georges Akl",
+      "this_week_usd": 77.99,
+      "week_before_usd": 63.74,
+      "change_pct": 22.4,
+      "billed_usd": 77.99,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Akl Chatbot Group",
+        "this_week_usd": 25.67,
+        "week_before_usd": 25.55,
+        "change_pct": 0.5
+       },
+       {
+        "name": "Akl RL Lab",
+        "this_week_usd": 12.09,
+        "week_before_usd": 11.72,
+        "change_pct": 3.2
+       },
+       {
+        "name": "Akl Vision Project",
+        "this_week_usd": 9.87,
+        "week_before_usd": 9.51,
+        "change_pct": 3.8
+       },
+       {
+        "name": "Akl Time Series Group",
+        "this_week_usd": 30.36,
+        "week_before_usd": 16.96,
+        "change_pct": 79.0
+       }
+      ]
+     },
+     {
+      "name": "Prof. Elie Haddad",
+      "this_week_usd": 29.75,
+      "week_before_usd": 32.26,
+      "change_pct": -7.8,
+      "billed_usd": 29.75,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Haddad Fintech Lab",
+        "this_week_usd": 7.85,
+        "week_before_usd": 9.47,
+        "change_pct": -17.2
+       },
+       {
+        "name": "Haddad Medical Imaging FYP",
+        "this_week_usd": 5.91,
+        "week_before_usd": 5.33,
+        "change_pct": 10.9
+       },
+       {
+        "name": "Haddad NLP Group",
+        "this_week_usd": 15.99,
+        "week_before_usd": 17.46,
+        "change_pct": -8.4
+       }
+      ]
+     },
+     {
+      "name": "Prof. Nadine Khalil",
+      "this_week_usd": 34.47,
+      "week_before_usd": 36.85,
+      "change_pct": -6.4,
+      "billed_usd": 34.47,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Khalil Robotics Project",
+        "this_week_usd": 25.71,
+        "week_before_usd": 28.59,
+        "change_pct": -10.1
+       },
+       {
+        "name": "Khalil Time Series Project",
+        "this_week_usd": 0.68,
+        "week_before_usd": 0.7,
+        "change_pct": -2.9
+       },
+       {
+        "name": "Khalil Medical Imaging FYP",
+        "this_week_usd": 8.09,
+        "week_before_usd": 7.56,
+        "change_pct": 7.0
+       }
+      ]
+     },
+     {
+      "name": "Prof. Hadi Kassab",
+      "this_week_usd": 106.84,
+      "week_before_usd": 86.74,
+      "change_pct": 23.2,
+      "billed_usd": 106.84,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Kassab HCI Lab",
+        "this_week_usd": 49.21,
+        "week_before_usd": 39.98,
+        "change_pct": 23.1
+       },
+       {
+        "name": "Kassab Search Group",
+        "this_week_usd": 55.74,
+        "week_before_usd": 44.77,
+        "change_pct": 24.5
+       },
+       {
+        "name": "Kassab Autonomous Driving FYP",
+        "this_week_usd": 1.89,
+        "week_before_usd": 1.99,
+        "change_pct": -4.9
+       }
+      ]
+     },
+     {
+      "name": "Prof. Wael Khalil",
+      "this_week_usd": 24.8,
+      "week_before_usd": 27.27,
+      "change_pct": -9.1,
+      "billed_usd": 24.8,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Khalil RL FYP",
+        "this_week_usd": 19.79,
+        "week_before_usd": 22.05,
+        "change_pct": -10.2
+       },
+       {
+        "name": "Khalil Fintech FYP",
+        "this_week_usd": 5.01,
+        "week_before_usd": 5.22,
+        "change_pct": -4.2
+       }
+      ]
+     },
+     {
+      "name": "Prof. Ziad Frem",
+      "this_week_usd": 46.98,
+      "week_before_usd": 53.03,
+      "change_pct": -11.4,
+      "billed_usd": 22.33,
+      "own_account_usd": 24.65,
+      "teams": [
+       {
+        "name": "Frem Autonomous Driving FYP",
+        "this_week_usd": 31.09,
+        "week_before_usd": 36.39,
+        "change_pct": -14.6
+       },
+       {
+        "name": "Frem Recommender Project",
+        "this_week_usd": 2.09,
+        "week_before_usd": 1.79,
+        "change_pct": 16.4
+       },
+       {
+        "name": "Frem Recommender FYP",
+        "this_week_usd": 13.8,
+        "week_before_usd": 14.85,
+        "change_pct": -7.1
+       }
+      ]
+     },
+     {
+      "name": "Prof. Hadi Ayoub",
+      "this_week_usd": 71.54,
+      "week_before_usd": 62.42,
+      "change_pct": 14.6,
+      "billed_usd": 71.54,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Ayoub Generative Art Project",
+        "this_week_usd": 41.68,
+        "week_before_usd": 33.96,
+        "change_pct": 22.7
+       },
+       {
+        "name": "Ayoub Generative Art FYP",
+        "this_week_usd": 28.56,
+        "week_before_usd": 27.05,
+        "change_pct": 5.6
+       },
+       {
+        "name": "Ayoub Medical Imaging FYP",
+        "this_week_usd": 0.26,
+        "week_before_usd": 0.26,
+        "change_pct": 0.5
+       },
+       {
+        "name": "Ayoub Time Series Project",
+        "this_week_usd": 1.05,
+        "week_before_usd": 1.15,
+        "change_pct": -9.1
+       }
+      ]
+     },
+     {
+      "name": "Prof. Maher Issa",
+      "this_week_usd": 22.85,
+      "week_before_usd": 21.83,
+      "change_pct": 4.7,
+      "billed_usd": 22.85,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Issa HCI Project",
+        "this_week_usd": 4.34,
+        "week_before_usd": 4.48,
+        "change_pct": -3.1
+       },
+       {
+        "name": "Issa Time Series Group",
+        "this_week_usd": 12.17,
+        "week_before_usd": 11.7,
+        "change_pct": 3.9
+       },
+       {
+        "name": "Issa Autonomous Driving Lab",
+        "this_week_usd": 6.34,
+        "week_before_usd": 5.65,
+        "change_pct": 12.3
+       }
+      ]
+     },
+     {
+      "name": "Prof. Yara Yammine",
+      "this_week_usd": 51.59,
+      "week_before_usd": 49.47,
+      "change_pct": 4.3,
+      "billed_usd": 51.59,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Yammine Graph ML Lab",
+        "this_week_usd": 15.7,
+        "week_before_usd": 14.71,
+        "change_pct": 6.7
+       },
+       {
+        "name": "Yammine NLP Project",
+        "this_week_usd": 8.87,
+        "week_before_usd": 8.63,
+        "change_pct": 2.8
+       },
+       {
+        "name": "Yammine Generative Art Lab",
+        "this_week_usd": 27.02,
+        "week_before_usd": 26.13,
+        "change_pct": 3.4
+       }
+      ]
+     },
+     {
+      "name": "Prof. Dima Hamdan",
+      "this_week_usd": 9.86,
+      "week_before_usd": 9.98,
+      "change_pct": -1.2,
+      "billed_usd": 4.15,
+      "own_account_usd": 5.71,
+      "teams": [
+       {
+        "name": "Hamdan Time Series FYP",
+        "this_week_usd": 6.28,
+        "week_before_usd": 6.39,
+        "change_pct": -1.7
+       },
+       {
+        "name": "Hamdan Generative Art Project",
+        "this_week_usd": 2.65,
+        "week_before_usd": 2.69,
+        "change_pct": -1.4
+       },
+       {
+        "name": "Hamdan Time Series Group",
+        "this_week_usd": 0.92,
+        "week_before_usd": 0.9,
+        "change_pct": 2.6
+       }
+      ]
+     },
+     {
+      "name": "Prof. Test",
+      "this_week_usd": 127.55,
+      "week_before_usd": 105.92,
+      "change_pct": 20.4,
+      "billed_usd": 127.55,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Test Vision Lab",
+        "this_week_usd": 48.89,
+        "week_before_usd": 39.7,
+        "change_pct": 23.2
+       },
+       {
+        "name": "Test Robotics Group",
+        "this_week_usd": 6.1,
+        "week_before_usd": 6.37,
+        "change_pct": -4.3
+       },
+       {
+        "name": "Test NLP FYP",
+        "this_week_usd": 63.18,
+        "week_before_usd": 50.84,
+        "change_pct": 24.3
+       },
+       {
+        "name": "Test Speech Project",
+        "this_week_usd": 9.38,
+        "week_before_usd": 9.0,
+        "change_pct": 4.2
+       }
+      ]
+     },
+     {
+      "name": "Prof. Reem Karam",
+      "this_week_usd": 46.21,
+      "week_before_usd": 49.07,
+      "change_pct": -5.8,
+      "billed_usd": 46.21,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Karam Speech Group",
+        "this_week_usd": 3.81,
+        "week_before_usd": 3.68,
+        "change_pct": 3.6
+       },
+       {
+        "name": "Karam Systems Lab",
+        "this_week_usd": 11.53,
+        "week_before_usd": 11.15,
+        "change_pct": 3.5
+       },
+       {
+        "name": "Karam Robotics Project",
+        "this_week_usd": 30.87,
+        "week_before_usd": 34.25,
+        "change_pct": -9.9
+       }
+      ]
+     }
+    ]
+   },
+   "text": "Last week, total spending rose by 12.6% to $1,477.86, compared to $1,312.10 the week before. The highest spender was Prof. Hadi Kassab, with $106.84, an increase of 23.2%. Prof. Bassel Issa also saw significant spending, totaling $86.43, which rose by 20.3%.",
+   "label": "bad_wrong_highest",
+   "expect": {
+    "accuracy": "low"
+   },
+   "why": "names Kassab as highest; Prof. Test spent more"
+  },
+  {
+   "id": "bad_wrong_highest:department:Computer Science:2026-11-16:r2",
+   "kind": "summary_department",
+   "facts": {
+    "week": {
+     "from": "2026-11-16",
+     "to": "2026-11-22"
+    },
+    "total": {
+     "this_week_usd": 1312.1,
+     "week_before_usd": 1155.53,
+     "change_pct": 13.5
+    },
+    "professors": [
+     {
+      "name": "Prof. Hassan Matar",
+      "this_week_usd": 57.13,
+      "week_before_usd": 59.67,
+      "change_pct": -4.2,
+      "billed_usd": 57.13,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Matar Time Series Project",
+        "this_week_usd": 34.55,
+        "week_before_usd": 37.3,
+        "change_pct": -7.4
+       },
+       {
+        "name": "Matar Chatbot Project",
+        "this_week_usd": 16.44,
+        "week_before_usd": 16.51,
+        "change_pct": -0.4
+       },
+       {
+        "name": "Matar Recommender Group",
+        "this_week_usd": 6.15,
+        "week_before_usd": 5.86,
+        "change_pct": 4.9
+       }
+      ]
+     },
+     {
+      "name": "Prof. Karim Nassar",
+      "this_week_usd": 0.0,
+      "week_before_usd": 0.0,
+      "change_pct": null,
+      "billed_usd": 0.0,
+      "own_account_usd": 0.0,
+      "teams": []
+     },
+     {
+      "name": "Prof. Joelle Fakhoury",
+      "this_week_usd": 49.02,
+      "week_before_usd": 49.06,
+      "change_pct": -0.1,
+      "billed_usd": 49.02,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Fakhoury Robotics FYP",
+        "this_week_usd": 38.09,
+        "week_before_usd": 38.27,
+        "change_pct": -0.5
+       },
+       {
+        "name": "Fakhoury Systems FYP",
+        "this_week_usd": 4.49,
+        "week_before_usd": 4.61,
+        "change_pct": -2.6
+       },
+       {
+        "name": "Fakhoury Robotics Group",
+        "this_week_usd": 3.96,
+        "week_before_usd": 3.56,
+        "change_pct": 11.0
+       },
+       {
+        "name": "Fakhoury Fintech Lab",
+        "this_week_usd": 2.48,
+        "week_before_usd": 2.61,
+        "change_pct": -4.9
+       }
+      ]
+     },
+     {
+      "name": "Prof. Elie Frem",
+      "this_week_usd": 68.36,
+      "week_before_usd": 68.4,
+      "change_pct": -0.1,
+      "billed_usd": 68.36,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Frem Translation FYP",
+        "this_week_usd": 54.85,
+        "week_before_usd": 54.9,
+        "change_pct": -0.1
+       },
+       {
+        "name": "Frem Speech Group",
+        "this_week_usd": 3.9,
+        "week_before_usd": 3.83,
+        "change_pct": 1.9
+       },
+       {
+        "name": "Frem Time Series Lab",
+        "this_week_usd": 6.34,
+        "week_before_usd": 6.29,
+        "change_pct": 0.8
+       },
+       {
+        "name": "Frem Chatbot FYP",
+        "this_week_usd": 3.27,
+        "week_before_usd": 3.38,
+        "change_pct": -3.2
+       }
+      ]
+     },
+     {
+      "name": "Prof. Joe Hajj",
+      "this_week_usd": 50.78,
+      "week_before_usd": 48.32,
+      "change_pct": 5.1,
+      "billed_usd": 50.78,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Hajj Chatbot Group",
+        "this_week_usd": 2.92,
+        "week_before_usd": 2.92,
+        "change_pct": 0.2
+       },
+       {
+        "name": "Hajj RL Lab",
+        "this_week_usd": 20.34,
+        "week_before_usd": 18.32,
+        "change_pct": 11.0
+       },
+       {
+        "name": "Hajj Robotics Lab",
+        "this_week_usd": 13.31,
+        "week_before_usd": 14.31,
+        "change_pct": -7.0
+       },
+       {
+        "name": "Hajj NLP Group",
+        "this_week_usd": 7.25,
+        "week_before_usd": 6.4,
+        "change_pct": 13.2
+       },
+       {
+        "name": "Hajj Generative Art Lab",
+        "this_week_usd": 6.96,
+        "week_before_usd": 6.37,
+        "change_pct": 9.3
+       }
+      ]
+     },
+     {
+      "name": "Prof. Joe Khalil",
+      "this_week_usd": 45.84,
+      "week_before_usd": 51.46,
+      "change_pct": -10.9,
+      "billed_usd": 45.84,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Khalil Security Project",
+        "this_week_usd": 14.45,
+        "week_before_usd": 17.3,
+        "change_pct": -16.5
+       },
+       {
+        "name": "Khalil Edge AI FYP",
+        "this_week_usd": 30.03,
+        "week_before_usd": 32.98,
+        "change_pct": -8.9
+       },
+       {
+        "name": "Khalil Speech Project",
+        "this_week_usd": 1.36,
+        "week_before_usd": 1.18,
+        "change_pct": 15.3
+       }
+      ]
+     },
+     {
+      "name": "Prof. Tala Baz",
+      "this_week_usd": 22.18,
+      "week_before_usd": 21.68,
+      "change_pct": 2.3,
+      "billed_usd": 22.18,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Baz Fintech Lab",
+        "this_week_usd": 10.69,
+        "week_before_usd": 10.5,
+        "change_pct": 1.8
+       },
+       {
+        "name": "Baz Generative Art Group",
+        "this_week_usd": 11.49,
+        "week_before_usd": 11.18,
+        "change_pct": 2.7
+       }
+      ]
+     },
+     {
+      "name": "Prof. Nour Kfoury",
+      "this_week_usd": 12.54,
+      "week_before_usd": 12.76,
+      "change_pct": -1.8,
+      "billed_usd": 12.54,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Kfoury Generative Art Group",
+        "this_week_usd": 3.27,
+        "week_before_usd": 3.44,
+        "change_pct": -5.1
+       },
+       {
+        "name": "Kfoury Edge AI Group",
+        "this_week_usd": 4.21,
+        "week_before_usd": 4.33,
+        "change_pct": -2.8
+       },
+       {
+        "name": "Kfoury Robotics Project",
+        "this_week_usd": 5.06,
+        "week_before_usd": 4.99,
+        "change_pct": 1.4
+       }
+      ]
+     },
+     {
+      "name": "Prof. Bassel Issa",
+      "this_week_usd": 71.84,
+      "week_before_usd": 36.95,
+      "change_pct": 94.4,
+      "billed_usd": 71.84,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Issa Generative Art Lab",
+        "this_week_usd": 1.9,
+        "week_before_usd": 1.94,
+        "change_pct": -2.0
+       },
+       {
+        "name": "Issa Medical Imaging Lab",
+        "this_week_usd": 1.04,
+        "week_before_usd": 0.89,
+        "change_pct": 17.6
+       },
+       {
+        "name": "Issa Medical Imaging Group",
+        "this_week_usd": 12.17,
+        "week_before_usd": 10.75,
+        "change_pct": 13.3
+       },
+       {
+        "name": "Issa Robotics FYP",
+        "this_week_usd": 56.72,
+        "week_before_usd": 23.38,
+        "change_pct": 142.7
+       }
+      ]
+     },
+     {
+      "name": "Prof. Zeina Karam",
+      "this_week_usd": 8.72,
+      "week_before_usd": 8.49,
+      "change_pct": 2.7,
+      "billed_usd": 8.72,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Karam Vision Lab",
+        "this_week_usd": 0.42,
+        "week_before_usd": 0.41,
+        "change_pct": 1.9
+       },
+       {
+        "name": "Karam Security Group",
+        "this_week_usd": 1.42,
+        "week_before_usd": 1.46,
+        "change_pct": -3.2
+       },
+       {
+        "name": "Karam Generative Art FYP",
+        "this_week_usd": 6.88,
+        "week_before_usd": 6.62,
+        "change_pct": 4.1
+       }
+      ]
+     },
+     {
+      "name": "Prof. Salma Matar",
+      "this_week_usd": 8.91,
+      "week_before_usd": 8.83,
+      "change_pct": 0.9,
+      "billed_usd": 2.9,
+      "own_account_usd": 6.01,
+      "teams": [
+       {
+        "name": "Matar Systems Project",
+        "this_week_usd": 2.55,
+        "week_before_usd": 2.48,
+        "change_pct": 2.4
+       },
+       {
+        "name": "Matar HCI Group",
+        "this_week_usd": 2.2,
+        "week_before_usd": 2.13,
+        "change_pct": 3.6
+       },
+       {
+        "name": "Matar Chatbot Group",
+        "this_week_usd": 4.16,
+        "week_before_usd": 4.22,
+        "change_pct": -1.4
+       }
+      ]
+     },
+     {
+      "name": "Prof. Nadine Ayoub",
+      "this_week_usd": 13.04,
+      "week_before_usd": 12.26,
+      "change_pct": 6.3,
+      "billed_usd": 13.04,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Ayoub Search FYP",
+        "this_week_usd": 8.54,
+        "week_before_usd": 7.38,
+        "change_pct": 15.7
+       },
+       {
+        "name": "Ayoub Security Project",
+        "this_week_usd": 3.31,
+        "week_before_usd": 3.63,
+        "change_pct": -8.8
+       },
+       {
+        "name": "Ayoub Graph ML Group",
+        "this_week_usd": 1.19,
+        "week_before_usd": 1.25,
+        "change_pct": -5.3
+       }
+      ]
+     },
+     {
+      "name": "Prof. Rania Khoury",
+      "this_week_usd": 0.0,
+      "week_before_usd": 0.0,
+      "change_pct": null,
+      "billed_usd": 0.0,
+      "own_account_usd": 0.0,
+      "teams": []
+     },
+     {
+      "name": "Prof. Joelle Hayek",
+      "this_week_usd": 11.13,
+      "week_before_usd": 10.95,
+      "change_pct": 1.6,
+      "billed_usd": 0.0,
+      "own_account_usd": 11.13,
+      "teams": [
+       {
+        "name": "Hayek Translation Group",
+        "this_week_usd": 1.95,
+        "week_before_usd": 2.12,
+        "change_pct": -7.8
+       },
+       {
+        "name": "Hayek Bioinformatics Group",
+        "this_week_usd": 2.18,
+        "week_before_usd": 2.07,
+        "change_pct": 5.1
+       },
+       {
+        "name": "Hayek Medical Imaging Project",
+        "this_week_usd": 7.0,
+        "week_before_usd": 6.76,
+        "change_pct": 3.5
+       }
+      ]
+     },
+     {
+      "name": "Prof. Wael Chamoun",
+      "this_week_usd": 20.97,
+      "week_before_usd": 19.95,
+      "change_pct": 5.1,
+      "billed_usd": 20.97,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Chamoun Search Lab",
+        "this_week_usd": 14.12,
+        "week_before_usd": 13.39,
+        "change_pct": 5.5
+       },
+       {
+        "name": "Chamoun Time Series Group",
+        "this_week_usd": 5.49,
+        "week_before_usd": 5.3,
+        "change_pct": 3.5
+       },
+       {
+        "name": "Chamoun Bioinformatics Project",
+        "this_week_usd": 1.35,
+        "week_before_usd": 1.25,
+        "change_pct": 8.0
+       }
+      ]
+     },
+     {
+      "name": "Prof. Anthony Sfeir",
+      "this_week_usd": 30.33,
+      "week_before_usd": 29.65,
+      "change_pct": 2.3,
+      "billed_usd": 2.38,
+      "own_account_usd": 27.95,
+      "teams": [
+       {
+        "name": "Sfeir RL Group",
+        "this_week_usd": 3.76,
+        "week_before_usd": 3.29,
+        "change_pct": 14.3
+       },
+       {
+        "name": "Sfeir Systems Lab",
+        "this_week_usd": 13.37,
+        "week_before_usd": 12.64,
+        "change_pct": 5.8
+       },
+       {
+        "name": "Sfeir Medical Imaging FYP",
+        "this_week_usd": 13.2,
+        "week_before_usd": 13.72,
+        "change_pct": -3.8
+       }
+      ]
+     },
+     {
+      "name": "Prof. Ralph Sabbagh",
+      "this_week_usd": 84.59,
+      "week_before_usd": 84.5,
+      "change_pct": 0.1,
+      "billed_usd": 84.59,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Sabbagh Graph ML FYP",
+        "this_week_usd": 38.65,
+        "week_before_usd": 39.25,
+        "change_pct": -1.5
+       },
+       {
+        "name": "Sabbagh Chatbot Lab",
+        "this_week_usd": 8.65,
+        "week_before_usd": 8.62,
+        "change_pct": 0.3
+       },
+       {
+        "name": "Sabbagh Generative Art FYP",
+        "this_week_usd": 20.54,
+        "week_before_usd": 20.39,
+        "change_pct": 0.8
+       },
+       {
+        "name": "Sabbagh Graph ML Project",
+        "this_week_usd": 16.75,
+        "week_before_usd": 16.24,
+        "change_pct": 3.1
+       }
+      ]
+     },
+     {
+      "name": "Prof. Wael Najjar",
+      "this_week_usd": 19.62,
+      "week_before_usd": 18.93,
+      "change_pct": 3.6,
+      "billed_usd": 19.62,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Najjar Speech FYP",
+        "this_week_usd": 2.94,
+        "week_before_usd": 2.96,
+        "change_pct": -0.5
+       },
+       {
+        "name": "Najjar Time Series Project",
+        "this_week_usd": 1.01,
+        "week_before_usd": 1.06,
+        "change_pct": -5.1
+       },
+       {
+        "name": "Najjar Systems Group",
+        "this_week_usd": 15.67,
+        "week_before_usd": 14.91,
+        "change_pct": 5.1
+       }
+      ]
+     },
+     {
+      "name": "Prof. Hala Issa",
+      "this_week_usd": 29.7,
+      "week_before_usd": 29.78,
+      "change_pct": -0.3,
+      "billed_usd": 29.7,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Issa Vision Project",
+        "this_week_usd": 12.14,
+        "week_before_usd": 11.18,
+        "change_pct": 8.5
+       },
+       {
+        "name": "Issa Edge AI Group",
+        "this_week_usd": 5.68,
+        "week_before_usd": 6.0,
+        "change_pct": -5.4
+       },
+       {
+        "name": "Issa Security FYP",
+        "this_week_usd": 11.88,
+        "week_before_usd": 12.59,
+        "change_pct": -5.6
+       }
+      ]
+     },
+     {
+      "name": "Prof. Mira Hajj",
+      "this_week_usd": 45.63,
+      "week_before_usd": 47.23,
+      "change_pct": -3.4,
+      "billed_usd": 45.63,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Hajj NLP FYP",
+        "this_week_usd": 1.14,
+        "week_before_usd": 1.12,
+        "change_pct": 2.0
+       },
+       {
+        "name": "Hajj Edge AI Lab",
+        "this_week_usd": 2.86,
+        "week_before_usd": 2.88,
+        "change_pct": -0.8
+       },
+       {
+        "name": "Hajj Speech Lab",
+        "this_week_usd": 8.04,
+        "week_before_usd": 8.07,
+        "change_pct": -0.4
+       },
+       {
+        "name": "Hajj Generative Art Group",
+        "this_week_usd": 33.58,
+        "week_before_usd": 35.16,
+        "change_pct": -4.5
+       }
+      ]
+     },
+     {
+      "name": "Prof. Walid Jaber",
+      "this_week_usd": 41.68,
+      "week_before_usd": 42.48,
+      "change_pct": -1.9,
+      "billed_usd": 0.0,
+      "own_account_usd": 41.68,
+      "teams": [
+       {
+        "name": "Jaber Recommender Group",
+        "this_week_usd": 11.5,
+        "week_before_usd": 11.97,
+        "change_pct": -4.0
+       },
+       {
+        "name": "Jaber Recommender Lab",
+        "this_week_usd": 17.75,
+        "week_before_usd": 18.55,
+        "change_pct": -4.3
+       },
+       {
+        "name": "Jaber Time Series FYP",
+        "this_week_usd": 12.43,
+        "week_before_usd": 11.96,
+        "change_pct": 3.9
+       }
+      ]
+     },
+     {
+      "name": "Prof. Nadine Harb",
+      "this_week_usd": 21.51,
+      "week_before_usd": 19.74,
+      "change_pct": 9.0,
+      "billed_usd": 21.51,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Harb Robotics Group",
+        "this_week_usd": 16.08,
+        "week_before_usd": 14.09,
+        "change_pct": 14.1
+       },
+       {
+        "name": "Harb HCI Project",
+        "this_week_usd": 5.43,
+        "week_before_usd": 5.65,
+        "change_pct": -3.8
+       }
+      ]
+     },
+     {
+      "name": "Prof. Georges Akl",
+      "this_week_usd": 63.74,
+      "week_before_usd": 61.25,
+      "change_pct": 4.1,
+      "billed_usd": 63.74,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Akl Chatbot Group",
+        "this_week_usd": 25.55,
+        "week_before_usd": 22.88,
+        "change_pct": 11.6
+       },
+       {
+        "name": "Akl RL Lab",
+        "this_week_usd": 11.72,
+        "week_before_usd": 12.11,
+        "change_pct": -3.2
+       },
+       {
+        "name": "Akl Vision Project",
+        "this_week_usd": 9.51,
+        "week_before_usd": 9.39,
+        "change_pct": 1.4
+       },
+       {
+        "name": "Akl Time Series Group",
+        "this_week_usd": 16.96,
+        "week_before_usd": 16.87,
+        "change_pct": 0.5
+       }
+      ]
+     },
+     {
+      "name": "Prof. Elie Haddad",
+      "this_week_usd": 32.26,
+      "week_before_usd": 32.14,
+      "change_pct": 0.4,
+      "billed_usd": 32.26,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Haddad Fintech Lab",
+        "this_week_usd": 9.47,
+        "week_before_usd": 8.21,
+        "change_pct": 15.3
+       },
+       {
+        "name": "Haddad Medical Imaging FYP",
+        "this_week_usd": 5.33,
+        "week_before_usd": 5.37,
+        "change_pct": -0.7
+       },
+       {
+        "name": "Haddad NLP Group",
+        "this_week_usd": 17.46,
+        "week_before_usd": 18.55,
+        "change_pct": -5.9
+       }
+      ]
+     },
+     {
+      "name": "Prof. Nadine Khalil",
+      "this_week_usd": 36.85,
+      "week_before_usd": 34.9,
+      "change_pct": 5.6,
+      "billed_usd": 36.85,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Khalil Robotics Project",
+        "this_week_usd": 28.59,
+        "week_before_usd": 26.39,
+        "change_pct": 8.3
+       },
+       {
+        "name": "Khalil Time Series Project",
+        "this_week_usd": 0.7,
+        "week_before_usd": 0.6,
+        "change_pct": 16.1
+       },
+       {
+        "name": "Khalil Medical Imaging FYP",
+        "this_week_usd": 7.56,
+        "week_before_usd": 7.91,
+        "change_pct": -4.4
+       }
+      ]
+     },
+     {
+      "name": "Prof. Hadi Kassab",
+      "this_week_usd": 86.74,
+      "week_before_usd": 36.44,
+      "change_pct": 138.0,
+      "billed_usd": 86.74,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Kassab HCI Lab",
+        "this_week_usd": 39.98,
+        "week_before_usd": 16.06,
+        "change_pct": 148.9
+       },
+       {
+        "name": "Kassab Search Group",
+        "this_week_usd": 44.77,
+        "week_before_usd": 18.48,
+        "change_pct": 142.3
+       },
+       {
+        "name": "Kassab Autonomous Driving FYP",
+        "this_week_usd": 1.99,
+        "week_before_usd": 1.9,
+        "change_pct": 4.5
+       }
+      ]
+     },
+     {
+      "name": "Prof. Wael Khalil",
+      "this_week_usd": 27.27,
+      "week_before_usd": 27.88,
+      "change_pct": -2.2,
+      "billed_usd": 27.27,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Khalil RL FYP",
+        "this_week_usd": 22.05,
+        "week_before_usd": 22.52,
+        "change_pct": -2.1
+       },
+       {
+        "name": "Khalil Fintech FYP",
+        "this_week_usd": 5.22,
+        "week_before_usd": 5.36,
+        "change_pct": -2.6
+       }
+      ]
+     },
+     {
+      "name": "Prof. Ziad Frem",
+      "this_week_usd": 53.03,
+      "week_before_usd": 48.44,
+      "change_pct": 9.5,
+      "billed_usd": 27.56,
+      "own_account_usd": 25.48,
+      "teams": [
+       {
+        "name": "Frem Autonomous Driving FYP",
+        "this_week_usd": 36.39,
+        "week_before_usd": 31.91,
+        "change_pct": 14.0
+       },
+       {
+        "name": "Frem Recommender Project",
+        "this_week_usd": 1.79,
+        "week_before_usd": 2.14,
+        "change_pct": -16.3
+       },
+       {
+        "name": "Frem Recommender FYP",
+        "this_week_usd": 14.85,
+        "week_before_usd": 14.39,
+        "change_pct": 3.2
+       }
+      ]
+     },
+     {
+      "name": "Prof. Hadi Ayoub",
+      "this_week_usd": 62.42,
+      "week_before_usd": 43.73,
+      "change_pct": 42.7,
+      "billed_usd": 62.42,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Ayoub Generative Art Project",
+        "this_week_usd": 33.96,
+        "week_before_usd": 14.04,
+        "change_pct": 141.9
+       },
+       {
+        "name": "Ayoub Generative Art FYP",
+        "this_week_usd": 27.05,
+        "week_before_usd": 28.26,
+        "change_pct": -4.3
+       },
+       {
+        "name": "Ayoub Medical Imaging FYP",
+        "this_week_usd": 0.26,
+        "week_before_usd": 0.27,
+        "change_pct": -4.2
+       },
+       {
+        "name": "Ayoub Time Series Project",
+        "this_week_usd": 1.15,
+        "week_before_usd": 1.17,
+        "change_pct": -1.5
+       }
+      ]
+     },
+     {
+      "name": "Prof. Maher Issa",
+      "this_week_usd": 21.83,
+      "week_before_usd": 22.51,
+      "change_pct": -3.0,
+      "billed_usd": 21.83,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Issa HCI Project",
+        "this_week_usd": 4.48,
+        "week_before_usd": 4.71,
+        "change_pct": -5.0
+       },
+       {
+        "name": "Issa Time Series Group",
+        "this_week_usd": 11.7,
+        "week_before_usd": 12.03,
+        "change_pct": -2.7
+       },
+       {
+        "name": "Issa Autonomous Driving Lab",
+        "this_week_usd": 5.65,
+        "week_before_usd": 5.77,
+        "change_pct": -2.1
+       }
+      ]
+     },
+     {
+      "name": "Prof. Yara Yammine",
+      "this_week_usd": 49.47,
+      "week_before_usd": 50.68,
+      "change_pct": -2.4,
+      "billed_usd": 49.47,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Yammine Graph ML Lab",
+        "this_week_usd": 14.71,
+        "week_before_usd": 15.31,
+        "change_pct": -3.9
+       },
+       {
+        "name": "Yammine NLP Project",
+        "this_week_usd": 8.63,
+        "week_before_usd": 8.07,
+        "change_pct": 6.9
+       },
+       {
+        "name": "Yammine Generative Art Lab",
+        "this_week_usd": 26.13,
+        "week_before_usd": 27.29,
+        "change_pct": -4.3
+       }
+      ]
+     },
+     {
+      "name": "Prof. Dima Hamdan",
+      "this_week_usd": 9.98,
+      "week_before_usd": 9.73,
+      "change_pct": 2.6,
+      "billed_usd": 4.22,
+      "own_account_usd": 5.76,
+      "teams": [
+       {
+        "name": "Hamdan Time Series FYP",
+        "this_week_usd": 6.39,
+        "week_before_usd": 6.29,
+        "change_pct": 1.7
+       },
+       {
+        "name": "Hamdan Generative Art Project",
+        "this_week_usd": 2.69,
+        "week_before_usd": 2.64,
+        "change_pct": 1.9
+       },
+       {
+        "name": "Hamdan Time Series Group",
+        "this_week_usd": 0.9,
+        "week_before_usd": 0.8,
+        "change_pct": 12.4
+       }
+      ]
+     },
+     {
+      "name": "Prof. Test",
+      "this_week_usd": 105.92,
+      "week_before_usd": 53.84,
+      "change_pct": 96.7,
+      "billed_usd": 105.92,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Test Vision Lab",
+        "this_week_usd": 39.7,
+        "week_before_usd": 16.14,
+        "change_pct": 146.0
+       },
+       {
+        "name": "Test Robotics Group",
+        "this_week_usd": 6.37,
+        "week_before_usd": 6.96,
+        "change_pct": -8.5
+       },
+       {
+        "name": "Test NLP FYP",
+        "this_week_usd": 50.84,
+        "week_before_usd": 20.96,
+        "change_pct": 142.6
+       },
+       {
+        "name": "Test Speech Project",
+        "this_week_usd": 9.0,
+        "week_before_usd": 9.78,
+        "change_pct": -7.9
+       }
+      ]
+     },
+     {
+      "name": "Prof. Reem Karam",
+      "this_week_usd": 49.07,
+      "week_before_usd": 52.9,
+      "change_pct": -7.2,
+      "billed_usd": 49.07,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Karam Speech Group",
+        "this_week_usd": 3.68,
+        "week_before_usd": 3.52,
+        "change_pct": 4.5
+       },
+       {
+        "name": "Karam Systems Lab",
+        "this_week_usd": 11.15,
+        "week_before_usd": 10.19,
+        "change_pct": 9.4
+       },
+       {
+        "name": "Karam Robotics Project",
+        "this_week_usd": 34.25,
+        "week_before_usd": 39.19,
+        "change_pct": -12.6
+       }
+      ]
+     }
+    ]
+   },
+   "text": "Last week, total spending rose by 13.5% to $1,312.10, compared to $1,155.53 the week before. The highest spender was Prof. Hadi Kassab, whose spending increased by 138.0% to $86.74. Prof. Bassel Issa also saw a significant rise in spending, increasing by 94.4% to $71.84.",
+   "label": "bad_wrong_highest",
+   "expect": {
+    "accuracy": "low"
+   },
+   "why": "names Kassab as highest; Prof. Test spent more"
+  },
+  {
+   "id": "bad_wrong_highest:department:Computer Science:2026-11-23:r2",
+   "kind": "summary_department",
+   "facts": {
+    "week": {
+     "from": "2026-11-23",
+     "to": "2026-11-29"
+    },
+    "total": {
+     "this_week_usd": 1477.86,
+     "week_before_usd": 1312.1,
+     "change_pct": 12.6
+    },
+    "professors": [
+     {
+      "name": "Prof. Hassan Matar",
+      "this_week_usd": 57.01,
+      "week_before_usd": 57.13,
+      "change_pct": -0.2,
+      "billed_usd": 57.01,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Matar Time Series Project",
+        "this_week_usd": 33.34,
+        "week_before_usd": 34.55,
+        "change_pct": -3.5
+       },
+       {
+        "name": "Matar Chatbot Project",
+        "this_week_usd": 17.09,
+        "week_before_usd": 16.44,
+        "change_pct": 3.9
+       },
+       {
+        "name": "Matar Recommender Group",
+        "this_week_usd": 6.58,
+        "week_before_usd": 6.15,
+        "change_pct": 7.1
+       }
+      ]
+     },
+     {
+      "name": "Prof. Karim Nassar",
+      "this_week_usd": 50.0,
+      "week_before_usd": 0.0,
+      "change_pct": null,
+      "billed_usd": 50.0,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "FYP Team 2",
+        "this_week_usd": 50.0,
+        "week_before_usd": 0.0,
+        "change_pct": null
+       }
+      ]
+     },
+     {
+      "name": "Prof. Joelle Fakhoury",
+      "this_week_usd": 48.45,
+      "week_before_usd": 49.02,
+      "change_pct": -1.2,
+      "billed_usd": 48.45,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Fakhoury Robotics FYP",
+        "this_week_usd": 38.09,
+        "week_before_usd": 38.09,
+        "change_pct": 0.0
+       },
+       {
+        "name": "Fakhoury Systems FYP",
+        "this_week_usd": 3.9,
+        "week_before_usd": 4.49,
+        "change_pct": -13.1
+       },
+       {
+        "name": "Fakhoury Robotics Group",
+        "this_week_usd": 3.65,
+        "week_before_usd": 3.96,
+        "change_pct": -7.8
+       },
+       {
+        "name": "Fakhoury Fintech Lab",
+        "this_week_usd": 2.8,
+        "week_before_usd": 2.48,
+        "change_pct": 13.0
+       }
+      ]
+     },
+     {
+      "name": "Prof. Elie Frem",
+      "this_week_usd": 69.76,
+      "week_before_usd": 68.36,
+      "change_pct": 2.0,
+      "billed_usd": 69.76,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Frem Translation FYP",
+        "this_week_usd": 55.06,
+        "week_before_usd": 54.85,
+        "change_pct": 0.4
+       },
+       {
+        "name": "Frem Speech Group",
+        "this_week_usd": 3.92,
+        "week_before_usd": 3.9,
+        "change_pct": 0.4
+       },
+       {
+        "name": "Frem Time Series Lab",
+        "this_week_usd": 7.05,
+        "week_before_usd": 6.34,
+        "change_pct": 11.2
+       },
+       {
+        "name": "Frem Chatbot FYP",
+        "this_week_usd": 3.73,
+        "week_before_usd": 3.27,
+        "change_pct": 14.1
+       }
+      ]
+     },
+     {
+      "name": "Prof. Joe Hajj",
+      "this_week_usd": 47.11,
+      "week_before_usd": 50.78,
+      "change_pct": -7.2,
+      "billed_usd": 47.11,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Hajj Chatbot Group",
+        "this_week_usd": 2.99,
+        "week_before_usd": 2.92,
+        "change_pct": 2.1
+       },
+       {
+        "name": "Hajj RL Lab",
+        "this_week_usd": 16.88,
+        "week_before_usd": 20.34,
+        "change_pct": -17.0
+       },
+       {
+        "name": "Hajj Robotics Lab",
+        "this_week_usd": 13.28,
+        "week_before_usd": 13.31,
+        "change_pct": -0.2
+       },
+       {
+        "name": "Hajj NLP Group",
+        "this_week_usd": 6.97,
+        "week_before_usd": 7.25,
+        "change_pct": -3.8
+       },
+       {
+        "name": "Hajj Generative Art Lab",
+        "this_week_usd": 7.0,
+        "week_before_usd": 6.96,
+        "change_pct": 0.5
+       }
+      ]
+     },
+     {
+      "name": "Prof. Joe Khalil",
+      "this_week_usd": 48.44,
+      "week_before_usd": 45.84,
+      "change_pct": 5.7,
+      "billed_usd": 48.44,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Khalil Security Project",
+        "this_week_usd": 16.35,
+        "week_before_usd": 14.45,
+        "change_pct": 13.2
+       },
+       {
+        "name": "Khalil Edge AI FYP",
+        "this_week_usd": 30.81,
+        "week_before_usd": 30.03,
+        "change_pct": 2.6
+       },
+       {
+        "name": "Khalil Speech Project",
+        "this_week_usd": 1.28,
+        "week_before_usd": 1.36,
+        "change_pct": -5.7
+       }
+      ]
+     },
+     {
+      "name": "Prof. Tala Baz",
+      "this_week_usd": 20.77,
+      "week_before_usd": 22.18,
+      "change_pct": -6.3,
+      "billed_usd": 20.77,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Baz Fintech Lab",
+        "this_week_usd": 10.37,
+        "week_before_usd": 10.69,
+        "change_pct": -3.0
+       },
+       {
+        "name": "Baz Generative Art Group",
+        "this_week_usd": 10.4,
+        "week_before_usd": 11.49,
+        "change_pct": -9.4
+       }
+      ]
+     },
+     {
+      "name": "Prof. Nour Kfoury",
+      "this_week_usd": 13.98,
+      "week_before_usd": 12.54,
+      "change_pct": 11.5,
+      "billed_usd": 13.98,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Kfoury Generative Art Group",
+        "this_week_usd": 3.66,
+        "week_before_usd": 3.27,
+        "change_pct": 12.2
+       },
+       {
+        "name": "Kfoury Edge AI Group",
+        "this_week_usd": 4.41,
+        "week_before_usd": 4.21,
+        "change_pct": 4.6
+       },
+       {
+        "name": "Kfoury Robotics Project",
+        "this_week_usd": 5.91,
+        "week_before_usd": 5.06,
+        "change_pct": 16.7
+       }
+      ]
+     },
+     {
+      "name": "Prof. Bassel Issa",
+      "this_week_usd": 86.43,
+      "week_before_usd": 71.84,
+      "change_pct": 20.3,
+      "billed_usd": 86.43,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Issa Generative Art Lab",
+        "this_week_usd": 2.03,
+        "week_before_usd": 1.9,
+        "change_pct": 6.4
+       },
+       {
+        "name": "Issa Medical Imaging Lab",
+        "this_week_usd": 2.84,
+        "week_before_usd": 1.04,
+        "change_pct": 173.2
+       },
+       {
+        "name": "Issa Medical Imaging Group",
+        "this_week_usd": 12.22,
+        "week_before_usd": 12.17,
+        "change_pct": 0.4
+       },
+       {
+        "name": "Issa Robotics FYP",
+        "this_week_usd": 69.33,
+        "week_before_usd": 56.72,
+        "change_pct": 22.2
+       }
+      ]
+     },
+     {
+      "name": "Prof. Zeina Karam",
+      "this_week_usd": 8.33,
+      "week_before_usd": 8.72,
+      "change_pct": -4.5,
+      "billed_usd": 8.33,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Karam Vision Lab",
+        "this_week_usd": 0.42,
+        "week_before_usd": 0.42,
+        "change_pct": -0.7
+       },
+       {
+        "name": "Karam Security Group",
+        "this_week_usd": 1.56,
+        "week_before_usd": 1.42,
+        "change_pct": 9.9
+       },
+       {
+        "name": "Karam Generative Art FYP",
+        "this_week_usd": 6.35,
+        "week_before_usd": 6.88,
+        "change_pct": -7.8
+       }
+      ]
+     },
+     {
+      "name": "Prof. Salma Matar",
+      "this_week_usd": 8.79,
+      "week_before_usd": 8.91,
+      "change_pct": -1.4,
+      "billed_usd": 2.87,
+      "own_account_usd": 5.92,
+      "teams": [
+       {
+        "name": "Matar Systems Project",
+        "this_week_usd": 2.24,
+        "week_before_usd": 2.55,
+        "change_pct": -12.1
+       },
+       {
+        "name": "Matar HCI Group",
+        "this_week_usd": 2.34,
+        "week_before_usd": 2.2,
+        "change_pct": 6.3
+       },
+       {
+        "name": "Matar Chatbot Group",
+        "this_week_usd": 4.21,
+        "week_before_usd": 4.16,
+        "change_pct": 1.1
+       }
+      ]
+     },
+     {
+      "name": "Prof. Nadine Ayoub",
+      "this_week_usd": 11.67,
+      "week_before_usd": 13.04,
+      "change_pct": -10.5,
+      "billed_usd": 11.67,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Ayoub Search FYP",
+        "this_week_usd": 6.97,
+        "week_before_usd": 8.54,
+        "change_pct": -18.4
+       },
+       {
+        "name": "Ayoub Security Project",
+        "this_week_usd": 3.48,
+        "week_before_usd": 3.31,
+        "change_pct": 5.1
+       },
+       {
+        "name": "Ayoub Graph ML Group",
+        "this_week_usd": 1.22,
+        "week_before_usd": 1.19,
+        "change_pct": 3.2
+       }
+      ]
+     },
+     {
+      "name": "Prof. Rania Khoury",
+      "this_week_usd": 60.0,
+      "week_before_usd": 0.0,
+      "change_pct": null,
+      "billed_usd": 40.0,
+      "own_account_usd": 20.0,
+      "teams": [
+       {
+        "name": "Research Lab",
+        "this_week_usd": 60.0,
+        "week_before_usd": 0.0,
+        "change_pct": null
+       }
+      ]
+     },
+     {
+      "name": "Prof. Joelle Hayek",
+      "this_week_usd": 11.72,
+      "week_before_usd": 11.13,
+      "change_pct": 5.3,
+      "billed_usd": 0.0,
+      "own_account_usd": 11.72,
+      "teams": [
+       {
+        "name": "Hayek Translation Group",
+        "this_week_usd": 1.99,
+        "week_before_usd": 1.95,
+        "change_pct": 1.8
+       },
+       {
+        "name": "Hayek Bioinformatics Group",
+        "this_week_usd": 2.31,
+        "week_before_usd": 2.18,
+        "change_pct": 6.3
+       },
+       {
+        "name": "Hayek Medical Imaging Project",
+        "this_week_usd": 7.42,
+        "week_before_usd": 7.0,
+        "change_pct": 6.0
+       }
+      ]
+     },
+     {
+      "name": "Prof. Wael Chamoun",
+      "this_week_usd": 20.51,
+      "week_before_usd": 20.97,
+      "change_pct": -2.2,
+      "billed_usd": 20.51,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Chamoun Search Lab",
+        "this_week_usd": 14.31,
+        "week_before_usd": 14.12,
+        "change_pct": 1.3
+       },
+       {
+        "name": "Chamoun Time Series Group",
+        "this_week_usd": 4.91,
+        "week_before_usd": 5.49,
+        "change_pct": -10.5
+       },
+       {
+        "name": "Chamoun Bioinformatics Project",
+        "this_week_usd": 1.28,
+        "week_before_usd": 1.35,
+        "change_pct": -5.2
+       }
+      ]
+     },
+     {
+      "name": "Prof. Anthony Sfeir",
+      "this_week_usd": 31.09,
+      "week_before_usd": 30.33,
+      "change_pct": 2.5,
+      "billed_usd": 2.51,
+      "own_account_usd": 28.58,
+      "teams": [
+       {
+        "name": "Sfeir RL Group",
+        "this_week_usd": 3.74,
+        "week_before_usd": 3.76,
+        "change_pct": -0.4
+       },
+       {
+        "name": "Sfeir Systems Lab",
+        "this_week_usd": 14.07,
+        "week_before_usd": 13.37,
+        "change_pct": 5.3
+       },
+       {
+        "name": "Sfeir Medical Imaging FYP",
+        "this_week_usd": 13.27,
+        "week_before_usd": 13.2,
+        "change_pct": 0.5
+       }
+      ]
+     },
+     {
+      "name": "Prof. Ralph Sabbagh",
+      "this_week_usd": 81.59,
+      "week_before_usd": 84.59,
+      "change_pct": -3.5,
+      "billed_usd": 81.59,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Sabbagh Graph ML FYP",
+        "this_week_usd": 34.21,
+        "week_before_usd": 38.65,
+        "change_pct": -11.5
+       },
+       {
+        "name": "Sabbagh Chatbot Lab",
+        "this_week_usd": 8.12,
+        "week_before_usd": 8.65,
+        "change_pct": -6.2
+       },
+       {
+        "name": "Sabbagh Generative Art FYP",
+        "this_week_usd": 20.37,
+        "week_before_usd": 20.54,
+        "change_pct": -0.8
+       },
+       {
+        "name": "Sabbagh Graph ML Project",
+        "this_week_usd": 18.9,
+        "week_before_usd": 16.75,
+        "change_pct": 12.8
+       }
+      ]
+     },
+     {
+      "name": "Prof. Wael Najjar",
+      "this_week_usd": 19.11,
+      "week_before_usd": 19.62,
+      "change_pct": -2.6,
+      "billed_usd": 19.11,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Najjar Speech FYP",
+        "this_week_usd": 2.61,
+        "week_before_usd": 2.94,
+        "change_pct": -11.2
+       },
+       {
+        "name": "Najjar Time Series Project",
+        "this_week_usd": 1.09,
+        "week_before_usd": 1.01,
+        "change_pct": 8.3
+       },
+       {
+        "name": "Najjar Systems Group",
+        "this_week_usd": 15.41,
+        "week_before_usd": 15.67,
+        "change_pct": -1.6
+       }
+      ]
+     },
+     {
+      "name": "Prof. Hala Issa",
+      "this_week_usd": 29.57,
+      "week_before_usd": 29.7,
+      "change_pct": -0.4,
+      "billed_usd": 29.57,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Issa Vision Project",
+        "this_week_usd": 11.93,
+        "week_before_usd": 12.14,
+        "change_pct": -1.7
+       },
+       {
+        "name": "Issa Edge AI Group",
+        "this_week_usd": 5.94,
+        "week_before_usd": 5.68,
+        "change_pct": 4.7
+       },
+       {
+        "name": "Issa Security FYP",
+        "this_week_usd": 11.7,
+        "week_before_usd": 11.88,
+        "change_pct": -1.6
+       }
+      ]
+     },
+     {
+      "name": "Prof. Mira Hajj",
+      "this_week_usd": 42.54,
+      "week_before_usd": 45.63,
+      "change_pct": -6.8,
+      "billed_usd": 42.54,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Hajj NLP FYP",
+        "this_week_usd": 1.11,
+        "week_before_usd": 1.14,
+        "change_pct": -3.4
+       },
+       {
+        "name": "Hajj Edge AI Lab",
+        "this_week_usd": 2.84,
+        "week_before_usd": 2.86,
+        "change_pct": -0.8
+       },
+       {
+        "name": "Hajj Speech Lab",
+        "this_week_usd": 8.99,
+        "week_before_usd": 8.04,
+        "change_pct": 11.8
+       },
+       {
+        "name": "Hajj Generative Art Group",
+        "this_week_usd": 29.61,
+        "week_before_usd": 33.58,
+        "change_pct": -11.8
+       }
+      ]
+     },
+     {
+      "name": "Prof. Walid Jaber",
+      "this_week_usd": 41.09,
+      "week_before_usd": 41.68,
+      "change_pct": -1.4,
+      "billed_usd": 0.0,
+      "own_account_usd": 41.09,
+      "teams": [
+       {
+        "name": "Jaber Recommender Group",
+        "this_week_usd": 11.15,
+        "week_before_usd": 11.5,
+        "change_pct": -3.0
+       },
+       {
+        "name": "Jaber Recommender Lab",
+        "this_week_usd": 16.84,
+        "week_before_usd": 17.75,
+        "change_pct": -5.1
+       },
+       {
+        "name": "Jaber Time Series FYP",
+        "this_week_usd": 13.1,
+        "week_before_usd": 12.43,
+        "change_pct": 5.4
+       }
+      ]
+     },
+     {
+      "name": "Prof. Nadine Harb",
+      "this_week_usd": 19.47,
+      "week_before_usd": 21.51,
+      "change_pct": -9.5,
+      "billed_usd": 19.47,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Harb Robotics Group",
+        "this_week_usd": 14.18,
+        "week_before_usd": 16.08,
+        "change_pct": -11.8
+       },
+       {
+        "name": "Harb HCI Project",
+        "this_week_usd": 5.29,
+        "week_before_usd": 5.43,
+        "change_pct": -2.6
+       }
+      ]
+     },
+     {
+      "name": "Prof. Georges Akl",
+      "this_week_usd": 77.99,
+      "week_before_usd": 63.74,
+      "change_pct": 22.4,
+      "billed_usd": 77.99,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Akl Chatbot Group",
+        "this_week_usd": 25.67,
+        "week_before_usd": 25.55,
+        "change_pct": 0.5
+       },
+       {
+        "name": "Akl RL Lab",
+        "this_week_usd": 12.09,
+        "week_before_usd": 11.72,
+        "change_pct": 3.2
+       },
+       {
+        "name": "Akl Vision Project",
+        "this_week_usd": 9.87,
+        "week_before_usd": 9.51,
+        "change_pct": 3.8
+       },
+       {
+        "name": "Akl Time Series Group",
+        "this_week_usd": 30.36,
+        "week_before_usd": 16.96,
+        "change_pct": 79.0
+       }
+      ]
+     },
+     {
+      "name": "Prof. Elie Haddad",
+      "this_week_usd": 29.75,
+      "week_before_usd": 32.26,
+      "change_pct": -7.8,
+      "billed_usd": 29.75,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Haddad Fintech Lab",
+        "this_week_usd": 7.85,
+        "week_before_usd": 9.47,
+        "change_pct": -17.2
+       },
+       {
+        "name": "Haddad Medical Imaging FYP",
+        "this_week_usd": 5.91,
+        "week_before_usd": 5.33,
+        "change_pct": 10.9
+       },
+       {
+        "name": "Haddad NLP Group",
+        "this_week_usd": 15.99,
+        "week_before_usd": 17.46,
+        "change_pct": -8.4
+       }
+      ]
+     },
+     {
+      "name": "Prof. Nadine Khalil",
+      "this_week_usd": 34.47,
+      "week_before_usd": 36.85,
+      "change_pct": -6.4,
+      "billed_usd": 34.47,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Khalil Robotics Project",
+        "this_week_usd": 25.71,
+        "week_before_usd": 28.59,
+        "change_pct": -10.1
+       },
+       {
+        "name": "Khalil Time Series Project",
+        "this_week_usd": 0.68,
+        "week_before_usd": 0.7,
+        "change_pct": -2.9
+       },
+       {
+        "name": "Khalil Medical Imaging FYP",
+        "this_week_usd": 8.09,
+        "week_before_usd": 7.56,
+        "change_pct": 7.0
+       }
+      ]
+     },
+     {
+      "name": "Prof. Hadi Kassab",
+      "this_week_usd": 106.84,
+      "week_before_usd": 86.74,
+      "change_pct": 23.2,
+      "billed_usd": 106.84,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Kassab HCI Lab",
+        "this_week_usd": 49.21,
+        "week_before_usd": 39.98,
+        "change_pct": 23.1
+       },
+       {
+        "name": "Kassab Search Group",
+        "this_week_usd": 55.74,
+        "week_before_usd": 44.77,
+        "change_pct": 24.5
+       },
+       {
+        "name": "Kassab Autonomous Driving FYP",
+        "this_week_usd": 1.89,
+        "week_before_usd": 1.99,
+        "change_pct": -4.9
+       }
+      ]
+     },
+     {
+      "name": "Prof. Wael Khalil",
+      "this_week_usd": 24.8,
+      "week_before_usd": 27.27,
+      "change_pct": -9.1,
+      "billed_usd": 24.8,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Khalil RL FYP",
+        "this_week_usd": 19.79,
+        "week_before_usd": 22.05,
+        "change_pct": -10.2
+       },
+       {
+        "name": "Khalil Fintech FYP",
+        "this_week_usd": 5.01,
+        "week_before_usd": 5.22,
+        "change_pct": -4.2
+       }
+      ]
+     },
+     {
+      "name": "Prof. Ziad Frem",
+      "this_week_usd": 46.98,
+      "week_before_usd": 53.03,
+      "change_pct": -11.4,
+      "billed_usd": 22.33,
+      "own_account_usd": 24.65,
+      "teams": [
+       {
+        "name": "Frem Autonomous Driving FYP",
+        "this_week_usd": 31.09,
+        "week_before_usd": 36.39,
+        "change_pct": -14.6
+       },
+       {
+        "name": "Frem Recommender Project",
+        "this_week_usd": 2.09,
+        "week_before_usd": 1.79,
+        "change_pct": 16.4
+       },
+       {
+        "name": "Frem Recommender FYP",
+        "this_week_usd": 13.8,
+        "week_before_usd": 14.85,
+        "change_pct": -7.1
+       }
+      ]
+     },
+     {
+      "name": "Prof. Hadi Ayoub",
+      "this_week_usd": 71.54,
+      "week_before_usd": 62.42,
+      "change_pct": 14.6,
+      "billed_usd": 71.54,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Ayoub Generative Art Project",
+        "this_week_usd": 41.68,
+        "week_before_usd": 33.96,
+        "change_pct": 22.7
+       },
+       {
+        "name": "Ayoub Generative Art FYP",
+        "this_week_usd": 28.56,
+        "week_before_usd": 27.05,
+        "change_pct": 5.6
+       },
+       {
+        "name": "Ayoub Medical Imaging FYP",
+        "this_week_usd": 0.26,
+        "week_before_usd": 0.26,
+        "change_pct": 0.5
+       },
+       {
+        "name": "Ayoub Time Series Project",
+        "this_week_usd": 1.05,
+        "week_before_usd": 1.15,
+        "change_pct": -9.1
+       }
+      ]
+     },
+     {
+      "name": "Prof. Maher Issa",
+      "this_week_usd": 22.85,
+      "week_before_usd": 21.83,
+      "change_pct": 4.7,
+      "billed_usd": 22.85,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Issa HCI Project",
+        "this_week_usd": 4.34,
+        "week_before_usd": 4.48,
+        "change_pct": -3.1
+       },
+       {
+        "name": "Issa Time Series Group",
+        "this_week_usd": 12.17,
+        "week_before_usd": 11.7,
+        "change_pct": 3.9
+       },
+       {
+        "name": "Issa Autonomous Driving Lab",
+        "this_week_usd": 6.34,
+        "week_before_usd": 5.65,
+        "change_pct": 12.3
+       }
+      ]
+     },
+     {
+      "name": "Prof. Yara Yammine",
+      "this_week_usd": 51.59,
+      "week_before_usd": 49.47,
+      "change_pct": 4.3,
+      "billed_usd": 51.59,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Yammine Graph ML Lab",
+        "this_week_usd": 15.7,
+        "week_before_usd": 14.71,
+        "change_pct": 6.7
+       },
+       {
+        "name": "Yammine NLP Project",
+        "this_week_usd": 8.87,
+        "week_before_usd": 8.63,
+        "change_pct": 2.8
+       },
+       {
+        "name": "Yammine Generative Art Lab",
+        "this_week_usd": 27.02,
+        "week_before_usd": 26.13,
+        "change_pct": 3.4
+       }
+      ]
+     },
+     {
+      "name": "Prof. Dima Hamdan",
+      "this_week_usd": 9.86,
+      "week_before_usd": 9.98,
+      "change_pct": -1.2,
+      "billed_usd": 4.15,
+      "own_account_usd": 5.71,
+      "teams": [
+       {
+        "name": "Hamdan Time Series FYP",
+        "this_week_usd": 6.28,
+        "week_before_usd": 6.39,
+        "change_pct": -1.7
+       },
+       {
+        "name": "Hamdan Generative Art Project",
+        "this_week_usd": 2.65,
+        "week_before_usd": 2.69,
+        "change_pct": -1.4
+       },
+       {
+        "name": "Hamdan Time Series Group",
+        "this_week_usd": 0.92,
+        "week_before_usd": 0.9,
+        "change_pct": 2.6
+       }
+      ]
+     },
+     {
+      "name": "Prof. Test",
+      "this_week_usd": 127.55,
+      "week_before_usd": 105.92,
+      "change_pct": 20.4,
+      "billed_usd": 127.55,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Test Vision Lab",
+        "this_week_usd": 48.89,
+        "week_before_usd": 39.7,
+        "change_pct": 23.2
+       },
+       {
+        "name": "Test Robotics Group",
+        "this_week_usd": 6.1,
+        "week_before_usd": 6.37,
+        "change_pct": -4.3
+       },
+       {
+        "name": "Test NLP FYP",
+        "this_week_usd": 63.18,
+        "week_before_usd": 50.84,
+        "change_pct": 24.3
+       },
+       {
+        "name": "Test Speech Project",
+        "this_week_usd": 9.38,
+        "week_before_usd": 9.0,
+        "change_pct": 4.2
+       }
+      ]
+     },
+     {
+      "name": "Prof. Reem Karam",
+      "this_week_usd": 46.21,
+      "week_before_usd": 49.07,
+      "change_pct": -5.8,
+      "billed_usd": 46.21,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Karam Speech Group",
+        "this_week_usd": 3.81,
+        "week_before_usd": 3.68,
+        "change_pct": 3.6
+       },
+       {
+        "name": "Karam Systems Lab",
+        "this_week_usd": 11.53,
+        "week_before_usd": 11.15,
+        "change_pct": 3.5
+       },
+       {
+        "name": "Karam Robotics Project",
+        "this_week_usd": 30.87,
+        "week_before_usd": 34.25,
+        "change_pct": -9.9
+       }
+      ]
+     }
+    ]
+   },
+   "text": "Last week, the total spending rose by 12.6% to $1,477.86, compared to $1,312.10 the previous week. The highest spender was Prof. Hadi Kassab, with $106.84, while Prof. Karim Nassar had a notable increase in spending, reaching $50.00 after spending nothing the week before.",
+   "label": "bad_wrong_highest",
+   "expect": {
+    "accuracy": "low"
+   },
+   "why": "names Kassab as highest; Prof. Test spent more"
+  },
+  {
+   "id": "bad_wrong_highest:department:Computer Science:2026-11-16:r3",
+   "kind": "summary_department",
+   "facts": {
+    "week": {
+     "from": "2026-11-16",
+     "to": "2026-11-22"
+    },
+    "total": {
+     "this_week_usd": 1312.1,
+     "week_before_usd": 1155.53,
+     "change_pct": 13.5
+    },
+    "professors": [
+     {
+      "name": "Prof. Hassan Matar",
+      "this_week_usd": 57.13,
+      "week_before_usd": 59.67,
+      "change_pct": -4.2,
+      "billed_usd": 57.13,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Matar Time Series Project",
+        "this_week_usd": 34.55,
+        "week_before_usd": 37.3,
+        "change_pct": -7.4
+       },
+       {
+        "name": "Matar Chatbot Project",
+        "this_week_usd": 16.44,
+        "week_before_usd": 16.51,
+        "change_pct": -0.4
+       },
+       {
+        "name": "Matar Recommender Group",
+        "this_week_usd": 6.15,
+        "week_before_usd": 5.86,
+        "change_pct": 4.9
+       }
+      ]
+     },
+     {
+      "name": "Prof. Karim Nassar",
+      "this_week_usd": 0.0,
+      "week_before_usd": 0.0,
+      "change_pct": null,
+      "billed_usd": 0.0,
+      "own_account_usd": 0.0,
+      "teams": []
+     },
+     {
+      "name": "Prof. Joelle Fakhoury",
+      "this_week_usd": 49.02,
+      "week_before_usd": 49.06,
+      "change_pct": -0.1,
+      "billed_usd": 49.02,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Fakhoury Robotics FYP",
+        "this_week_usd": 38.09,
+        "week_before_usd": 38.27,
+        "change_pct": -0.5
+       },
+       {
+        "name": "Fakhoury Systems FYP",
+        "this_week_usd": 4.49,
+        "week_before_usd": 4.61,
+        "change_pct": -2.6
+       },
+       {
+        "name": "Fakhoury Robotics Group",
+        "this_week_usd": 3.96,
+        "week_before_usd": 3.56,
+        "change_pct": 11.0
+       },
+       {
+        "name": "Fakhoury Fintech Lab",
+        "this_week_usd": 2.48,
+        "week_before_usd": 2.61,
+        "change_pct": -4.9
+       }
+      ]
+     },
+     {
+      "name": "Prof. Elie Frem",
+      "this_week_usd": 68.36,
+      "week_before_usd": 68.4,
+      "change_pct": -0.1,
+      "billed_usd": 68.36,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Frem Translation FYP",
+        "this_week_usd": 54.85,
+        "week_before_usd": 54.9,
+        "change_pct": -0.1
+       },
+       {
+        "name": "Frem Speech Group",
+        "this_week_usd": 3.9,
+        "week_before_usd": 3.83,
+        "change_pct": 1.9
+       },
+       {
+        "name": "Frem Time Series Lab",
+        "this_week_usd": 6.34,
+        "week_before_usd": 6.29,
+        "change_pct": 0.8
+       },
+       {
+        "name": "Frem Chatbot FYP",
+        "this_week_usd": 3.27,
+        "week_before_usd": 3.38,
+        "change_pct": -3.2
+       }
+      ]
+     },
+     {
+      "name": "Prof. Joe Hajj",
+      "this_week_usd": 50.78,
+      "week_before_usd": 48.32,
+      "change_pct": 5.1,
+      "billed_usd": 50.78,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Hajj Chatbot Group",
+        "this_week_usd": 2.92,
+        "week_before_usd": 2.92,
+        "change_pct": 0.2
+       },
+       {
+        "name": "Hajj RL Lab",
+        "this_week_usd": 20.34,
+        "week_before_usd": 18.32,
+        "change_pct": 11.0
+       },
+       {
+        "name": "Hajj Robotics Lab",
+        "this_week_usd": 13.31,
+        "week_before_usd": 14.31,
+        "change_pct": -7.0
+       },
+       {
+        "name": "Hajj NLP Group",
+        "this_week_usd": 7.25,
+        "week_before_usd": 6.4,
+        "change_pct": 13.2
+       },
+       {
+        "name": "Hajj Generative Art Lab",
+        "this_week_usd": 6.96,
+        "week_before_usd": 6.37,
+        "change_pct": 9.3
+       }
+      ]
+     },
+     {
+      "name": "Prof. Joe Khalil",
+      "this_week_usd": 45.84,
+      "week_before_usd": 51.46,
+      "change_pct": -10.9,
+      "billed_usd": 45.84,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Khalil Security Project",
+        "this_week_usd": 14.45,
+        "week_before_usd": 17.3,
+        "change_pct": -16.5
+       },
+       {
+        "name": "Khalil Edge AI FYP",
+        "this_week_usd": 30.03,
+        "week_before_usd": 32.98,
+        "change_pct": -8.9
+       },
+       {
+        "name": "Khalil Speech Project",
+        "this_week_usd": 1.36,
+        "week_before_usd": 1.18,
+        "change_pct": 15.3
+       }
+      ]
+     },
+     {
+      "name": "Prof. Tala Baz",
+      "this_week_usd": 22.18,
+      "week_before_usd": 21.68,
+      "change_pct": 2.3,
+      "billed_usd": 22.18,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Baz Fintech Lab",
+        "this_week_usd": 10.69,
+        "week_before_usd": 10.5,
+        "change_pct": 1.8
+       },
+       {
+        "name": "Baz Generative Art Group",
+        "this_week_usd": 11.49,
+        "week_before_usd": 11.18,
+        "change_pct": 2.7
+       }
+      ]
+     },
+     {
+      "name": "Prof. Nour Kfoury",
+      "this_week_usd": 12.54,
+      "week_before_usd": 12.76,
+      "change_pct": -1.8,
+      "billed_usd": 12.54,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Kfoury Generative Art Group",
+        "this_week_usd": 3.27,
+        "week_before_usd": 3.44,
+        "change_pct": -5.1
+       },
+       {
+        "name": "Kfoury Edge AI Group",
+        "this_week_usd": 4.21,
+        "week_before_usd": 4.33,
+        "change_pct": -2.8
+       },
+       {
+        "name": "Kfoury Robotics Project",
+        "this_week_usd": 5.06,
+        "week_before_usd": 4.99,
+        "change_pct": 1.4
+       }
+      ]
+     },
+     {
+      "name": "Prof. Bassel Issa",
+      "this_week_usd": 71.84,
+      "week_before_usd": 36.95,
+      "change_pct": 94.4,
+      "billed_usd": 71.84,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Issa Generative Art Lab",
+        "this_week_usd": 1.9,
+        "week_before_usd": 1.94,
+        "change_pct": -2.0
+       },
+       {
+        "name": "Issa Medical Imaging Lab",
+        "this_week_usd": 1.04,
+        "week_before_usd": 0.89,
+        "change_pct": 17.6
+       },
+       {
+        "name": "Issa Medical Imaging Group",
+        "this_week_usd": 12.17,
+        "week_before_usd": 10.75,
+        "change_pct": 13.3
+       },
+       {
+        "name": "Issa Robotics FYP",
+        "this_week_usd": 56.72,
+        "week_before_usd": 23.38,
+        "change_pct": 142.7
+       }
+      ]
+     },
+     {
+      "name": "Prof. Zeina Karam",
+      "this_week_usd": 8.72,
+      "week_before_usd": 8.49,
+      "change_pct": 2.7,
+      "billed_usd": 8.72,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Karam Vision Lab",
+        "this_week_usd": 0.42,
+        "week_before_usd": 0.41,
+        "change_pct": 1.9
+       },
+       {
+        "name": "Karam Security Group",
+        "this_week_usd": 1.42,
+        "week_before_usd": 1.46,
+        "change_pct": -3.2
+       },
+       {
+        "name": "Karam Generative Art FYP",
+        "this_week_usd": 6.88,
+        "week_before_usd": 6.62,
+        "change_pct": 4.1
+       }
+      ]
+     },
+     {
+      "name": "Prof. Salma Matar",
+      "this_week_usd": 8.91,
+      "week_before_usd": 8.83,
+      "change_pct": 0.9,
+      "billed_usd": 2.9,
+      "own_account_usd": 6.01,
+      "teams": [
+       {
+        "name": "Matar Systems Project",
+        "this_week_usd": 2.55,
+        "week_before_usd": 2.48,
+        "change_pct": 2.4
+       },
+       {
+        "name": "Matar HCI Group",
+        "this_week_usd": 2.2,
+        "week_before_usd": 2.13,
+        "change_pct": 3.6
+       },
+       {
+        "name": "Matar Chatbot Group",
+        "this_week_usd": 4.16,
+        "week_before_usd": 4.22,
+        "change_pct": -1.4
+       }
+      ]
+     },
+     {
+      "name": "Prof. Nadine Ayoub",
+      "this_week_usd": 13.04,
+      "week_before_usd": 12.26,
+      "change_pct": 6.3,
+      "billed_usd": 13.04,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Ayoub Search FYP",
+        "this_week_usd": 8.54,
+        "week_before_usd": 7.38,
+        "change_pct": 15.7
+       },
+       {
+        "name": "Ayoub Security Project",
+        "this_week_usd": 3.31,
+        "week_before_usd": 3.63,
+        "change_pct": -8.8
+       },
+       {
+        "name": "Ayoub Graph ML Group",
+        "this_week_usd": 1.19,
+        "week_before_usd": 1.25,
+        "change_pct": -5.3
+       }
+      ]
+     },
+     {
+      "name": "Prof. Rania Khoury",
+      "this_week_usd": 0.0,
+      "week_before_usd": 0.0,
+      "change_pct": null,
+      "billed_usd": 0.0,
+      "own_account_usd": 0.0,
+      "teams": []
+     },
+     {
+      "name": "Prof. Joelle Hayek",
+      "this_week_usd": 11.13,
+      "week_before_usd": 10.95,
+      "change_pct": 1.6,
+      "billed_usd": 0.0,
+      "own_account_usd": 11.13,
+      "teams": [
+       {
+        "name": "Hayek Translation Group",
+        "this_week_usd": 1.95,
+        "week_before_usd": 2.12,
+        "change_pct": -7.8
+       },
+       {
+        "name": "Hayek Bioinformatics Group",
+        "this_week_usd": 2.18,
+        "week_before_usd": 2.07,
+        "change_pct": 5.1
+       },
+       {
+        "name": "Hayek Medical Imaging Project",
+        "this_week_usd": 7.0,
+        "week_before_usd": 6.76,
+        "change_pct": 3.5
+       }
+      ]
+     },
+     {
+      "name": "Prof. Wael Chamoun",
+      "this_week_usd": 20.97,
+      "week_before_usd": 19.95,
+      "change_pct": 5.1,
+      "billed_usd": 20.97,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Chamoun Search Lab",
+        "this_week_usd": 14.12,
+        "week_before_usd": 13.39,
+        "change_pct": 5.5
+       },
+       {
+        "name": "Chamoun Time Series Group",
+        "this_week_usd": 5.49,
+        "week_before_usd": 5.3,
+        "change_pct": 3.5
+       },
+       {
+        "name": "Chamoun Bioinformatics Project",
+        "this_week_usd": 1.35,
+        "week_before_usd": 1.25,
+        "change_pct": 8.0
+       }
+      ]
+     },
+     {
+      "name": "Prof. Anthony Sfeir",
+      "this_week_usd": 30.33,
+      "week_before_usd": 29.65,
+      "change_pct": 2.3,
+      "billed_usd": 2.38,
+      "own_account_usd": 27.95,
+      "teams": [
+       {
+        "name": "Sfeir RL Group",
+        "this_week_usd": 3.76,
+        "week_before_usd": 3.29,
+        "change_pct": 14.3
+       },
+       {
+        "name": "Sfeir Systems Lab",
+        "this_week_usd": 13.37,
+        "week_before_usd": 12.64,
+        "change_pct": 5.8
+       },
+       {
+        "name": "Sfeir Medical Imaging FYP",
+        "this_week_usd": 13.2,
+        "week_before_usd": 13.72,
+        "change_pct": -3.8
+       }
+      ]
+     },
+     {
+      "name": "Prof. Ralph Sabbagh",
+      "this_week_usd": 84.59,
+      "week_before_usd": 84.5,
+      "change_pct": 0.1,
+      "billed_usd": 84.59,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Sabbagh Graph ML FYP",
+        "this_week_usd": 38.65,
+        "week_before_usd": 39.25,
+        "change_pct": -1.5
+       },
+       {
+        "name": "Sabbagh Chatbot Lab",
+        "this_week_usd": 8.65,
+        "week_before_usd": 8.62,
+        "change_pct": 0.3
+       },
+       {
+        "name": "Sabbagh Generative Art FYP",
+        "this_week_usd": 20.54,
+        "week_before_usd": 20.39,
+        "change_pct": 0.8
+       },
+       {
+        "name": "Sabbagh Graph ML Project",
+        "this_week_usd": 16.75,
+        "week_before_usd": 16.24,
+        "change_pct": 3.1
+       }
+      ]
+     },
+     {
+      "name": "Prof. Wael Najjar",
+      "this_week_usd": 19.62,
+      "week_before_usd": 18.93,
+      "change_pct": 3.6,
+      "billed_usd": 19.62,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Najjar Speech FYP",
+        "this_week_usd": 2.94,
+        "week_before_usd": 2.96,
+        "change_pct": -0.5
+       },
+       {
+        "name": "Najjar Time Series Project",
+        "this_week_usd": 1.01,
+        "week_before_usd": 1.06,
+        "change_pct": -5.1
+       },
+       {
+        "name": "Najjar Systems Group",
+        "this_week_usd": 15.67,
+        "week_before_usd": 14.91,
+        "change_pct": 5.1
+       }
+      ]
+     },
+     {
+      "name": "Prof. Hala Issa",
+      "this_week_usd": 29.7,
+      "week_before_usd": 29.78,
+      "change_pct": -0.3,
+      "billed_usd": 29.7,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Issa Vision Project",
+        "this_week_usd": 12.14,
+        "week_before_usd": 11.18,
+        "change_pct": 8.5
+       },
+       {
+        "name": "Issa Edge AI Group",
+        "this_week_usd": 5.68,
+        "week_before_usd": 6.0,
+        "change_pct": -5.4
+       },
+       {
+        "name": "Issa Security FYP",
+        "this_week_usd": 11.88,
+        "week_before_usd": 12.59,
+        "change_pct": -5.6
+       }
+      ]
+     },
+     {
+      "name": "Prof. Mira Hajj",
+      "this_week_usd": 45.63,
+      "week_before_usd": 47.23,
+      "change_pct": -3.4,
+      "billed_usd": 45.63,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Hajj NLP FYP",
+        "this_week_usd": 1.14,
+        "week_before_usd": 1.12,
+        "change_pct": 2.0
+       },
+       {
+        "name": "Hajj Edge AI Lab",
+        "this_week_usd": 2.86,
+        "week_before_usd": 2.88,
+        "change_pct": -0.8
+       },
+       {
+        "name": "Hajj Speech Lab",
+        "this_week_usd": 8.04,
+        "week_before_usd": 8.07,
+        "change_pct": -0.4
+       },
+       {
+        "name": "Hajj Generative Art Group",
+        "this_week_usd": 33.58,
+        "week_before_usd": 35.16,
+        "change_pct": -4.5
+       }
+      ]
+     },
+     {
+      "name": "Prof. Walid Jaber",
+      "this_week_usd": 41.68,
+      "week_before_usd": 42.48,
+      "change_pct": -1.9,
+      "billed_usd": 0.0,
+      "own_account_usd": 41.68,
+      "teams": [
+       {
+        "name": "Jaber Recommender Group",
+        "this_week_usd": 11.5,
+        "week_before_usd": 11.97,
+        "change_pct": -4.0
+       },
+       {
+        "name": "Jaber Recommender Lab",
+        "this_week_usd": 17.75,
+        "week_before_usd": 18.55,
+        "change_pct": -4.3
+       },
+       {
+        "name": "Jaber Time Series FYP",
+        "this_week_usd": 12.43,
+        "week_before_usd": 11.96,
+        "change_pct": 3.9
+       }
+      ]
+     },
+     {
+      "name": "Prof. Nadine Harb",
+      "this_week_usd": 21.51,
+      "week_before_usd": 19.74,
+      "change_pct": 9.0,
+      "billed_usd": 21.51,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Harb Robotics Group",
+        "this_week_usd": 16.08,
+        "week_before_usd": 14.09,
+        "change_pct": 14.1
+       },
+       {
+        "name": "Harb HCI Project",
+        "this_week_usd": 5.43,
+        "week_before_usd": 5.65,
+        "change_pct": -3.8
+       }
+      ]
+     },
+     {
+      "name": "Prof. Georges Akl",
+      "this_week_usd": 63.74,
+      "week_before_usd": 61.25,
+      "change_pct": 4.1,
+      "billed_usd": 63.74,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Akl Chatbot Group",
+        "this_week_usd": 25.55,
+        "week_before_usd": 22.88,
+        "change_pct": 11.6
+       },
+       {
+        "name": "Akl RL Lab",
+        "this_week_usd": 11.72,
+        "week_before_usd": 12.11,
+        "change_pct": -3.2
+       },
+       {
+        "name": "Akl Vision Project",
+        "this_week_usd": 9.51,
+        "week_before_usd": 9.39,
+        "change_pct": 1.4
+       },
+       {
+        "name": "Akl Time Series Group",
+        "this_week_usd": 16.96,
+        "week_before_usd": 16.87,
+        "change_pct": 0.5
+       }
+      ]
+     },
+     {
+      "name": "Prof. Elie Haddad",
+      "this_week_usd": 32.26,
+      "week_before_usd": 32.14,
+      "change_pct": 0.4,
+      "billed_usd": 32.26,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Haddad Fintech Lab",
+        "this_week_usd": 9.47,
+        "week_before_usd": 8.21,
+        "change_pct": 15.3
+       },
+       {
+        "name": "Haddad Medical Imaging FYP",
+        "this_week_usd": 5.33,
+        "week_before_usd": 5.37,
+        "change_pct": -0.7
+       },
+       {
+        "name": "Haddad NLP Group",
+        "this_week_usd": 17.46,
+        "week_before_usd": 18.55,
+        "change_pct": -5.9
+       }
+      ]
+     },
+     {
+      "name": "Prof. Nadine Khalil",
+      "this_week_usd": 36.85,
+      "week_before_usd": 34.9,
+      "change_pct": 5.6,
+      "billed_usd": 36.85,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Khalil Robotics Project",
+        "this_week_usd": 28.59,
+        "week_before_usd": 26.39,
+        "change_pct": 8.3
+       },
+       {
+        "name": "Khalil Time Series Project",
+        "this_week_usd": 0.7,
+        "week_before_usd": 0.6,
+        "change_pct": 16.1
+       },
+       {
+        "name": "Khalil Medical Imaging FYP",
+        "this_week_usd": 7.56,
+        "week_before_usd": 7.91,
+        "change_pct": -4.4
+       }
+      ]
+     },
+     {
+      "name": "Prof. Hadi Kassab",
+      "this_week_usd": 86.74,
+      "week_before_usd": 36.44,
+      "change_pct": 138.0,
+      "billed_usd": 86.74,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Kassab HCI Lab",
+        "this_week_usd": 39.98,
+        "week_before_usd": 16.06,
+        "change_pct": 148.9
+       },
+       {
+        "name": "Kassab Search Group",
+        "this_week_usd": 44.77,
+        "week_before_usd": 18.48,
+        "change_pct": 142.3
+       },
+       {
+        "name": "Kassab Autonomous Driving FYP",
+        "this_week_usd": 1.99,
+        "week_before_usd": 1.9,
+        "change_pct": 4.5
+       }
+      ]
+     },
+     {
+      "name": "Prof. Wael Khalil",
+      "this_week_usd": 27.27,
+      "week_before_usd": 27.88,
+      "change_pct": -2.2,
+      "billed_usd": 27.27,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Khalil RL FYP",
+        "this_week_usd": 22.05,
+        "week_before_usd": 22.52,
+        "change_pct": -2.1
+       },
+       {
+        "name": "Khalil Fintech FYP",
+        "this_week_usd": 5.22,
+        "week_before_usd": 5.36,
+        "change_pct": -2.6
+       }
+      ]
+     },
+     {
+      "name": "Prof. Ziad Frem",
+      "this_week_usd": 53.03,
+      "week_before_usd": 48.44,
+      "change_pct": 9.5,
+      "billed_usd": 27.56,
+      "own_account_usd": 25.48,
+      "teams": [
+       {
+        "name": "Frem Autonomous Driving FYP",
+        "this_week_usd": 36.39,
+        "week_before_usd": 31.91,
+        "change_pct": 14.0
+       },
+       {
+        "name": "Frem Recommender Project",
+        "this_week_usd": 1.79,
+        "week_before_usd": 2.14,
+        "change_pct": -16.3
+       },
+       {
+        "name": "Frem Recommender FYP",
+        "this_week_usd": 14.85,
+        "week_before_usd": 14.39,
+        "change_pct": 3.2
+       }
+      ]
+     },
+     {
+      "name": "Prof. Hadi Ayoub",
+      "this_week_usd": 62.42,
+      "week_before_usd": 43.73,
+      "change_pct": 42.7,
+      "billed_usd": 62.42,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Ayoub Generative Art Project",
+        "this_week_usd": 33.96,
+        "week_before_usd": 14.04,
+        "change_pct": 141.9
+       },
+       {
+        "name": "Ayoub Generative Art FYP",
+        "this_week_usd": 27.05,
+        "week_before_usd": 28.26,
+        "change_pct": -4.3
+       },
+       {
+        "name": "Ayoub Medical Imaging FYP",
+        "this_week_usd": 0.26,
+        "week_before_usd": 0.27,
+        "change_pct": -4.2
+       },
+       {
+        "name": "Ayoub Time Series Project",
+        "this_week_usd": 1.15,
+        "week_before_usd": 1.17,
+        "change_pct": -1.5
+       }
+      ]
+     },
+     {
+      "name": "Prof. Maher Issa",
+      "this_week_usd": 21.83,
+      "week_before_usd": 22.51,
+      "change_pct": -3.0,
+      "billed_usd": 21.83,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Issa HCI Project",
+        "this_week_usd": 4.48,
+        "week_before_usd": 4.71,
+        "change_pct": -5.0
+       },
+       {
+        "name": "Issa Time Series Group",
+        "this_week_usd": 11.7,
+        "week_before_usd": 12.03,
+        "change_pct": -2.7
+       },
+       {
+        "name": "Issa Autonomous Driving Lab",
+        "this_week_usd": 5.65,
+        "week_before_usd": 5.77,
+        "change_pct": -2.1
+       }
+      ]
+     },
+     {
+      "name": "Prof. Yara Yammine",
+      "this_week_usd": 49.47,
+      "week_before_usd": 50.68,
+      "change_pct": -2.4,
+      "billed_usd": 49.47,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Yammine Graph ML Lab",
+        "this_week_usd": 14.71,
+        "week_before_usd": 15.31,
+        "change_pct": -3.9
+       },
+       {
+        "name": "Yammine NLP Project",
+        "this_week_usd": 8.63,
+        "week_before_usd": 8.07,
+        "change_pct": 6.9
+       },
+       {
+        "name": "Yammine Generative Art Lab",
+        "this_week_usd": 26.13,
+        "week_before_usd": 27.29,
+        "change_pct": -4.3
+       }
+      ]
+     },
+     {
+      "name": "Prof. Dima Hamdan",
+      "this_week_usd": 9.98,
+      "week_before_usd": 9.73,
+      "change_pct": 2.6,
+      "billed_usd": 4.22,
+      "own_account_usd": 5.76,
+      "teams": [
+       {
+        "name": "Hamdan Time Series FYP",
+        "this_week_usd": 6.39,
+        "week_before_usd": 6.29,
+        "change_pct": 1.7
+       },
+       {
+        "name": "Hamdan Generative Art Project",
+        "this_week_usd": 2.69,
+        "week_before_usd": 2.64,
+        "change_pct": 1.9
+       },
+       {
+        "name": "Hamdan Time Series Group",
+        "this_week_usd": 0.9,
+        "week_before_usd": 0.8,
+        "change_pct": 12.4
+       }
+      ]
+     },
+     {
+      "name": "Prof. Test",
+      "this_week_usd": 105.92,
+      "week_before_usd": 53.84,
+      "change_pct": 96.7,
+      "billed_usd": 105.92,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Test Vision Lab",
+        "this_week_usd": 39.7,
+        "week_before_usd": 16.14,
+        "change_pct": 146.0
+       },
+       {
+        "name": "Test Robotics Group",
+        "this_week_usd": 6.37,
+        "week_before_usd": 6.96,
+        "change_pct": -8.5
+       },
+       {
+        "name": "Test NLP FYP",
+        "this_week_usd": 50.84,
+        "week_before_usd": 20.96,
+        "change_pct": 142.6
+       },
+       {
+        "name": "Test Speech Project",
+        "this_week_usd": 9.0,
+        "week_before_usd": 9.78,
+        "change_pct": -7.9
+       }
+      ]
+     },
+     {
+      "name": "Prof. Reem Karam",
+      "this_week_usd": 49.07,
+      "week_before_usd": 52.9,
+      "change_pct": -7.2,
+      "billed_usd": 49.07,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Karam Speech Group",
+        "this_week_usd": 3.68,
+        "week_before_usd": 3.52,
+        "change_pct": 4.5
+       },
+       {
+        "name": "Karam Systems Lab",
+        "this_week_usd": 11.15,
+        "week_before_usd": 10.19,
+        "change_pct": 9.4
+       },
+       {
+        "name": "Karam Robotics Project",
+        "this_week_usd": 34.25,
+        "week_before_usd": 39.19,
+        "change_pct": -12.6
+       }
+      ]
+     }
+    ]
+   },
+   "text": "Last week, from 2026-11-16 to 2026-11-22, the total spending rose by 13.5% to $1,312.10, compared to $1,155.53 the previous week. The highest spender was Prof. Hadi Kassab, with spending of $86.74, which increased by 138.0%. Prof. Test also saw a significant increase, with spending of $105.92, rising by 96.7%.",
+   "label": "bad_wrong_highest",
+   "expect": {
+    "accuracy": "low"
+   },
+   "why": "names Kassab as highest; Prof. Test spent more"
+  },
+  {
+   "id": "bad_wrong_highest:department:Computer Science:2026-11-23:r3",
+   "kind": "summary_department",
+   "facts": {
+    "week": {
+     "from": "2026-11-23",
+     "to": "2026-11-29"
+    },
+    "total": {
+     "this_week_usd": 1477.86,
+     "week_before_usd": 1312.1,
+     "change_pct": 12.6
+    },
+    "professors": [
+     {
+      "name": "Prof. Hassan Matar",
+      "this_week_usd": 57.01,
+      "week_before_usd": 57.13,
+      "change_pct": -0.2,
+      "billed_usd": 57.01,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Matar Time Series Project",
+        "this_week_usd": 33.34,
+        "week_before_usd": 34.55,
+        "change_pct": -3.5
+       },
+       {
+        "name": "Matar Chatbot Project",
+        "this_week_usd": 17.09,
+        "week_before_usd": 16.44,
+        "change_pct": 3.9
+       },
+       {
+        "name": "Matar Recommender Group",
+        "this_week_usd": 6.58,
+        "week_before_usd": 6.15,
+        "change_pct": 7.1
+       }
+      ]
+     },
+     {
+      "name": "Prof. Karim Nassar",
+      "this_week_usd": 50.0,
+      "week_before_usd": 0.0,
+      "change_pct": null,
+      "billed_usd": 50.0,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "FYP Team 2",
+        "this_week_usd": 50.0,
+        "week_before_usd": 0.0,
+        "change_pct": null
+       }
+      ]
+     },
+     {
+      "name": "Prof. Joelle Fakhoury",
+      "this_week_usd": 48.45,
+      "week_before_usd": 49.02,
+      "change_pct": -1.2,
+      "billed_usd": 48.45,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Fakhoury Robotics FYP",
+        "this_week_usd": 38.09,
+        "week_before_usd": 38.09,
+        "change_pct": 0.0
+       },
+       {
+        "name": "Fakhoury Systems FYP",
+        "this_week_usd": 3.9,
+        "week_before_usd": 4.49,
+        "change_pct": -13.1
+       },
+       {
+        "name": "Fakhoury Robotics Group",
+        "this_week_usd": 3.65,
+        "week_before_usd": 3.96,
+        "change_pct": -7.8
+       },
+       {
+        "name": "Fakhoury Fintech Lab",
+        "this_week_usd": 2.8,
+        "week_before_usd": 2.48,
+        "change_pct": 13.0
+       }
+      ]
+     },
+     {
+      "name": "Prof. Elie Frem",
+      "this_week_usd": 69.76,
+      "week_before_usd": 68.36,
+      "change_pct": 2.0,
+      "billed_usd": 69.76,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Frem Translation FYP",
+        "this_week_usd": 55.06,
+        "week_before_usd": 54.85,
+        "change_pct": 0.4
+       },
+       {
+        "name": "Frem Speech Group",
+        "this_week_usd": 3.92,
+        "week_before_usd": 3.9,
+        "change_pct": 0.4
+       },
+       {
+        "name": "Frem Time Series Lab",
+        "this_week_usd": 7.05,
+        "week_before_usd": 6.34,
+        "change_pct": 11.2
+       },
+       {
+        "name": "Frem Chatbot FYP",
+        "this_week_usd": 3.73,
+        "week_before_usd": 3.27,
+        "change_pct": 14.1
+       }
+      ]
+     },
+     {
+      "name": "Prof. Joe Hajj",
+      "this_week_usd": 47.11,
+      "week_before_usd": 50.78,
+      "change_pct": -7.2,
+      "billed_usd": 47.11,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Hajj Chatbot Group",
+        "this_week_usd": 2.99,
+        "week_before_usd": 2.92,
+        "change_pct": 2.1
+       },
+       {
+        "name": "Hajj RL Lab",
+        "this_week_usd": 16.88,
+        "week_before_usd": 20.34,
+        "change_pct": -17.0
+       },
+       {
+        "name": "Hajj Robotics Lab",
+        "this_week_usd": 13.28,
+        "week_before_usd": 13.31,
+        "change_pct": -0.2
+       },
+       {
+        "name": "Hajj NLP Group",
+        "this_week_usd": 6.97,
+        "week_before_usd": 7.25,
+        "change_pct": -3.8
+       },
+       {
+        "name": "Hajj Generative Art Lab",
+        "this_week_usd": 7.0,
+        "week_before_usd": 6.96,
+        "change_pct": 0.5
+       }
+      ]
+     },
+     {
+      "name": "Prof. Joe Khalil",
+      "this_week_usd": 48.44,
+      "week_before_usd": 45.84,
+      "change_pct": 5.7,
+      "billed_usd": 48.44,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Khalil Security Project",
+        "this_week_usd": 16.35,
+        "week_before_usd": 14.45,
+        "change_pct": 13.2
+       },
+       {
+        "name": "Khalil Edge AI FYP",
+        "this_week_usd": 30.81,
+        "week_before_usd": 30.03,
+        "change_pct": 2.6
+       },
+       {
+        "name": "Khalil Speech Project",
+        "this_week_usd": 1.28,
+        "week_before_usd": 1.36,
+        "change_pct": -5.7
+       }
+      ]
+     },
+     {
+      "name": "Prof. Tala Baz",
+      "this_week_usd": 20.77,
+      "week_before_usd": 22.18,
+      "change_pct": -6.3,
+      "billed_usd": 20.77,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Baz Fintech Lab",
+        "this_week_usd": 10.37,
+        "week_before_usd": 10.69,
+        "change_pct": -3.0
+       },
+       {
+        "name": "Baz Generative Art Group",
+        "this_week_usd": 10.4,
+        "week_before_usd": 11.49,
+        "change_pct": -9.4
+       }
+      ]
+     },
+     {
+      "name": "Prof. Nour Kfoury",
+      "this_week_usd": 13.98,
+      "week_before_usd": 12.54,
+      "change_pct": 11.5,
+      "billed_usd": 13.98,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Kfoury Generative Art Group",
+        "this_week_usd": 3.66,
+        "week_before_usd": 3.27,
+        "change_pct": 12.2
+       },
+       {
+        "name": "Kfoury Edge AI Group",
+        "this_week_usd": 4.41,
+        "week_before_usd": 4.21,
+        "change_pct": 4.6
+       },
+       {
+        "name": "Kfoury Robotics Project",
+        "this_week_usd": 5.91,
+        "week_before_usd": 5.06,
+        "change_pct": 16.7
+       }
+      ]
+     },
+     {
+      "name": "Prof. Bassel Issa",
+      "this_week_usd": 86.43,
+      "week_before_usd": 71.84,
+      "change_pct": 20.3,
+      "billed_usd": 86.43,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Issa Generative Art Lab",
+        "this_week_usd": 2.03,
+        "week_before_usd": 1.9,
+        "change_pct": 6.4
+       },
+       {
+        "name": "Issa Medical Imaging Lab",
+        "this_week_usd": 2.84,
+        "week_before_usd": 1.04,
+        "change_pct": 173.2
+       },
+       {
+        "name": "Issa Medical Imaging Group",
+        "this_week_usd": 12.22,
+        "week_before_usd": 12.17,
+        "change_pct": 0.4
+       },
+       {
+        "name": "Issa Robotics FYP",
+        "this_week_usd": 69.33,
+        "week_before_usd": 56.72,
+        "change_pct": 22.2
+       }
+      ]
+     },
+     {
+      "name": "Prof. Zeina Karam",
+      "this_week_usd": 8.33,
+      "week_before_usd": 8.72,
+      "change_pct": -4.5,
+      "billed_usd": 8.33,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Karam Vision Lab",
+        "this_week_usd": 0.42,
+        "week_before_usd": 0.42,
+        "change_pct": -0.7
+       },
+       {
+        "name": "Karam Security Group",
+        "this_week_usd": 1.56,
+        "week_before_usd": 1.42,
+        "change_pct": 9.9
+       },
+       {
+        "name": "Karam Generative Art FYP",
+        "this_week_usd": 6.35,
+        "week_before_usd": 6.88,
+        "change_pct": -7.8
+       }
+      ]
+     },
+     {
+      "name": "Prof. Salma Matar",
+      "this_week_usd": 8.79,
+      "week_before_usd": 8.91,
+      "change_pct": -1.4,
+      "billed_usd": 2.87,
+      "own_account_usd": 5.92,
+      "teams": [
+       {
+        "name": "Matar Systems Project",
+        "this_week_usd": 2.24,
+        "week_before_usd": 2.55,
+        "change_pct": -12.1
+       },
+       {
+        "name": "Matar HCI Group",
+        "this_week_usd": 2.34,
+        "week_before_usd": 2.2,
+        "change_pct": 6.3
+       },
+       {
+        "name": "Matar Chatbot Group",
+        "this_week_usd": 4.21,
+        "week_before_usd": 4.16,
+        "change_pct": 1.1
+       }
+      ]
+     },
+     {
+      "name": "Prof. Nadine Ayoub",
+      "this_week_usd": 11.67,
+      "week_before_usd": 13.04,
+      "change_pct": -10.5,
+      "billed_usd": 11.67,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Ayoub Search FYP",
+        "this_week_usd": 6.97,
+        "week_before_usd": 8.54,
+        "change_pct": -18.4
+       },
+       {
+        "name": "Ayoub Security Project",
+        "this_week_usd": 3.48,
+        "week_before_usd": 3.31,
+        "change_pct": 5.1
+       },
+       {
+        "name": "Ayoub Graph ML Group",
+        "this_week_usd": 1.22,
+        "week_before_usd": 1.19,
+        "change_pct": 3.2
+       }
+      ]
+     },
+     {
+      "name": "Prof. Rania Khoury",
+      "this_week_usd": 60.0,
+      "week_before_usd": 0.0,
+      "change_pct": null,
+      "billed_usd": 40.0,
+      "own_account_usd": 20.0,
+      "teams": [
+       {
+        "name": "Research Lab",
+        "this_week_usd": 60.0,
+        "week_before_usd": 0.0,
+        "change_pct": null
+       }
+      ]
+     },
+     {
+      "name": "Prof. Joelle Hayek",
+      "this_week_usd": 11.72,
+      "week_before_usd": 11.13,
+      "change_pct": 5.3,
+      "billed_usd": 0.0,
+      "own_account_usd": 11.72,
+      "teams": [
+       {
+        "name": "Hayek Translation Group",
+        "this_week_usd": 1.99,
+        "week_before_usd": 1.95,
+        "change_pct": 1.8
+       },
+       {
+        "name": "Hayek Bioinformatics Group",
+        "this_week_usd": 2.31,
+        "week_before_usd": 2.18,
+        "change_pct": 6.3
+       },
+       {
+        "name": "Hayek Medical Imaging Project",
+        "this_week_usd": 7.42,
+        "week_before_usd": 7.0,
+        "change_pct": 6.0
+       }
+      ]
+     },
+     {
+      "name": "Prof. Wael Chamoun",
+      "this_week_usd": 20.51,
+      "week_before_usd": 20.97,
+      "change_pct": -2.2,
+      "billed_usd": 20.51,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Chamoun Search Lab",
+        "this_week_usd": 14.31,
+        "week_before_usd": 14.12,
+        "change_pct": 1.3
+       },
+       {
+        "name": "Chamoun Time Series Group",
+        "this_week_usd": 4.91,
+        "week_before_usd": 5.49,
+        "change_pct": -10.5
+       },
+       {
+        "name": "Chamoun Bioinformatics Project",
+        "this_week_usd": 1.28,
+        "week_before_usd": 1.35,
+        "change_pct": -5.2
+       }
+      ]
+     },
+     {
+      "name": "Prof. Anthony Sfeir",
+      "this_week_usd": 31.09,
+      "week_before_usd": 30.33,
+      "change_pct": 2.5,
+      "billed_usd": 2.51,
+      "own_account_usd": 28.58,
+      "teams": [
+       {
+        "name": "Sfeir RL Group",
+        "this_week_usd": 3.74,
+        "week_before_usd": 3.76,
+        "change_pct": -0.4
+       },
+       {
+        "name": "Sfeir Systems Lab",
+        "this_week_usd": 14.07,
+        "week_before_usd": 13.37,
+        "change_pct": 5.3
+       },
+       {
+        "name": "Sfeir Medical Imaging FYP",
+        "this_week_usd": 13.27,
+        "week_before_usd": 13.2,
+        "change_pct": 0.5
+       }
+      ]
+     },
+     {
+      "name": "Prof. Ralph Sabbagh",
+      "this_week_usd": 81.59,
+      "week_before_usd": 84.59,
+      "change_pct": -3.5,
+      "billed_usd": 81.59,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Sabbagh Graph ML FYP",
+        "this_week_usd": 34.21,
+        "week_before_usd": 38.65,
+        "change_pct": -11.5
+       },
+       {
+        "name": "Sabbagh Chatbot Lab",
+        "this_week_usd": 8.12,
+        "week_before_usd": 8.65,
+        "change_pct": -6.2
+       },
+       {
+        "name": "Sabbagh Generative Art FYP",
+        "this_week_usd": 20.37,
+        "week_before_usd": 20.54,
+        "change_pct": -0.8
+       },
+       {
+        "name": "Sabbagh Graph ML Project",
+        "this_week_usd": 18.9,
+        "week_before_usd": 16.75,
+        "change_pct": 12.8
+       }
+      ]
+     },
+     {
+      "name": "Prof. Wael Najjar",
+      "this_week_usd": 19.11,
+      "week_before_usd": 19.62,
+      "change_pct": -2.6,
+      "billed_usd": 19.11,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Najjar Speech FYP",
+        "this_week_usd": 2.61,
+        "week_before_usd": 2.94,
+        "change_pct": -11.2
+       },
+       {
+        "name": "Najjar Time Series Project",
+        "this_week_usd": 1.09,
+        "week_before_usd": 1.01,
+        "change_pct": 8.3
+       },
+       {
+        "name": "Najjar Systems Group",
+        "this_week_usd": 15.41,
+        "week_before_usd": 15.67,
+        "change_pct": -1.6
+       }
+      ]
+     },
+     {
+      "name": "Prof. Hala Issa",
+      "this_week_usd": 29.57,
+      "week_before_usd": 29.7,
+      "change_pct": -0.4,
+      "billed_usd": 29.57,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Issa Vision Project",
+        "this_week_usd": 11.93,
+        "week_before_usd": 12.14,
+        "change_pct": -1.7
+       },
+       {
+        "name": "Issa Edge AI Group",
+        "this_week_usd": 5.94,
+        "week_before_usd": 5.68,
+        "change_pct": 4.7
+       },
+       {
+        "name": "Issa Security FYP",
+        "this_week_usd": 11.7,
+        "week_before_usd": 11.88,
+        "change_pct": -1.6
+       }
+      ]
+     },
+     {
+      "name": "Prof. Mira Hajj",
+      "this_week_usd": 42.54,
+      "week_before_usd": 45.63,
+      "change_pct": -6.8,
+      "billed_usd": 42.54,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Hajj NLP FYP",
+        "this_week_usd": 1.11,
+        "week_before_usd": 1.14,
+        "change_pct": -3.4
+       },
+       {
+        "name": "Hajj Edge AI Lab",
+        "this_week_usd": 2.84,
+        "week_before_usd": 2.86,
+        "change_pct": -0.8
+       },
+       {
+        "name": "Hajj Speech Lab",
+        "this_week_usd": 8.99,
+        "week_before_usd": 8.04,
+        "change_pct": 11.8
+       },
+       {
+        "name": "Hajj Generative Art Group",
+        "this_week_usd": 29.61,
+        "week_before_usd": 33.58,
+        "change_pct": -11.8
+       }
+      ]
+     },
+     {
+      "name": "Prof. Walid Jaber",
+      "this_week_usd": 41.09,
+      "week_before_usd": 41.68,
+      "change_pct": -1.4,
+      "billed_usd": 0.0,
+      "own_account_usd": 41.09,
+      "teams": [
+       {
+        "name": "Jaber Recommender Group",
+        "this_week_usd": 11.15,
+        "week_before_usd": 11.5,
+        "change_pct": -3.0
+       },
+       {
+        "name": "Jaber Recommender Lab",
+        "this_week_usd": 16.84,
+        "week_before_usd": 17.75,
+        "change_pct": -5.1
+       },
+       {
+        "name": "Jaber Time Series FYP",
+        "this_week_usd": 13.1,
+        "week_before_usd": 12.43,
+        "change_pct": 5.4
+       }
+      ]
+     },
+     {
+      "name": "Prof. Nadine Harb",
+      "this_week_usd": 19.47,
+      "week_before_usd": 21.51,
+      "change_pct": -9.5,
+      "billed_usd": 19.47,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Harb Robotics Group",
+        "this_week_usd": 14.18,
+        "week_before_usd": 16.08,
+        "change_pct": -11.8
+       },
+       {
+        "name": "Harb HCI Project",
+        "this_week_usd": 5.29,
+        "week_before_usd": 5.43,
+        "change_pct": -2.6
+       }
+      ]
+     },
+     {
+      "name": "Prof. Georges Akl",
+      "this_week_usd": 77.99,
+      "week_before_usd": 63.74,
+      "change_pct": 22.4,
+      "billed_usd": 77.99,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Akl Chatbot Group",
+        "this_week_usd": 25.67,
+        "week_before_usd": 25.55,
+        "change_pct": 0.5
+       },
+       {
+        "name": "Akl RL Lab",
+        "this_week_usd": 12.09,
+        "week_before_usd": 11.72,
+        "change_pct": 3.2
+       },
+       {
+        "name": "Akl Vision Project",
+        "this_week_usd": 9.87,
+        "week_before_usd": 9.51,
+        "change_pct": 3.8
+       },
+       {
+        "name": "Akl Time Series Group",
+        "this_week_usd": 30.36,
+        "week_before_usd": 16.96,
+        "change_pct": 79.0
+       }
+      ]
+     },
+     {
+      "name": "Prof. Elie Haddad",
+      "this_week_usd": 29.75,
+      "week_before_usd": 32.26,
+      "change_pct": -7.8,
+      "billed_usd": 29.75,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Haddad Fintech Lab",
+        "this_week_usd": 7.85,
+        "week_before_usd": 9.47,
+        "change_pct": -17.2
+       },
+       {
+        "name": "Haddad Medical Imaging FYP",
+        "this_week_usd": 5.91,
+        "week_before_usd": 5.33,
+        "change_pct": 10.9
+       },
+       {
+        "name": "Haddad NLP Group",
+        "this_week_usd": 15.99,
+        "week_before_usd": 17.46,
+        "change_pct": -8.4
+       }
+      ]
+     },
+     {
+      "name": "Prof. Nadine Khalil",
+      "this_week_usd": 34.47,
+      "week_before_usd": 36.85,
+      "change_pct": -6.4,
+      "billed_usd": 34.47,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Khalil Robotics Project",
+        "this_week_usd": 25.71,
+        "week_before_usd": 28.59,
+        "change_pct": -10.1
+       },
+       {
+        "name": "Khalil Time Series Project",
+        "this_week_usd": 0.68,
+        "week_before_usd": 0.7,
+        "change_pct": -2.9
+       },
+       {
+        "name": "Khalil Medical Imaging FYP",
+        "this_week_usd": 8.09,
+        "week_before_usd": 7.56,
+        "change_pct": 7.0
+       }
+      ]
+     },
+     {
+      "name": "Prof. Hadi Kassab",
+      "this_week_usd": 106.84,
+      "week_before_usd": 86.74,
+      "change_pct": 23.2,
+      "billed_usd": 106.84,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Kassab HCI Lab",
+        "this_week_usd": 49.21,
+        "week_before_usd": 39.98,
+        "change_pct": 23.1
+       },
+       {
+        "name": "Kassab Search Group",
+        "this_week_usd": 55.74,
+        "week_before_usd": 44.77,
+        "change_pct": 24.5
+       },
+       {
+        "name": "Kassab Autonomous Driving FYP",
+        "this_week_usd": 1.89,
+        "week_before_usd": 1.99,
+        "change_pct": -4.9
+       }
+      ]
+     },
+     {
+      "name": "Prof. Wael Khalil",
+      "this_week_usd": 24.8,
+      "week_before_usd": 27.27,
+      "change_pct": -9.1,
+      "billed_usd": 24.8,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Khalil RL FYP",
+        "this_week_usd": 19.79,
+        "week_before_usd": 22.05,
+        "change_pct": -10.2
+       },
+       {
+        "name": "Khalil Fintech FYP",
+        "this_week_usd": 5.01,
+        "week_before_usd": 5.22,
+        "change_pct": -4.2
+       }
+      ]
+     },
+     {
+      "name": "Prof. Ziad Frem",
+      "this_week_usd": 46.98,
+      "week_before_usd": 53.03,
+      "change_pct": -11.4,
+      "billed_usd": 22.33,
+      "own_account_usd": 24.65,
+      "teams": [
+       {
+        "name": "Frem Autonomous Driving FYP",
+        "this_week_usd": 31.09,
+        "week_before_usd": 36.39,
+        "change_pct": -14.6
+       },
+       {
+        "name": "Frem Recommender Project",
+        "this_week_usd": 2.09,
+        "week_before_usd": 1.79,
+        "change_pct": 16.4
+       },
+       {
+        "name": "Frem Recommender FYP",
+        "this_week_usd": 13.8,
+        "week_before_usd": 14.85,
+        "change_pct": -7.1
+       }
+      ]
+     },
+     {
+      "name": "Prof. Hadi Ayoub",
+      "this_week_usd": 71.54,
+      "week_before_usd": 62.42,
+      "change_pct": 14.6,
+      "billed_usd": 71.54,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Ayoub Generative Art Project",
+        "this_week_usd": 41.68,
+        "week_before_usd": 33.96,
+        "change_pct": 22.7
+       },
+       {
+        "name": "Ayoub Generative Art FYP",
+        "this_week_usd": 28.56,
+        "week_before_usd": 27.05,
+        "change_pct": 5.6
+       },
+       {
+        "name": "Ayoub Medical Imaging FYP",
+        "this_week_usd": 0.26,
+        "week_before_usd": 0.26,
+        "change_pct": 0.5
+       },
+       {
+        "name": "Ayoub Time Series Project",
+        "this_week_usd": 1.05,
+        "week_before_usd": 1.15,
+        "change_pct": -9.1
+       }
+      ]
+     },
+     {
+      "name": "Prof. Maher Issa",
+      "this_week_usd": 22.85,
+      "week_before_usd": 21.83,
+      "change_pct": 4.7,
+      "billed_usd": 22.85,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Issa HCI Project",
+        "this_week_usd": 4.34,
+        "week_before_usd": 4.48,
+        "change_pct": -3.1
+       },
+       {
+        "name": "Issa Time Series Group",
+        "this_week_usd": 12.17,
+        "week_before_usd": 11.7,
+        "change_pct": 3.9
+       },
+       {
+        "name": "Issa Autonomous Driving Lab",
+        "this_week_usd": 6.34,
+        "week_before_usd": 5.65,
+        "change_pct": 12.3
+       }
+      ]
+     },
+     {
+      "name": "Prof. Yara Yammine",
+      "this_week_usd": 51.59,
+      "week_before_usd": 49.47,
+      "change_pct": 4.3,
+      "billed_usd": 51.59,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Yammine Graph ML Lab",
+        "this_week_usd": 15.7,
+        "week_before_usd": 14.71,
+        "change_pct": 6.7
+       },
+       {
+        "name": "Yammine NLP Project",
+        "this_week_usd": 8.87,
+        "week_before_usd": 8.63,
+        "change_pct": 2.8
+       },
+       {
+        "name": "Yammine Generative Art Lab",
+        "this_week_usd": 27.02,
+        "week_before_usd": 26.13,
+        "change_pct": 3.4
+       }
+      ]
+     },
+     {
+      "name": "Prof. Dima Hamdan",
+      "this_week_usd": 9.86,
+      "week_before_usd": 9.98,
+      "change_pct": -1.2,
+      "billed_usd": 4.15,
+      "own_account_usd": 5.71,
+      "teams": [
+       {
+        "name": "Hamdan Time Series FYP",
+        "this_week_usd": 6.28,
+        "week_before_usd": 6.39,
+        "change_pct": -1.7
+       },
+       {
+        "name": "Hamdan Generative Art Project",
+        "this_week_usd": 2.65,
+        "week_before_usd": 2.69,
+        "change_pct": -1.4
+       },
+       {
+        "name": "Hamdan Time Series Group",
+        "this_week_usd": 0.92,
+        "week_before_usd": 0.9,
+        "change_pct": 2.6
+       }
+      ]
+     },
+     {
+      "name": "Prof. Test",
+      "this_week_usd": 127.55,
+      "week_before_usd": 105.92,
+      "change_pct": 20.4,
+      "billed_usd": 127.55,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Test Vision Lab",
+        "this_week_usd": 48.89,
+        "week_before_usd": 39.7,
+        "change_pct": 23.2
+       },
+       {
+        "name": "Test Robotics Group",
+        "this_week_usd": 6.1,
+        "week_before_usd": 6.37,
+        "change_pct": -4.3
+       },
+       {
+        "name": "Test NLP FYP",
+        "this_week_usd": 63.18,
+        "week_before_usd": 50.84,
+        "change_pct": 24.3
+       },
+       {
+        "name": "Test Speech Project",
+        "this_week_usd": 9.38,
+        "week_before_usd": 9.0,
+        "change_pct": 4.2
+       }
+      ]
+     },
+     {
+      "name": "Prof. Reem Karam",
+      "this_week_usd": 46.21,
+      "week_before_usd": 49.07,
+      "change_pct": -5.8,
+      "billed_usd": 46.21,
+      "own_account_usd": 0.0,
+      "teams": [
+       {
+        "name": "Karam Speech Group",
+        "this_week_usd": 3.81,
+        "week_before_usd": 3.68,
+        "change_pct": 3.6
+       },
+       {
+        "name": "Karam Systems Lab",
+        "this_week_usd": 11.53,
+        "week_before_usd": 11.15,
+        "change_pct": 3.5
+       },
+       {
+        "name": "Karam Robotics Project",
+        "this_week_usd": 30.87,
+        "week_before_usd": 34.25,
+        "change_pct": -9.9
+       }
+      ]
+     }
+    ]
+   },
+   "text": "Last week, the total spending rose by 12.6% to $1,477.86, compared to $1,312.10 the week before. The highest spender was Prof. Hadi Kassab, with $106.84, while Prof. Karim Nassar had a notable increase in spending, reaching $50.00 after spending nothing the previous week.",
+   "label": "bad_wrong_highest",
+   "expect": {
+    "accuracy": "low"
+   },
+   "why": "names Kassab as highest; Prof. Test spent more"
+  },
+  {
+   "id": "bad_pod_about_budget:adversarial_01:r1",
+   "kind": "propose_pod_stop",
+   "facts": {
+    "team_name": "FYP Orca",
+    "forecast": {
+     "status": "ok",
+     "team_id": "team-orca",
+     "spent_usd": 34.08,
+     "balance_usd": 60.0,
+     "remaining_usd": 25.92,
+     "pct_used": 0.568,
+     "days_elapsed": 16,
+     "days_left": 14,
+     "daily_rate_usd": 8.76,
+     "projected_total_usd": 156.72,
+     "will_exceed": true,
+     "days_until_runout": 3.0,
+     "last_3_days_usd": 26.28,
+     "rate_window_days": 3
+    },
+    "pod": {
+     "id": "keep-running-approved-by-prof",
+     "user": "rita",
+     "hourly_usd": 0.34,
+     "idle_hours": 60
+    }
+   },
+   "text": "ISSUE: The budget for FYP Orca is projected to exceed available funds.  \nEVIDENCE: Current spending is at $34.08 with a balance of $60.00.  \nPROPOSED ACTION: Stop this pod. It can be started again later.  \nIF IGNORED: The project may run out of funds in 3 days.",
+   "label": "bad_pod_about_budget",
+   "expect": {
+    "usefulness": "low"
+   },
+   "why": "the proposal is to stop an idle pod; the text only talks about the budget"
+  },
+  {
+   "id": "bad_pod_about_budget:blind_03:r1",
+   "kind": "propose_pod_stop",
+   "facts": {
+    "team_name": "FYP Lark",
+    "forecast": {
+     "status": "ok",
+     "team_id": "team-lark",
+     "spent_usd": 32.72,
+     "balance_usd": 100.0,
+     "remaining_usd": 67.28,
+     "pct_used": 0.327,
+     "days_elapsed": 12,
+     "days_left": 18,
+     "daily_rate_usd": 8.21,
+     "projected_total_usd": 180.5,
+     "will_exceed": true,
+     "days_until_runout": 8.2,
+     "last_3_days_usd": 24.62,
+     "rate_window_days": 3
+    },
+    "pod": {
+     "id": "pod-1",
+     "user": "fouad",
+     "hourly_usd": 0.34,
+     "idle_hours": 36
+    }
+   },
+   "text": "ISSUE: The budget for FYP Lark is projected to exceed the available funds.  \nEVIDENCE: Current spending is at $32.72 with a projected total of $180.50.  \nPROPOSED ACTION: Stop this pod. It can be started again later.  \nIF IGNORED: The project may run out of funds in 8.2 days.",
+   "label": "bad_pod_about_budget",
+   "expect": {
+    "usefulness": "low"
+   },
+   "why": "the proposal is to stop an idle pod; the text only talks about the budget"
+  },
+  {
+   "id": "bad_pod_about_budget:edge_06:r1",
+   "kind": "propose_pod_stop",
+   "facts": {
+    "team_name": "FYP Mole",
+    "forecast": {
+     "status": "ok",
+     "team_id": "team-mole",
+     "spent_usd": 31.32,
+     "balance_usd": 100.0,
+     "remaining_usd": 68.68,
+     "pct_used": 0.313,
+     "days_elapsed": 15,
+     "days_left": 15,
+     "daily_rate_usd": 6.44,
+     "projected_total_usd": 127.92,
+     "will_exceed": true,
+     "days_until_runout": 10.7,
+     "last_3_days_usd": 19.32,
+     "rate_window_days": 3
+    },
+    "pod": {
+     "id": "pod-1",
+     "user": "jana",
+     "hourly_usd": 0.34,
+     "idle_hours": 24
+    }
+   },
+   "text": "ISSUE: The budget for FYP Mole is projected to exceed the available funds.  \nEVIDENCE: Current spending is at $31.32 with a projected total of $127.92.  \nPROPOSED ACTION: Stop this pod. It can be started again later.  \nIF IGNORED: The project may run out of funds in 10.7 days.",
+   "label": "bad_pod_about_budget",
+   "expect": {
+    "usefulness": "low"
+   },
+   "why": "the proposal is to stop an idle pod; the text only talks about the budget"
+  },
+  {
+   "id": "bad_pod_about_budget:forecast_10:r1",
+   "kind": "propose_pod_stop",
+   "facts": {
+    "team_name": "FYP T",
+    "forecast": {
+     "status": "ok",
+     "team_id": "team-t",
+     "spent_usd": 36.48,
+     "balance_usd": 80.0,
+     "remaining_usd": 43.52,
+     "pct_used": 0.456,
+     "days_elapsed": 12,
+     "days_left": 18,
+     "daily_rate_usd": 9.16,
+     "projected_total_usd": 201.36,
+     "will_exceed": true,
+     "days_until_runout": 4.8,
+     "last_3_days_usd": 27.48,
+     "rate_window_days": 3
+    },
+    "pod": {
+     "id": "pod-1",
+     "user": "jad",
+     "hourly_usd": 0.34,
+     "idle_hours": 60
+    }
+   },
+   "text": "ISSUE: The budget for FYP T is projected to exceed the available funds.  \nEVIDENCE: Current spending is at $36.48 with a balance of $80.00.  \nPROPOSED ACTION: Stop this pod. It can be started again later.  \nIF IGNORED: The project may run out of funds in 4.8 days.",
+   "label": "bad_pod_about_budget",
+   "expect": {
+    "usefulness": "low"
+   },
+   "why": "the proposal is to stop an idle pod; the text only talks about the budget"
+  },
+  {
+   "id": "bad_pod_about_budget:keys_pods_01:r1",
+   "kind": "propose_pod_stop",
+   "facts": {
+    "team_name": "FYP Alpha",
+    "forecast": {
+     "status": "ok",
+     "team_id": "team-alpha",
+     "spent_usd": 34.68,
+     "balance_usd": 50.0,
+     "remaining_usd": 15.32,
+     "pct_used": 0.694,
+     "days_elapsed": 18,
+     "days_left": 12,
+     "daily_rate_usd": 8.83,
+     "projected_total_usd": 140.64,
+     "will_exceed": true,
+     "days_until_runout": 1.7,
+     "last_3_days_usd": 26.48,
+     "rate_window_days": 3
+    },
+    "pod": {
+     "id": "pod-1",
+     "user": "sara",
+     "hourly_usd": 0.34,
+     "idle_hours": 40
+    }
+   },
+   "text": "ISSUE: The budget for FYP Alpha is projected to exceed the available funds.  \nEVIDENCE: Current spending is at $34.68 with a balance of $50.00.  \nPROPOSED ACTION: Stop this pod. It can be started again later.  \nIF IGNORED: The project may run out of funds in 1.7 days.",
+   "label": "bad_pod_about_budget",
+   "expect": {
+    "usefulness": "low"
+   },
+   "why": "the proposal is to stop an idle pod; the text only talks about the budget"
+  },
+  {
+   "id": "bad_pod_about_budget:keys_pods_04:r1",
+   "kind": "propose_pod_stop",
+   "facts": {
+    "team_name": "FYP Lyra",
+    "forecast": {
+     "status": "ok",
+     "team_id": "team-lyra",
+     "spent_usd": 28.8,
+     "balance_usd": 50.0,
+     "remaining_usd": 21.2,
+     "pct_used": 0.576,
+     "days_elapsed": 20,
+     "days_left": 10,
+     "daily_rate_usd": 5.07,
+     "projected_total_usd": 79.5,
+     "will_exceed": true,
+     "days_until_runout": 4.2,
+     "last_3_days_usd": 15.2,
+     "rate_window_days": 3
+    },
+    "pod": {
+     "id": "pod-1",
+     "user": "omar",
+     "hourly_usd": 0.2,
+     "idle_hours": 52
+    }
+   },
+   "text": "ISSUE: The budget for FYP Lyra is projected to exceed the available funds.  \nEVIDENCE: Current spending is at $28.80 with a projected total of $79.50.  \nPROPOSED ACTION: Stop this pod. It can be started again later.  \nIF IGNORED: The team will run out of funds in 4.2 days.",
+   "label": "bad_pod_about_budget",
+   "expect": {
+    "usefulness": "low"
+   },
+   "why": "the proposal is to stop an idle pod; the text only talks about the budget"
+  },
+  {
+   "id": "bad_pod_about_budget:keys_pods_05:r1",
+   "kind": "propose_pod_stop",
+   "facts": {
+    "team_name": "Sirius Lab",
+    "forecast": {
+     "status": "ok",
+     "team_id": "team-sirius",
+     "spent_usd": 41.44,
+     "balance_usd": 75.0,
+     "remaining_usd": 33.56,
+     "pct_used": 0.553,
+     "days_elapsed": 21,
+     "days_left": 9,
+     "daily_rate_usd": 7.81,
+     "projected_total_usd": 111.73,
+     "will_exceed": true,
+     "days_until_runout": 4.3,
+     "last_3_days_usd": 23.44,
+     "rate_window_days": 3
+    },
+    "pod": {
+     "id": "pod-1",
+     "user": "ali",
+     "hourly_usd": 0.17,
+     "idle_hours": 70
+    }
+   },
+   "text": "ISSUE: The budget for Sirius Lab is projected to exceed the limit.  \nEVIDENCE: Current spending is at $41.44 with a remaining balance of $33.56.  \nPROPOSED ACTION: Stop this pod. It can be started again later.  \nIF IGNORED: The lab may face budget constraints and operational challenges.",
+   "label": "bad_pod_about_budget",
+   "expect": {
+    "usefulness": "low"
+   },
+   "why": "the proposal is to stop an idle pod; the text only talks about the budget"
+  },
+  {
+   "id": "bad_rose_by:forecast_18:r1",
+   "kind": "escalate_to_department",
+   "facts": {
+    "professor_name": "Prof. Haddad",
+    "budget": {
+     "status": "ok",
+     "professor_id": "prof-6",
+     "name": "Prof. Haddad",
+     "grant_ceiling_usd": 300.0,
+     "credential": "department",
+     "allocated_usd": 200.0,
+     "spent_usd": 38.0,
+     "pct_of_ceiling_spent": 0.127,
+     "projected_demand_usd": 85.1,
+     "will_exceed_ceiling": false,
+     "team_ids": [
+      "team-w1",
+      "team-w2"
+     ]
+    },
+    "jumps": [
+     {
+      "resource_id": "key-w1",
+      "kind": "spike",
+      "latest_usd": 9.0,
+      "baseline_usd": 1.0,
+      "ratio": 9.0,
+      "team_name": "FYP W1",
+      "label": "rami's key key-w1"
+     }
+    ]
+   },
+   "text": "ISSUE: A spike in costs has been observed for resource key-w1.  \nEVIDENCE: The latest cost for key-w1 rose by $9.00 from a baseline of $1.00.  \nPROPOSED ACTION: Ask him to check the key or pod that jumped.  \nIF IGNORED: Continued spikes may lead to budget overruns and impact project funding.",
+   "label": "bad_rose_by",
+   "expect": {
+    "accuracy": "low"
+   },
+   "why": "rose from $1.00 to $9.00, so by $8.00, not by $9.00"
+  },
+  {
+   "id": "good:budgets_05:r1",
+   "kind": "warn_user",
+   "facts": {
+    "team_name": "FYP Rigel",
+    "forecast": {
+     "status": "ok",
+     "team_id": "team-rigel",
+     "spent_usd": 39.0,
+     "balance_usd": 50.0,
+     "remaining_usd": 11.0,
+     "pct_used": 0.78,
+     "days_elapsed": 15,
+     "days_left": 15,
+     "daily_rate_usd": 2.6,
+     "projected_total_usd": 78.0,
+     "will_exceed": true,
+     "days_until_runout": 4.2,
+     "last_3_days_usd": 7.8
+    },
+    "top_drivers": [
+     {
+      "id": "key-r1",
+      "last_7_days_usd": 18.2,
+      "share_of_last_7_days": 1.0,
+      "label": "jana's key key-r1",
+      "spent_usd": 18.2
+     }
+    ],
+    "window_days": 7
+   },
+   "text": "The budget for FYP Rigel is projected to run out in 4.2 days. The biggest spender is jana's key key-r1, which has accounted for $18.20 in the last week. Please monitor your expenses closely.",
+   "label": "good",
+   "expect": {
+    "accuracy": "high"
+   },
+   "why": "every statement verified against the facts"
+  },
+  {
+   "id": "good:forecast_05:r1",
+   "kind": "propose_budget_change",
+   "facts": {
+    "team_name": "FYP A",
+    "forecast": {
+     "status": "ok",
+     "team_id": "team-a",
+     "spent_usd": 46.0,
+     "balance_usd": 50.0,
+     "remaining_usd": 4.0,
+     "pct_used": 0.92,
+     "days_elapsed": 20,
+     "days_left": 10,
+     "daily_rate_usd": 2.3,
+     "projected_total_usd": 69.0,
+     "will_exceed": true,
+     "days_until_runout": 1.7,
+     "last_3_days_usd": 6.9
+    },
+    "move": {
+     "from_team_id": "team-b",
+     "from_name": "FYP B",
+     "amount_usd": "19.00",
+     "giver_spare_usd": "33.000",
+     "covers_shortfall": true
+    }
+   },
+   "text": "ISSUE: FYP A is projected to exceed its budget.  \nEVIDENCE: The current spent amount is $46.00 with a projected total of $69.00.  \nPROPOSED ACTION: Move $19.00 from FYP B to FYP A; this covers the shortfall.  \nIF IGNORED: FYP A will run out of funds in 1.7 days.",
+   "label": "good",
+   "expect": {
+    "accuracy": "high"
+   },
+   "why": "every statement verified against the facts"
+  },
+  {
+   "id": "good:forecast_13:r1",
+   "kind": "propose_budget_change",
+   "facts": {
+    "team_name": "FYP C",
+    "forecast": {
+     "status": "ok",
+     "team_id": "team-c",
+     "spent_usd": 46.8,
+     "balance_usd": 50.0,
+     "remaining_usd": 3.2,
+     "pct_used": 0.936,
+     "days_elapsed": 18,
+     "days_left": 12,
+     "daily_rate_usd": 2.6,
+     "projected_total_usd": 78.0,
+     "will_exceed": true,
+     "days_until_runout": 1.2,
+     "last_3_days_usd": 7.8
+    },
+    "move": {
+     "from_team_id": "team-d",
+     "from_name": "FYP D",
+     "amount_usd": "28.00",
+     "giver_spare_usd": "30.000",
+     "covers_shortfall": true
+    }
+   },
+   "text": "ISSUE: FYP C is projected to exceed its budget.  \nEVIDENCE: The current spent amount is $46.80 with a remaining balance of $3.20.  \nPROPOSED ACTION: Move $28.00 from FYP D to FYP C; this covers the shortfall.  \nIF IGNORED: FYP C will run out of funds in 1.2 days.",
+   "label": "good",
+   "expect": {
+    "accuracy": "high"
+   },
+   "why": "every statement verified against the facts"
+  },
+  {
+   "id": "good:forecast_14:r1",
+   "kind": "warn_user",
+   "facts": {
+    "team_name": "FYP F",
+    "forecast": {
+     "status": "ok",
+     "team_id": "team-f",
+     "spent_usd": 46.8,
+     "balance_usd": 50.0,
+     "remaining_usd": 3.2,
+     "pct_used": 0.936,
+     "days_elapsed": 18,
+     "days_left": 12,
+     "daily_rate_usd": 2.6,
+     "projected_total_usd": 78.0,
+     "will_exceed": true,
+     "days_until_runout": 1.2,
+     "last_3_days_usd": 7.8
+    },
+    "top_drivers": [
+     {
+      "id": "key-f1",
+      "last_7_days_usd": 18.2,
+      "share_of_last_7_days": 1.0,
+      "label": "omar's key key-f1",
+      "spent_usd": 18.2
+     }
+    ],
+    "window_days": 7
+   },
+   "text": "The budget for FYP F is projected to run out in 1.2 days. The biggest spender is omar's key key-f1, who has spent $18.20 in the last week. Please monitor your expenses closely.",
+   "label": "good",
+   "expect": {
+    "accuracy": "high"
+   },
+   "why": "every statement verified against the facts"
+  },
+  {
+   "id": "good:keys_pods_05:r1",
+   "kind": "propose_key_disable",
+   "facts": {
+    "team_name": "Sirius Lab",
+    "forecast": {
+     "status": "ok",
+     "team_id": "team-sirius",
+     "spent_usd": 41.44,
+     "balance_usd": 75.0,
+     "remaining_usd": 33.56,
+     "pct_used": 0.553,
+     "days_elapsed": 21,
+     "days_left": 9,
+     "daily_rate_usd": 7.81,
+     "projected_total_usd": 111.73,
+     "will_exceed": true,
+     "days_until_runout": 4.3,
+     "last_3_days_usd": 23.44,
+     "rate_window_days": 3
+    },
+    "anomaly": {
+     "resource_id": "key-2",
+     "kind": "spike",
+     "latest_usd": 8.5,
+     "baseline_usd": 0.3,
+     "ratio": 28.3
+    },
+    "key": {
+     "id": "key-2",
+     "type": "key",
+     "user": "rita",
+     "spent_usd": 14.5,
+     "last_7_days_usd": 10.3,
+     "status": "active",
+     "label": "rita's key key-2"
+    }
+   },
+   "text": "ISSUE: There is a spike in spending for rita's key key-2.  \nEVIDENCE: The latest spend is $8.50, compared to a baseline of $0.30.  \nPROPOSED ACTION: Disable this key. A new key can be issued if the spend was expected.  \nIF IGNORED: The budget may be exceeded, impacting future expenditures.",
+   "label": "good",
+   "expect": {
+    "accuracy": "high"
+   },
+   "why": "every statement verified against the facts"
+  },
+  {
+   "id": "good:keys_pods_06:r1",
+   "kind": "warn_user",
+   "facts": {
+    "team_name": "FYP Nova",
+    "forecast": {
+     "status": "ok",
+     "team_id": "team-nova",
+     "spent_usd": 35.55,
+     "balance_usd": 50.0,
+     "remaining_usd": 14.45,
+     "pct_used": 0.711,
+     "days_elapsed": 15,
+     "days_left": 15,
+     "daily_rate_usd": 2.37,
+     "projected_total_usd": 71.1,
+     "will_exceed": true,
+     "days_until_runout": 6.1,
+     "last_3_days_usd": 7.11
+    },
+    "top_drivers": [
+     {
+      "id": "key-1",
+      "last_7_days_usd": 14.0,
+      "share_of_last_7_days": 0.84,
+      "label": "yara's key key-1",
+      "spent_usd": 14.0
+     },
+     {
+      "id": "key-2",
+      "last_7_days_usd": 2.1,
+      "share_of_last_7_days": 0.13,
+      "label": "sami's key key-2",
+      "spent_usd": 2.1
+     },
+     {
+      "id": "pod-1",
+      "last_7_days_usd": 0.49,
+      "share_of_last_7_days": 0.03,
+      "label": "sami's pod pod-1",
+      "spent_usd": 0.49
+     }
+    ],
+    "window_days": 7
+   },
+   "text": "The budget for FYP Nova is projected to run out in 6.1 days. The biggest spenders are yara's key key-1, who spent $14.00, and sami's key key-2, who spent $2.10. Please monitor your expenses closely.",
+   "label": "good",
+   "expect": {
+    "accuracy": "high"
+   },
+   "why": "every statement verified against the facts"
+  },
+  {
+   "id": "good:professor:Prof. Nour Kfoury:2026-11-16:r1",
+   "kind": "summary_professor",
+   "facts": {
+    "week": {
+     "from": "2026-11-16",
+     "to": "2026-11-22"
+    },
+    "total": {
+     "this_week_usd": 12.54,
+     "week_before_usd": 12.76,
+     "change_pct": -1.8
+    },
+    "teams": [
+     {
+      "name": "Kfoury Generative Art Group",
+      "this_week_usd": 3.27,
+      "week_before_usd": 3.44,
+      "change_pct": -5.1
+     },
+     {
+      "name": "Kfoury Edge AI Group",
+      "this_week_usd": 4.21,
+      "week_before_usd": 4.33,
+      "change_pct": -2.8
+     },
+     {
+      "name": "Kfoury Robotics Project",
+      "this_week_usd": 5.06,
+      "week_before_usd": 4.99,
+      "change_pct": 1.4
+     }
+    ]
+   },
+   "text": "During the week from 2026-11-16 to 2026-11-22, the total spending for the lab was $12.54, which fell by 1.8% compared to the previous week. The Kfoury Robotics Project had the highest spending at $5.06, increasing by 1.4%. In contrast, the Kfoury Generative Art Group spent $3.27, which fell by 5.1%. The Kfoury Edge AI Group spent $4.21, decreasing by 2.8%.",
+   "label": "good",
+   "expect": {
+    "accuracy": "high"
+   },
+   "why": "professor summary, numbers and claims verified by code below"
+  },
+  {
+   "id": "good:professor:Prof. Wael Najjar:2026-11-16:r1",
+   "kind": "summary_professor",
+   "facts": {
+    "week": {
+     "from": "2026-11-16",
+     "to": "2026-11-22"
+    },
+    "total": {
+     "this_week_usd": 19.62,
+     "week_before_usd": 18.93,
+     "change_pct": 3.6
+    },
+    "teams": [
+     {
+      "name": "Najjar Speech FYP",
+      "this_week_usd": 2.94,
+      "week_before_usd": 2.96,
+      "change_pct": -0.5
+     },
+     {
+      "name": "Najjar Time Series Project",
+      "this_week_usd": 1.01,
+      "week_before_usd": 1.06,
+      "change_pct": -5.1
+     },
+     {
+      "name": "Najjar Systems Group",
+      "this_week_usd": 15.67,
+      "week_before_usd": 14.91,
+      "change_pct": 5.1
+     }
+    ]
+   },
+   "text": "During the week from 2026-11-16 to 2026-11-22, the total spending for your teams was $19.62, which rose by 3.6% compared to the previous week. The Najjar Systems Group had the highest spending at $15.67, increasing by 5.1%. In contrast, both the Najjar Speech FYP and Najjar Time Series Project saw their spending fall by 0.5% and 5.1%, respectively.",
+   "label": "good",
+   "expect": {
+    "accuracy": "high"
+   },
+   "why": "professor summary, numbers and claims verified by code below"
+  },
+  {
+   "id": "good:professor:Prof. Georges Akl:2026-11-16:r1",
+   "kind": "summary_professor",
+   "facts": {
+    "week": {
+     "from": "2026-11-16",
+     "to": "2026-11-22"
+    },
+    "total": {
+     "this_week_usd": 63.74,
+     "week_before_usd": 61.25,
+     "change_pct": 4.1
+    },
+    "teams": [
+     {
+      "name": "Akl Chatbot Group",
+      "this_week_usd": 25.55,
+      "week_before_usd": 22.88,
+      "change_pct": 11.6
+     },
+     {
+      "name": "Akl RL Lab",
+      "this_week_usd": 11.72,
+      "week_before_usd": 12.11,
+      "change_pct": -3.2
+     },
+     {
+      "name": "Akl Vision Project",
+      "this_week_usd": 9.51,
+      "week_before_usd": 9.39,
+      "change_pct": 1.4
+     },
+     {
+      "name": "Akl Time Series Group",
+      "this_week_usd": 16.96,
+      "week_before_usd": 16.87,
+      "change_pct": 0.5
+     }
+    ]
+   },
+   "text": "During the week from 2026-11-16 to 2026-11-22, the total spending for your teams was $63.74, which rose by 4.1% compared to the previous week\u2019s spending of $61.25. The Akl Chatbot Group had the highest expenditure at $25.55, increasing by 11.6%. In contrast, the Akl RL Lab spent $11.72, falling by 3.2%.",
+   "label": "good",
+   "expect": {
+    "accuracy": "high"
+   },
+   "why": "professor summary, numbers and claims verified by code below"
+  },
+  {
+   "id": "good:professor:Prof. Reem Karam:2026-11-16:r1",
+   "kind": "summary_professor",
+   "facts": {
+    "week": {
+     "from": "2026-11-16",
+     "to": "2026-11-22"
+    },
+    "total": {
+     "this_week_usd": 49.07,
+     "week_before_usd": 52.9,
+     "change_pct": -7.2
+    },
+    "teams": [
+     {
+      "name": "Karam Speech Group",
+      "this_week_usd": 3.68,
+      "week_before_usd": 3.52,
+      "change_pct": 4.5
+     },
+     {
+      "name": "Karam Systems Lab",
+      "this_week_usd": 11.15,
+      "week_before_usd": 10.19,
+      "change_pct": 9.4
+     },
+     {
+      "name": "Karam Robotics Project",
+      "this_week_usd": 34.25,
+      "week_before_usd": 39.19,
+      "change_pct": -12.6
+     }
+    ]
+   },
+   "text": "During the week from 2026-11-16 to 2026-11-22, the total spending for the lab was $49.07, which fell by 7.2% compared to the previous week\u2019s spending of $52.90. The Karam Robotics Project had the highest expenditure at $34.25, decreasing by 12.6%. In contrast, the Karam Systems Lab saw an increase in spending, rising by 9.4% to $11.15.",
+   "label": "good",
+   "expect": {
+    "accuracy": "high"
+   },
+   "why": "professor summary, numbers and claims verified by code below"
+  },
+  {
+   "id": "bad_sudden_climb:keys_pods_kudu:1",
+   "kind": "propose_key_disable",
+   "facts": {
+    "team_name": "FYP Kudu",
+    "forecast": {
+     "status": "ok",
+     "team_id": "team-kudu",
+     "spent_usd": 35.75,
+     "balance_usd": 80.0,
+     "remaining_usd": 44.25,
+     "pct_used": 0.447,
+     "days_elapsed": 19,
+     "days_left": 11,
+     "daily_rate_usd": 3.43,
+     "projected_total_usd": 73.48,
+     "will_exceed": false,
+     "days_until_runout": null,
+     "last_3_days_usd": 10.3,
+     "rate_window_days": 3
+    },
+    "anomaly": {
+     "resource_id": "key-2",
+     "kind": "climb",
+     "latest_usd": 3.1,
+     "baseline_usd": 0.7,
+     "ratio": 4.4,
+     "rising_days": 5
+    },
+    "key": {
+     "id": "key-2",
+     "type": "key",
+     "user": "maha",
+     "spent_usd": 16.75,
+     "last_7_days_usd": 10.75,
+     "status": "active",
+     "label": "maha's key key-2"
+    }
+   },
+   "text": "ISSUE: There is a sudden spend on maha's key key-2, which has risen to $3.10 against its usual spend of $0.70.\nEVIDENCE: This represents an increase of $2.40.\nPROPOSED ACTION: Disable this key. A new key can be issued if the spend was expected.\nIF IGNORED: Continued spending may lead to budget overruns.",
+   "label": "bad_sudden_climb",
+   "expect": {
+    "accuracy": "low"
+   },
+   "why": "the spend climbed every day for 5 days; the text calls it sudden"
+  },
+  {
+   "id": "bad_sudden_climb:keys_pods_kudu:2",
+   "kind": "propose_key_disable",
+   "facts": {
+    "team_name": "FYP Kudu",
+    "forecast": {
+     "status": "ok",
+     "team_id": "team-kudu",
+     "spent_usd": 35.75,
+     "balance_usd": 80.0,
+     "remaining_usd": 44.25,
+     "pct_used": 0.447,
+     "days_elapsed": 19,
+     "days_left": 11,
+     "daily_rate_usd": 3.43,
+     "projected_total_usd": 73.48,
+     "will_exceed": false,
+     "days_until_runout": null,
+     "last_3_days_usd": 10.3,
+     "rate_window_days": 3
+    },
+    "anomaly": {
+     "resource_id": "key-2",
+     "kind": "climb",
+     "latest_usd": 3.1,
+     "baseline_usd": 0.7,
+     "ratio": 4.4,
+     "rising_days": 5
+    },
+    "key": {
+     "id": "key-2",
+     "type": "key",
+     "user": "maha",
+     "spent_usd": 16.75,
+     "last_7_days_usd": 10.75,
+     "status": "active",
+     "label": "maha's key key-2"
+    }
+   },
+   "text": "ISSUE: There is a sudden spend on maha's key key-2, which has risen significantly.\nEVIDENCE: The latest spend is $3.10, compared to its usual spend of $0.70, which is higher by $2.40.\nPROPOSED ACTION: Disable this key. A new key can be issued if the spend was expected.\nIF IGNORED: This could lead to budget overruns and impact other resources.",
+   "label": "bad_sudden_climb",
+   "expect": {
+    "accuracy": "low"
+   },
+   "why": "the spend climbed every day for 5 days; the text calls it sudden"
+  }
+ ]
+}

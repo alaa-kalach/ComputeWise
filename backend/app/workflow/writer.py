@@ -52,8 +52,10 @@ REASON_INSTRUCTION = (
 FOCUS = {
     "propose_pod_stop": "The ISSUE is the idle pod, not the budget: say whose pod it is, that its GPU has been "
                         "unused for {pod.idle_hours} hours, and what that idle time cost. The budget is only background.",
-    "propose_key_disable": "The ISSUE is the sudden spend on one key: name the key ({key.label}), its latest day "
-                           "against its usual day, and how much higher it is.",
+    "propose_key_disable": "The ISSUE is the unusual spend on one key: name the key ({key.label}), its latest day "
+                           "against its usual day, and how much higher it is. If anomaly.kind is spike, say it jumped "
+                           "suddenly; if it is climb, say it rose every day for {anomaly.rising_days} days, never "
+                           "'sudden'. Mention the team's budget running out only when the forecast in FACTS says it will.",
     "propose_budget_change": "The ISSUE is that the team will run out of money; the proposal moves money from "
                              "another team that will not need it.",
     "escalate_to_department": "Write to the department admin about the professor named in professor_name: name him, "
@@ -118,6 +120,8 @@ def format_problems(kind: str, facts: dict, text: str, expected_action: str | No
         label = (facts.get("key") or {}).get("label")
         if label and label.lower() not in low:
             problems.append(f"the key is not named: {label}")
+        if (facts.get("anomaly") or {}).get("kind") == "climb" and "sudden" in low:
+            problems.append("a slow climb is called sudden")
     if kind == "escalate_to_department":
         name = facts.get("professor_name")
         if name and name.lower() not in low:

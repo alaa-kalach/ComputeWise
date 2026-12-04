@@ -9,7 +9,7 @@
   "source": "explanation",
   "kind": "propose_key_disable",
   "run": 1,
-  "case": "keys_pods_02"
+  "case": "keys_pods_05"
  },
  "T03": {
   "source": "explanation",
@@ -93,7 +93,7 @@
   "source": "explanation",
   "kind": "propose_key_disable",
   "run": 1,
-  "case": "blind_02"
+  "case": "blind_03"
  },
  "T17": {
   "source": "summary",

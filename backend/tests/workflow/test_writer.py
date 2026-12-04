@@ -179,3 +179,12 @@ def test_a_department_reason_must_name_the_professor_and_what_jumped():
     problems = check_text("escalate_to_department", facts, unnamed)
     assert "the professor is not named: Prof. Haddad" in problems
     assert "the key or pod that jumped is not named: rami's key key-w1" in problems
+
+
+def test_a_slow_climb_must_not_be_called_sudden():
+    facts = {"team_name": "FYP Kudu", "forecast": FORECAST, "key": {"label": "maha's key key-2"},
+             "anomaly": {"kind": "climb", "latest_usd": 3.1, "baseline_usd": 0.7, "ratio": 4.4, "rising_days": 5}}
+    template = templates.write("propose_key_disable", facts)
+    assert check_text("propose_key_disable", facts, template) == []  # the template says "more every day"
+    sudden = template.replace("has spent more every day for 5 days", "suddenly spent much more")
+    assert "a slow climb is called sudden" in check_text("propose_key_disable", facts, sudden)
