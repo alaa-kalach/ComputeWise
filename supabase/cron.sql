@@ -5,6 +5,7 @@
 --   computewise-agent-daily  05:00 UTC every day         POST /jobs/agent   one call per team
 --   computewise-agent-weekly Mondays 05:30 UTC           POST /jobs/agent   one call per professor
 --   computewise-weekly-email Mondays 06:30 UTC           POST /jobs/weekly-email  one call per professor
+--   computewise-weekly-email-department Mondays 06:40 UTC  POST /jobs/weekly-email  one call per department
 --
 -- All times are UTC, like the ledger's months (period_of(utcnow())).
 -- The 5-minute sync also keeps the free Supabase project awake (D5).
@@ -43,7 +44,7 @@ select cron.unschedule(jobid)
 from cron.job
 where jobname in ('computewise-sync', 'computewise-rollover',
                   'computewise-agent-daily', 'computewise-agent-weekly',
-                  'computewise-weekly-email');
+                  'computewise-weekly-email', 'computewise-weekly-email-department');
 
 -- Every 5 minutes: usage -> spend, revocations, 80% / 100% rules, key limits.
 -- pg_net gives up after 2 s by default; a sync can take longer, so allow 30 s.
@@ -152,6 +153,25 @@ select cron.schedule(
   )
   from public.professors p
   where p.removed_at is null;
+  $$
+);
+
+-- Mondays at 06:40 UTC: each department's weekly email (task 9), one request per department;
+-- the endpoint writes to each of its admins. On by default. Same rules as the professors'.
+select cron.schedule(
+  'computewise-weekly-email-department',
+  '40 6 * * 1',
+  $$
+  select net.http_post(
+    url := (select decrypted_secret from vault.decrypted_secrets where name = 'computewise_api_url') || '/jobs/weekly-email',
+    headers := jsonb_build_object(
+      'Content-Type', 'application/json',
+      'X-Job-Secret', (select decrypted_secret from vault.decrypted_secrets where name = 'computewise_job_secret')
+    ),
+    body := jsonb_build_object('department_id', d.id),
+    timeout_milliseconds := 60000
+  )
+  from public.departments d;
   $$
 );
 

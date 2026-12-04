@@ -355,9 +355,9 @@ paths:
           application/json:
             schema:
               type: object
-              required: [professor_id]
               properties:
                 professor_id: {type: string, format: uuid}
+                department_id: {type: string, format: uuid}
                 ceiling_usd: {$ref: "#/components/schemas/MoneyOrNull"}
       responses:
         "201":
@@ -1062,11 +1062,14 @@ paths:
   /jobs/weekly-email:
     post:
       tags: [system]
-      summary: Send one professor his weekly email (pg_cron, Mondays, one call per professor)
+      summary: Send one professor or one department its weekly email (pg_cron, Mondays, one call each)
       description: |
-        Last week's spend for his teams, the warnings sent to them, the proposals waiting for
-        him and the LLM's summary (task 8). Never sends the same week twice; a failed send can
-        be sent again. Every send is recorded in email_log. dry_run builds it and sends nothing.
+        A professor (task 8): last week's spend for his teams, the warnings sent to them, the
+        proposals waiting for him and the LLM's summary. A department (task 9): every
+        professor's spend, warnings and waiting proposals, the proposals waiting for the
+        department and its summary, one email per admin. Give exactly one of professor_id and
+        department_id. Never sends the same week twice to the same person; a failed send can be
+        sent again. Every send is recorded in email_log. dry_run builds it and sends nothing.
       x-owner: person3
       security: []
       parameters:
@@ -1096,10 +1099,20 @@ paths:
                   attempts: {type: integer}
                   error: {type: [string, "null"]}
                   subject: {type: [string, "null"]}
-                  text: {type: [string, "null"], description: dry_run only}
+                  text: {type: [string, "null"], description: "dry_run only (a department's: its first admin's)"}
+                  emails:
+                    type: array
+                    description: One per person written to
+                    items:
+                      type: object
+                      required: [status]
+                      properties:
+                        status: {type: string, enum: [sent, failed, already_sent]}
+                        attempts: {type: integer}
+                        error: {type: [string, "null"]}
         "401": {description: "Missing or wrong job secret", content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}}
-        "404": {description: No current professor with that id}
-        "422": {description: "week_start is not a Monday, or that week isn't over yet"}
+        "404": {description: No current professor or no department with that id}
+        "422": {description: "Not exactly one of professor_id and department_id, week_start is not a Monday, or that week isn't over yet"}
 
 components:
   securitySchemes:
