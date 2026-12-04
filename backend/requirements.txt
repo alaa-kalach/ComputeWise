@@ -1,7 +1,7 @@
-fastapi>=0.115
+fastapi>=0.115,<0.116
 sqlmodel>=0.0.24
 sqlalchemy>=2.0.30
-alembic>=1.14
+alembic>=1.14f
 psycopg[binary]>=3.2
 pydantic-settings>=2.6
 cryptography>=44
