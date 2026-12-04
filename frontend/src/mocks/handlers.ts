@@ -45,6 +45,13 @@ const fail = (status: number, detail: string, extra: Record<string, unknown> = {
   throw new ApiError(status, { detail, ...extra });
 };
 const me = (): Persona => current ?? fail(401, "Not logged in");
+
+/** Task 10: the signature the mock unsubscribe endpoint accepts (the real one is an HMAC). */
+export const MOCK_UNSUBSCRIBE_SIGNATURE = "mock-signature";
+const emailSettings = (p: Persona) => ({
+  weekly_professor: p.professor_id ? !world.emailOptOuts.has(`${p.key}:weekly_professor`) : null,
+  weekly_department: p.admin ? !world.emailOptOuts.has(`${p.key}:weekly_department`) : null,
+});
 const isMember = (p: Persona, group: string) => MEMBERS[group]?.includes(p.key) ?? false;
 const isActive = (p: Persona, group: string) => isMember(p, group) && !world.suspended.has(`${group}:${p.key}`);
 const ownsGroup = (p: Persona, group: string) =>
@@ -902,6 +909,32 @@ const routes: [string, RegExp, Route][] = [
     const monday = new Date();
     monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7) - 7);
     return { week_start: monday.toISOString().slice(0, 10), text: world.weeklySummary };
+  }],
+
+  // Task 10: the weekly email switch. Each person decides for himself.
+  ["GET", /^\/me\/email-settings$/, () => emailSettings(me())],
+
+  ["PUT", /^\/me\/email-settings$/, (_m, body) => {
+    const p = me();
+    const mine = emailSettings(p);
+    for (const [kind, on] of Object.entries(body as Record<string, boolean | null>)) {
+      if (on === null || on === undefined) continue;
+      if (mine[kind as keyof typeof mine] === null) fail(403, `You don't get this email: ${kind}`);
+      if (on) world.emailOptOuts.delete(`${p.key}:${kind}`);
+      else world.emailOptOuts.add(`${p.key}:${kind}`);
+    }
+    return emailSettings(p);
+  }],
+
+  // The link in the email. The mock accepts the signature MOCK_UNSUBSCRIBE_SIGNATURE only.
+  ["POST", /^\/email\/unsubscribe$/, (_m, body) => {
+    const { u, k, s } = body as { u: string; k: string; s: string };
+    const p = PERSONAS.find((x) => USER_IDS[x.key] === u);
+    if (!p || s !== MOCK_UNSUBSCRIBE_SIGNATURE || !["weekly_professor", "weekly_department"].includes(k)) {
+      fail(400, "This unsubscribe link is not valid");
+    }
+    world.emailOptOuts.add(`${p!.key}:${k}`);
+    return { kind: k, name: p!.name };
   }],
 
   ["GET", /^\/activity$/, () => {

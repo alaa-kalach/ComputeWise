@@ -99,6 +99,8 @@ export interface World {
   escalations: Escalation[];
   /** Task 7: the weekly summary the mock API returns. null = none, as when the number check fails. */
   weeklySummary: string | null;
+  /** Task 10: who turned a weekly email off, as `${persona key}:${kind}`. */
+  emailOptOuts: Set<string>;
   lastSync: string;
   /** Tests: make every invite email fail, as when the backend has no Supabase key. */
   invitesFail?: boolean;
@@ -172,6 +174,7 @@ function freshWorld(): World {
       },
     ],
     weeklySummary: null, // the mock's last full week has no spend, like the real API's
+    emailOptOuts: new Set(),
     lastSync: new Date(Date.now() - 3 * 60_000).toISOString(),
     credentials: [
       {

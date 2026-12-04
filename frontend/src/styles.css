@@ -245,6 +245,9 @@ code, .mono { font-family: var(--mono); font-size: 13px; }
 .weekly-summary p { margin: 0; }
 .weekly-summary p + p { margin-top: var(--s1); }
 
+/* Task 10: the weekly email switch under the report */
+.weekly-email { margin-top: var(--s3); padding-top: var(--s3); border-top: 1px solid var(--line); }
+
 .row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s2) var(--s3); }
 .row .grow { flex: 1 1 auto; min-width: 0; }
 

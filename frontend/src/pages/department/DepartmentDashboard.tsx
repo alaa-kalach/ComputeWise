@@ -144,7 +144,7 @@ export function DepartmentDashboard() {
 
       <BillingSection key={`bill-${version}`} periods={periods} />
 
-      <WeeklyReport key={`week-${version}`} />
+      <WeeklyReport key={`week-${version}`} email="weekly_department" />
 
       <AskAnalyst role="department" />
     </>

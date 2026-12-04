@@ -1,5 +1,8 @@
+import { useState } from "react";
+
 import { Loading, Notice, Tag } from "../../components/ui";
-import { getWeeklyReport, getWeeklySummary, listGroups } from "../../lib/api/endpoints";
+import { getEmailSettings, getWeeklyReport, getWeeklySummary, listGroups, setEmailSetting } from "../../lib/api/endpoints";
+import type { WeeklyEmailKind } from "../../lib/api/types";
 import { usd } from "../../lib/money";
 import { useAsync } from "../../lib/useAsync";
 
@@ -39,8 +42,42 @@ function Summary() {
   );
 }
 
-/** C7: the weekly report, this week against the week before. A professor sees his own row, the department sees all. */
-export function WeeklyReport() {
+/** Task 10: "Email me this report every Monday", on or off. Each person decides for himself;
+ *  shown only to someone who gets this email (a professor, or a department admin). */
+function EmailSwitch({ kind }: { kind: WeeklyEmailKind }) {
+  const { data } = useAsync(() => getEmailSettings(), []);
+  const [on, setOn] = useState<boolean | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const value = on ?? data?.[kind];
+  if (value === null || value === undefined) return null;
+
+  const change = async (next: boolean) => {
+    setBusy(true);
+    setError(null);
+    try {
+      setOn((await setEmailSetting(kind, next))[kind] ?? next);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "That didn't work");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="weekly-email">
+      <label className="check">
+        <input type="checkbox" checked={value} disabled={busy} onChange={(e) => void change(e.target.checked)} />
+        Email me this report every Monday
+      </label>
+      {error && <Notice kind="error">{error}</Notice>}
+    </div>
+  );
+}
+
+/** C7: the weekly report, this week against the week before. A professor sees his own row, the department sees all.
+ *  `email` adds the switch for the weekly email of this view (task 10). */
+export function WeeklyReport({ email }: { email?: WeeklyEmailKind } = {}) {
   const { data, error } = useAsync(async () => {
     const [report, groups] = await Promise.all([getWeeklyReport(), listGroups()]);
     return { report, names: new Map(groups.map((g) => [g.id, g.name])) };
@@ -96,6 +133,8 @@ export function WeeklyReport() {
           ? "No agent alerts this week."
           : `Agent alerts this week: ${counts.map((s) => `${report.escalations[s]} ${STATUS_TEXT[s]}`).join(", ")}.`}
       </p>
+
+      {email && <EmailSwitch kind={email} />}
     </section>
   );
 }

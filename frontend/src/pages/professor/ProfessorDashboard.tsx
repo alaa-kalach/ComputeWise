@@ -99,7 +99,7 @@ export function ProfessorDashboard() {
 
       <details className="prof-fold">
         <summary>Last week's report</summary>
-        <WeeklyReport />
+        <WeeklyReport email="weekly_professor" />
       </details>
 
       <AskAnalyst role="professor" />

@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-route
 import { Layout } from "./app/Layout";
 import { SetPassword } from "./app/SetPassword";
 import { SignIn } from "./app/SignIn";
+import { Unsubscribe } from "./app/Unsubscribe";
 import { Loading } from "./components/ui";
 import type { Role } from "./lib/api/types";
 import { AuthProvider, useAuth } from "./lib/auth";
@@ -27,6 +28,8 @@ function Guard({ role, children }: { role: Role; children: JSX.Element }) {
 function Routed() {
   const { me, loading, view, passwordSetup } = useAuth();
   const { pathname } = useLocation();
+  // The unsubscribe link from a weekly email (task 10): works signed in or not.
+  if (pathname === "/unsubscribe") return <Unsubscribe />;
   if (loading) {
     return (
       <main className="signin">

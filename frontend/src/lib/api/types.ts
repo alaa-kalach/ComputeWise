@@ -234,6 +234,16 @@ export interface ProfessorWeek {
   groups: GroupWeek[];
 }
 
+/** GET/PUT /me/email-settings (task 10): true = gets it, false = opted out, null = not his email. */
+export type WeeklyEmailKind = "weekly_professor" | "weekly_department";
+export type EmailSettings = Partial<Record<WeeklyEmailKind, boolean | null>>;
+
+/** POST /email/unsubscribe: whose email was stopped. */
+export interface UnsubscribeResult {
+  kind: WeeklyEmailKind;
+  name: string;
+}
+
 /** GET /reports/weekly/summary: the LLM's short summary of the weekly report (task 7).
  *  null when there is none (its numbers failed the check, the model was down, no spend). */
 export interface WeeklySummary {
