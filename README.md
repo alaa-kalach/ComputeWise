@@ -69,8 +69,9 @@ budget). If the last sync is more than 15 minutes old, pod launches and the revi
 **The review proposes, a person decides.** Every day each team, and every Monday each professor,
 is reviewed by a workflow: rules in code (forecast, idle pods, a key whose spend suddenly jumps, a
 team running out while another has plenty) decide whether to warn or what to propose. The LLM only
-writes the warning and the four-line reason, and every number it writes is checked against the
-facts; if one is wrong, a template is used instead. Proposals (stop a pod, disable a key, move
+writes the warning and the four-line reason, and it never writes a number itself: it leaves
+placeholders that code fills in with the real figures. If its text breaks a rule (a number of its
+own, an unknown placeholder, a change described the wrong way), a template is used instead. Proposals (stop a pod, disable a key, move
 budget, raise to the department) wait for the professor or the department to approve or reject,
 with the evidence on the card.
 
@@ -80,7 +81,7 @@ cannot change anything.
 
 **Every Monday, an email.** Each professor gets his teams' week and each department admin the
 department's: spend against the week before, warnings, proposals waiting for a decision, and a short
-summary written by the LLM (spending only, numbers checked). Anyone can turn it off from the
+summary written by the LLM (spending only, its numbers filled in by code). Anyone can turn it off from the
 dashboard or the link in the email.
 
 ## 1. Try it in two minutes (no backend, no accounts)
@@ -217,7 +218,7 @@ those again too (needs `OPENAI_API_KEY`; cached replies are free). How each eval
 | "This link has expired or was already used" | The link is single-use: use "Forgot password?" on the sign-in page |
 | The password works but the app signs you straight out | The person was never added to ComputeWise: public sign-up is off |
 | No weekly or test email arrives | Run `python -m scripts.send_test_email you@example.edu`; it says what is wrong. Check the spam folder, and `email_log` for the error |
-| The weekly summary is missing | The week had no spend, the model was down, or its text failed the number check: see `weekly_summaries.why` |
+| The weekly summary is missing | The week had no spend, the model was down, or its text broke a rule: see `weekly_summaries.why` |
 | A banner says the automatic sync has stopped; pod launches refused | The 5-minute sync isn't running: check `cron.job_run_details` in Supabase (see the end of `cron.sql`) |
 | A job answers 401 | The job secret in Supabase Vault differs from `JOB_SECRET` on the backend |
 | The chat says the analyst is not available | `OPENAI_API_KEY` is missing or wrong on the backend |
@@ -240,7 +241,7 @@ git checkout v1.0.0
 | `backend/app/budget/` | Ledger, budget policies, rollover, top-ups |
 | `backend/app/adapters/` | The provider interface, OpenRouter, RunPod and the mocks |
 | `backend/app/jobs/` | Sync, watchdog, rollover, review job endpoints |
-| `backend/app/workflow/` | The review: rules in code, the LLM writer and its number check |
+| `backend/app/workflow/` | The review: rules in code, the LLM writer, and the placeholders code fills with the numbers |
 | `backend/app/analyst/` | The chat analyst (the agent) and its read-only tools |
 | `backend/app/agent/` | The tools, and the old agent kept for comparison |
 | `backend/app/insight/` | Escalations, notifications, reports, weekly summaries |

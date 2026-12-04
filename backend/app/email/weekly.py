@@ -182,8 +182,8 @@ def professor_weekly(session: Session, professor_id: uuid.UUID, week_start: date
              f"<p>Hello {e(user.name)},</p>"]
     if summary:
         parts.append(f'<p style="background:#f6e6ec;border-left:4px solid #e3bccb;padding:10px 14px">{e(summary)}'
-                     '<br><span style="font-size:12px;color:#6a5f65">Written by AI from the numbers below. '
-                     "Every number in it was checked against them.</span></p>")
+                     '<br><span style="font-size:12px;color:#6a5f65">Written by AI. Its numbers come from the '
+                     "figures below, filled in by code, never by the AI.</span></p>")
     parts.append(f"<h3 style=\"margin-bottom:4px\">Spend last week ({e(label)})</h3>"
                  f"<p style=\"margin-top:0\"><b>{_usd(total['this_week_usd'])}</b>, {e(_change(total['change_pct']))}</p>")
     if spent:
@@ -309,8 +309,8 @@ def department_weekly(session: Session, department_id: uuid.UUID, week_start: da
     parts = []
     if summary:
         parts.append(f'<p style="background:#f6e6ec;border-left:4px solid #e3bccb;padding:10px 14px">{e(summary)}'
-                     '<br><span style="font-size:12px;color:#6a5f65">Written by AI from the numbers below. '
-                     "Every number in it was checked against them.</span></p>")
+                     '<br><span style="font-size:12px;color:#6a5f65">Written by AI. Its numbers come from the '
+                     "figures below, filled in by code, never by the AI.</span></p>")
     parts.append(f"<h3 style=\"margin-bottom:4px\">{e(dept.name)} spend last week ({e(label)})</h3>"
                  f"<p style=\"margin-top:0\"><b>{_usd(total['this_week_usd'])}</b>, {e(_change(total['change_pct']))}</p>")
     if shown:

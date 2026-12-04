@@ -51,7 +51,7 @@ function Summary() {
       {data?.text && (
         <>
           <p>{data.text}</p>
-          <p className="item-meta">Written by AI from the numbers below. Every number in it was checked against them.</p>
+          <p className="item-meta">Written by AI. Its numbers come from the figures below, filled in by code, never by the AI.</p>
         </>
       )}
       {questions.length > 0 && (
