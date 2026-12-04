@@ -157,7 +157,10 @@ def _setting_out(policy: BudgetPolicy | None) -> BudgetSettingOut:
 def _out(session: Session, prof: Professor) -> ProfessorOut:
     user = session.get(User, prof.user_id)
     assert user is not None
-    groups = session.exec(select(func.count()).select_from(Group).where(Group.professor_id == prof.id)).one()
+    groups = session.exec(
+        select(func.count()).select_from(Group)
+        .where(Group.professor_id == prof.id, Group.archived_at.is_(None))  # type: ignore[union-attr]
+    ).one()
     return ProfessorOut(
         id=prof.id, user_id=user.id, name=user.name, email=user.email, department_id=prof.department_id,
         budget_setting=_setting_out(_policy(session, prof.id)), group_count=int(groups),

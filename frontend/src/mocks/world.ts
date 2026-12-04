@@ -59,8 +59,10 @@ const SEED_MEMBERS: Record<string, string[]> = {
   [LAB]: ["sara", "maya"],
 };
 
-/** The groups. Creating or renaming a team changes this list; resetWorld() puts the seed back. */
-export const GROUPS = SEED_GROUPS.map((g) => ({ ...g }));
+/** The groups. Creating, renaming or deleting a team changes this list; resetWorld() puts the
+ *  seed back. A deleted team stays (archived), like the backend's row, so its spend still counts. */
+export type MockGroup = (typeof SEED_GROUPS)[number] & { archived?: boolean };
+export const GROUPS: MockGroup[] = SEED_GROUPS.map((g) => ({ ...g }));
 
 /** Who is in which group. */
 export const MEMBERS: Record<string, string[]> = Object.fromEntries(

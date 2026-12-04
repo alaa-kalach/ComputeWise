@@ -97,7 +97,9 @@ def team_positions(session: Session, professor_id: uuid.UUID, now: datetime | No
     """Where each of the professor's teams stands this month, from the real ledger."""
     now = now or datetime.now(timezone.utc)
     out = []
-    for g in session.exec(select(Group).where(Group.professor_id == professor_id)).all():
+    for g in session.exec(
+        select(Group).where(Group.professor_id == professor_id, Group.archived_at.is_(None))  # type: ignore[union-attr]
+    ).all():
         f = tool_forecast_spend(session, str(g.id), now=now)
         if f.get("status") != "ok":
             continue

@@ -226,6 +226,14 @@ teams at once it has summary tools (teams at risk, spend by team, sudden jumps),
 department of 100+ teams. If asked to change something, it explains where to do it on the
 dashboard instead.
 
+### D31. Deleting a team archives it
+The ledger can't be edited or emptied (D8) and it points at the team, so a deleted team is
+**archived**, not erased. While it has keys or pods that can still spend, it can't be deleted: they
+are stopped first, by the professor. Then its unspent money this month goes back to the professor
+as one adjustment line, its budgets and members end, waiting requests and the assistant's proposals
+about it are rejected, and it disappears from every list and action. Its past spend stays in the
+professor's totals, the reports and the department's billing, and its name can be used again.
+
 ---
 
 ## How the project is run

@@ -5,6 +5,7 @@ import { TeamNameModal } from "./modals/TeamNameModal";
 import { SyncStaleBanner } from "../../components/SyncStaleBanner";
 import { listPods, listMyKeys, listAccessRequests, getBudgetSummary, getGroupBudget, listGroups } from "../../lib/api/endpoints";
 import { useAuth } from "../../lib/auth";
+import { usd } from "../../lib/money";
 import { useAsync } from "../../lib/useAsync";
 import { BudgetRibbon } from "./BudgetRibbon";
 import { TeamCard } from "./TeamCard";
@@ -20,7 +21,7 @@ import { AskAnalyst } from "../reports/AskAnalyst";
 export function ProfessorDashboard() {
   const { me } = useAuth();
   const [creating, setCreating] = useState(false);
-  const [created, setCreated] = useState<string | null>(null);
+  const [teamNote, setTeamNote] = useState<string | null>(null);
 
   const { data, error, loading, reload } = useAsync(async () => {
     const [summary, groups, pending, keys, pods] = await Promise.all([
@@ -84,18 +85,19 @@ export function ProfessorDashboard() {
               {data.teams.length === 1 ? "1 team" : `${data.teams.length} teams`} this month
             </p>
           </div>
-          <Button onClick={() => (setCreated(null), setCreating(true))}>New team</Button>
+          <Button onClick={() => (setTeamNote(null), setCreating(true))}>New team</Button>
         </div>
-        {created && (
-          <Notice kind="info">{created} was created. Give it a monthly budget (Edit budget, in its ⋯ menu), then add its students with Members.</Notice>
-        )}
+        {teamNote && <Notice kind="info">{teamNote}</Notice>}
         {data.teams.length === 0 ? (
           <p className="panel-empty">You have no teams yet. Create one with New team to start giving budgets.</p>
         ) : (
           <div className="team-grid">
             {data.teams.map((t) => (
               <TeamCard key={t.group.id} group={t.group} budget={t.budget}
-                unallocated={data.summary.unallocated} onChange={reload} />
+                unallocated={data.summary.unallocated} onChange={reload}
+                onDeleted={(name, returned) => setTeamNote(
+                  `${name} was deleted.${Number(returned) > 0 ? ` Its unspent ${usd(returned)} is yours to give again.` : ""}`,
+                )} />
             ))}
           </div>
         )}
@@ -104,7 +106,7 @@ export function ProfessorDashboard() {
       <TeamNameModal open={creating} onClose={() => setCreating(false)}
         onDone={async (team) => {
           setCreating(false);
-          setCreated(team.name);
+          setTeamNote(`${team.name} was created. Give it a monthly budget (Edit budget, in its ⋯ menu), then add its students with Members.`);
           await reload();
         }} />
 

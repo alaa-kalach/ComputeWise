@@ -368,7 +368,7 @@ def enforce_budgets(session: Session, period: str, lookup: Lookup, result: Watch
     for res in session.exec(select(IssuedResource).where(IssuedResource.status.in_(ACTIONABLE))).all():  # type: ignore[attr-defined]
         resources[res.group_id].append(res)
 
-    for group in session.exec(select(Group)).all():
+    for group in session.exec(select(Group).where(Group.archived_at.is_(None))).all():  # type: ignore[union-attr]
         rows = by_group[group.id]
         team = team_totals(rows, group.id, period)
         _alert(session, group, team, budget_status(team), period, rows, result)
@@ -432,4 +432,4 @@ def cut_off_on_revoke(session: Session, actor: CurrentUser | None, event: Creden
         try:
             cut_off(session, res, adapter, reason=event.action, actor=actor)
         except AdapterError as e:
-            log.warning("revoke: could not cut off %s now (%s); the next sync will", res.id, type(e).__name__)
+            log.warning("revoke: could not cut off %s now (%s); the next sync will", res.id, type(e).__name__)

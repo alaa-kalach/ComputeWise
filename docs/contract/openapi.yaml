@@ -203,6 +203,22 @@ paths:
           content: {application/json: {schema: {$ref: "#/components/schemas/Group"}}}
         "403": {$ref: "#/components/responses/NotAllowed"}
         "404": {$ref: "#/components/responses/NotFound"}
+    delete:
+      tags: [groups]
+      summary: Delete a team (its professor)
+      description: >-
+        Archives the team: the ledger is append-only and points at it, so the row stays and its
+        past spend stays in the reports. Refused (409) while it has keys or pods that can still
+        spend. Otherwise its unspent money this month goes back to the professor (one adjustment
+        line), its budgets and members end, its waiting access requests and pending proposals
+        are rejected, and it disappears from every list. Its name can be used again.
+      responses:
+        "204": {description: Deleted}
+        "403": {$ref: "#/components/responses/NotAllowed"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409":
+          description: The team still has keys or pods that can spend
+          content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}
 
   /groups/{group_id}/members:
     parameters: [{$ref: "#/components/parameters/GroupId"}]
@@ -1901,4 +1917,4 @@ components:
       required: [detail, unallocated]
       properties:
         detail: {type: string, examples: ["That's more than you have left to give: $280.00."]}
-        unallocated: {$ref: "#/components/schemas/Money", description: What he can still give}
+        unallocated: {$ref: "#/components/schemas/Money", description: What he can still give}

@@ -1,6 +1,6 @@
 """Groups and members (A2 reads, A5 changes).
 
-Only the group's own professor creates, renames and changes a group, adds, suspends,
+Only the group's own professor creates, renames, deletes and changes a group, adds, suspends,
 reactivates or removes members (scope.require_manage_group, D21). The department sees every
 group but manages none. Every change is audited.
 
@@ -8,6 +8,11 @@ Suspending a member stops his access in THIS group only (he may also be in anoth
 professor's group): his OpenRouter keys there are disabled and his pods there are stopped,
 never terminated (D3). Reactivating re-enables the keys the suspension disabled; pods stay
 stopped and he starts them again himself.
+
+Deleting a team archives it (the ledger is append-only and points at it): it is refused while
+the team has keys or pods that can still spend. Otherwise its unspent money goes back to the
+professor, its members, budgets and pending requests and proposals end, and it disappears
+from every list. Its past spend stays in the reports.
 """
 
 import logging
@@ -27,7 +32,11 @@ from app.core.audit import write_audit
 from app.core.auth import CurrentUser
 from app.core.invite import send_invite
 from app.core.scoping import ScopeDep
+from app.budget.ledger import ZERO, adjustment_entry, period_of, team_totals
 from app.models import (
+    AccessRequest,
+    BudgetPolicy,
+    Escalation,
     Group,
     GroupMember,
     IssuedResource,
@@ -35,10 +44,12 @@ from app.models import (
     LedgerType,
     MemberStatus,
     Provider,
+    RequestStatus,
     ResourceStatus,
     ScopeType,
     User,
 )
+from app.models.base import utcnow
 
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/groups", tags=["groups"])
@@ -130,7 +141,11 @@ def get_group(group_id: uuid.UUID, scope: ScopeDep) -> GroupDetailOut:
 
 # ====================================================================== groups (A5)
 def _name_taken(session: Session, professor_id: uuid.UUID, name: str, except_id: uuid.UUID | None = None) -> bool:
-    q = select(Group.id).where(Group.professor_id == professor_id, func.lower(Group.name) == name.lower())
+    q = select(Group.id).where(
+        Group.professor_id == professor_id,
+        func.lower(Group.name) == name.lower(),
+        Group.archived_at.is_(None),  # type: ignore[union-attr]
+    )
     if except_id is not None:
         q = q.where(Group.id != except_id)
     return session.exec(q).first() is not None
@@ -175,6 +190,91 @@ def rename_group(group_id: uuid.UUID, body: GroupIn, scope: ScopeDep) -> Group:
     session.commit()
     session.refresh(group)
     return group
+
+
+@router.delete("/{group_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_group(group_id: uuid.UUID, scope: ScopeDep) -> Response:
+    """Delete (archive) a team. 409 while it has keys or pods that can still spend."""
+    session = scope.session
+    group = scope.require_manage_group(group_id)
+
+    live = session.exec(
+        select(IssuedResource).where(IssuedResource.group_id == group.id, IssuedResource.status.in_(LIVE))  # type: ignore[attr-defined]
+    ).all()
+    if live:
+        keys = sum(1 for r in live if r.provider is Provider.openrouter)
+        pods = len(live) - keys
+        parts = [f"{n} {what}{'' if n == 1 else 's'}" for n, what in ((keys, "key"), (pods, "pod")) if n]
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            f"This team still has {' and '.join(parts)} that can spend. "
+            "Disable its keys and terminate its pods first, then delete the team.",
+        )
+
+    now = utcnow()
+    period = period_of(now)
+    # 1. Unspent money goes back to the professor: one adjustment, never an edit (D8).
+    entries = session.exec(
+        select(LedgerEntry).where(LedgerEntry.group_id == group.id, LedgerEntry.period == period)
+    ).all()
+    left = team_totals(entries, group.id, period).remaining
+    returned = ZERO
+    if left > ZERO:
+        entry = adjustment_entry(
+            ScopeType.group, group.id, period, -left, group_id=group.id,
+            created_by=scope.me.id, note=f"Team deleted: ${left} unspent returned to the professor",
+        )
+        session.add(entry)
+        returned = left
+
+    # 2. Budgets end, so the new month gives it nothing.
+    policies = session.exec(
+        select(BudgetPolicy).where(
+            (BudgetPolicy.group_id == group.id)
+            | ((BudgetPolicy.scope_type == ScopeType.group) & (BudgetPolicy.scope_id == group.id))
+        )
+    ).all()
+    for p in policies:
+        session.delete(p)
+
+    # 3. Members leave the team; waiting requests and the assistant's proposals about it end.
+    members = session.exec(select(GroupMember).where(GroupMember.group_id == group.id)).all()
+    for m in members:
+        session.delete(m)
+    requests = session.exec(
+        select(AccessRequest).where(AccessRequest.group_id == group.id, AccessRequest.status == RequestStatus.pending)
+    ).all()
+    for r in requests:
+        r.status = RequestStatus.rejected
+        r.reason = "The team was deleted"
+        r.decided_by = scope.me.id
+        r.decided_at = now
+        session.add(r)
+    proposals = session.exec(
+        select(Escalation).where(
+            Escalation.status == "pending",
+            (Escalation.group_id == group.id) | (Escalation.target.contains(str(group.id))),  # type: ignore[attr-defined]
+        )
+    ).all()
+    for e in proposals:
+        e.status = "rejected"
+        e.note = "The team was deleted"
+        e.decided_by = scope.me.id
+        e.decided_at = now
+        session.add(e)
+
+    group.archived_at = now
+    session.add(group)
+    write_audit(
+        session, scope.me, "group.delete", "group", group.id,
+        {
+            "name": group.name, "returned_usd": returned, "members_removed": len(members),
+            "requests_rejected": len(requests), "proposals_rejected": len(proposals),
+            "budgets_ended": len(policies),
+        },
+    )
+    session.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 # ====================================================================== members (A5)

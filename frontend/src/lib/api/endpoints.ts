@@ -59,6 +59,9 @@ export const listGroups = () => api<Group[]>("GET", "/groups");
 /** A5: a professor creates a team (names are unique among his teams), or renames one. */
 export const createGroup = (name: string) => api<Group>("POST", "/groups", { name });
 export const renameGroup = (group_id: string, name: string) => api<Group>("PATCH", `/groups/${group_id}`, { name });
+/** Delete (archive) a team: refused while it has keys or pods that can spend. Its unspent money
+ *  goes back to the professor; its past spend stays in the reports. */
+export const deleteGroup = (group_id: string) => api<void>("DELETE", `/groups/${group_id}`);
 
 export const listAccessRequests = (params: { status?: string; group_id?: string } = {}) =>
   api<AccessRequest[]>("GET", `/access-requests${q(params)}`);

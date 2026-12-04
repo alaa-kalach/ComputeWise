@@ -61,6 +61,8 @@ def tool_get_professor_budget(session: Session, professor_id: str, now: datetime
     period = period_of(now)
     days_in_period = calendar.monthrange(now.year, now.month)[1]
 
+    # Money counts every team, a deleted one too (its spend this month still happened);
+    # the demand forecast below counts only teams that can still spend.
     groups = list(session.exec(select(Group).where(Group.professor_id == prof.id)).all())
     group_ids = [g.id for g in groups]
     entries = list(session.exec(
@@ -82,6 +84,8 @@ def tool_get_professor_budget(session: Session, professor_id: str, now: datetime
     projected = 0.0
     by_team = daily_spend(entries, lambda e: e.group_id, now)
     for g in groups:
+        if g.archived_at is not None:
+            continue
         series = by_team.get(g.id, [0.0] * now.day)
         projected += forecast_spend(series, days_in_period, 0.0)["projected_total_usd"]
 
@@ -112,7 +116,7 @@ def tool_get_professor_budget(session: Session, professor_id: str, now: datetime
         "pct_of_ceiling_spent": round(spent / ceiling, 3) if ceiling else None,
         "projected_demand_usd": round(projected, 2),
         "will_exceed_ceiling": bool(ceiling is not None and projected > ceiling),
-        "team_ids": [str(g.id) for g in groups],
+        "team_ids": [str(g.id) for g in groups if g.archived_at is None],
     }
 
 

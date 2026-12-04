@@ -125,7 +125,13 @@ class Scope:
 
     # ------------------------------------------------------------ scoped queries
     def groups(self) -> Select:
-        return select(Group).where(Group.id.in_(self.group_ids())).order_by(Group.name)
+        """Teams the caller can open. A deleted (archived) team is hidden everywhere and can't be
+        changed; its past spend still counts in the money views, which read the ledger by id."""
+        return (
+            select(Group)
+            .where(Group.id.in_(self.group_ids()), Group.archived_at.is_(None))  # type: ignore[union-attr]
+            .order_by(Group.name)
+        )
 
     def users(self) -> Select:
         return select(User).where(User.id.in_(self.user_ids())).order_by(User.name)

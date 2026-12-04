@@ -7,6 +7,8 @@ import { EditBudgetModal } from "./modals/EditBudgetModal";
 import { TopUpModal } from "./modals/TopUpModal";
 import { CorrectionModal } from "./modals/CorrectionModal";
 import { TeamNameModal } from "./modals/TeamNameModal";
+import { ConfirmModal } from "./modals/ConfirmModal";
+import { deleteGroup } from "../../lib/api/endpoints";
 import { RowMenu } from "./RowMenu";
 
 /** One team: what it has left (the big number), the meter, models vs GPU pods, and the
@@ -16,13 +18,16 @@ export function TeamCard({
   budget,
   unallocated,
   onChange,
+  onDeleted,
 }: {
   group: Group;
   budget: GroupBudget;
   unallocated: Money | null;
   onChange: () => Promise<void>;
+  /** After a delete: the team's name and the unspent money that went back to the professor. */
+  onDeleted?: (name: string, returned: Money) => void;
 }) {
-  const [open, setOpen] = useState<"topup" | "edit" | "members" | "correct" | "rename" | null>(null);
+  const [open, setOpen] = useState<"topup" | "edit" | "members" | "correct" | "rename" | "delete" | null>(null);
   // The new name shows as soon as the rename succeeds, without waiting for the dashboard's reload.
   const [renamed, setRenamed] = useState<Group | null>(null);
   useEffect(() => {
@@ -96,6 +101,7 @@ export function TeamCard({
           { label: "Edit budget", onSelect: () => setOpen("edit") },
           { label: "Adjust balance", onSelect: () => setOpen("correct") },
           { label: "Rename", onSelect: () => setOpen("rename") },
+          { label: "Delete team", onSelect: () => setOpen("delete") },
         ]} />
       </footer>
 
@@ -107,6 +113,28 @@ export function TeamCard({
         onClose={() => setOpen(null)} onChange={onChange} />
       <CorrectionModal open={open === "correct"} group={group} unallocated={unallocated}
         onClose={() => setOpen(null)} onDone={done} />
+      <ConfirmModal
+        open={open === "delete"}
+        title={`Delete ${group.name}?`}
+        confirmLabel="Delete team"
+        onCancel={() => setOpen(null)}
+        onConfirm={async () => {
+          await deleteGroup(group.id);
+          setOpen(null);
+          onDeleted?.(group.name, Number(team.remaining) > 0 ? team.remaining : "0");
+          await onChange();
+        }}
+      >
+        <p>
+          The team disappears from your dashboard and its students leave it. Its budget ends, and
+          {Number(team.remaining) > 0 ? ` the ${usd(team.remaining)} it has left goes back to you` : " nothing is left to return"}.
+          Waiting requests and the assistant's suggestions about it are rejected.
+        </p>
+        <p>
+          Its past spend stays in your reports and the department's billing. A team with keys or pods that can
+          still spend can't be deleted: disable its keys and terminate its pods first.
+        </p>
+      </ConfirmModal>
       <TeamNameModal open={open === "rename"} group={group} onClose={() => setOpen(null)}
         onDone={async (team) => {
           setRenamed(team);

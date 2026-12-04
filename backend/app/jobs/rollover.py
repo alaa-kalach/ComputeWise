@@ -53,9 +53,10 @@ def run_new_month(session: Session, now: datetime | None = None) -> NewMonthResu
         result.skipped = True
         return result
 
-    # Who still counts: groups of professors the department hasn't removed.
+    # Who still counts: teams not deleted, of professors the department hasn't removed.
     groups = session.exec(
-        select(Group).join(Professor, Professor.id == Group.professor_id).where(Professor.removed_at.is_(None))  # type: ignore[union-attr]
+        select(Group).join(Professor, Professor.id == Group.professor_id)
+        .where(Professor.removed_at.is_(None), Group.archived_at.is_(None))  # type: ignore[union-attr]
     ).all()
     live_profs = set(session.exec(select(Professor.id).where(Professor.removed_at.is_(None))).all())  # type: ignore[union-attr]
     live_groups = {g.id for g in groups}
@@ -99,4 +100,4 @@ def run_new_month(session: Session, now: datetime | None = None) -> NewMonthResu
         "rollover_entries": result.rollover_entries, "allocation_entries": result.allocation_entries,
     })
     session.commit()
-    return result
+    return result

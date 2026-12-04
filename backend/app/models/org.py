@@ -69,12 +69,22 @@ class Professor(SQLModel, table=True):
 
 class Group(SQLModel, table=True):
     __tablename__ = "groups"
-    __table_args__ = (sa.UniqueConstraint("professor_id", "name"),)
+    # A name is unique among a professor's teams that aren't deleted (migration 0009), so a
+    # deleted team's name can be used again.
+    __table_args__ = (
+        sa.Index(
+            "uq_groups_professor_id_name_live", "professor_id", "name",
+            unique=True, postgresql_where=sa.text("archived_at IS NULL"),
+        ),
+    )
 
     id: uuid.UUID = id_field()
     professor_id: uuid.UUID = Field(foreign_key="professors.id", index=True)
     name: str = Field(max_length=200)
     created_at: datetime = created_at_field()
+    # Added in migration 0009: set when the professor deletes the team. The row stays so the
+    # ledger, keys and pods it had keep pointing somewhere (the ledger is append-only, D8).
+    archived_at: datetime | None = Field(default=None, sa_type=sa.DateTime(timezone=True))
 
 
 class GroupMember(SQLModel, table=True):
@@ -89,4 +99,4 @@ class GroupMember(SQLModel, table=True):
         sa_type=enum_type(MemberStatus),
         sa_column_kwargs={"server_default": MemberStatus.active.value},
     )
-    created_at: datetime = created_at_field()
+    created_at: datetime = created_at_field()

@@ -57,7 +57,8 @@ const isMember = (p: Persona, group: string) => MEMBERS[group]?.includes(p.key) 
 const isActive = (p: Persona, group: string) => isMember(p, group) && !world.suspended.has(`${group}:${p.key}`);
 const ownsGroup = (p: Persona, group: string) =>
   !!p.professor_id && GROUPS.find((g) => g.id === group)?.professor_id === p.professor_id;
-const seesGroup = (p: Persona, group: string) => p.admin || ownsGroup(p, group) || isMember(p, group);
+const seesGroup = (p: Persona, group: string) =>
+  !GROUPS.find((g) => g.id === group)?.archived && (p.admin || ownsGroup(p, group) || isMember(p, group));
 const groupName = (id: string) => GROUPS.find((g) => g.id === id)?.name ?? "";
 
 function totals(group: string, user: string | null): Totals {
@@ -235,7 +236,7 @@ function professorOut(x: MockProfessor): Professor {
   return {
     id: x.id, user_id: x.user_id, name: x.name, email: x.email, department_id: DEPT,
     budget_setting: world.settings[x.id] ?? { mode: "tracking", monthly_amount: null, rollover: true, rollover_cap: null },
-    group_count: GROUPS.filter((g) => g.professor_id === x.id).length,
+    group_count: GROUPS.filter((g) => g.professor_id === x.id && !g.archived).length,
   };
 }
 
@@ -337,7 +338,7 @@ const routes: [string, RegExp, Route][] = [
 
   ["GET", /^\/groups$/, () => {
     const p = me();
-    return GROUPS.filter((g) => seesGroup(p, g.id)).map(({ professor_name: _n, ...g }) => (void _n, g));
+    return GROUPS.filter((g) => seesGroup(p, g.id)).map(({ professor_name: _n, archived: _a, ...g }) => (void _n, void _a, g));
   }],
 
   // A5: a professor creates and renames his teams. Names are unique per professor, case ignored.
@@ -346,7 +347,7 @@ const routes: [string, RegExp, Route][] = [
     if (!p.professor_id) fail(403, "Only professors create groups");
     const name = String(body.name ?? "").trim();
     if (!name) fail(422, "The name is empty");
-    if (GROUPS.some((g) => g.professor_id === p.professor_id && g.name.toLowerCase() === name.toLowerCase())) {
+    if (GROUPS.some((g) => !g.archived && g.professor_id === p.professor_id && g.name.toLowerCase() === name.toLowerCase())) {
       fail(409, "You already have a group with that name");
     }
     const group = {
@@ -365,13 +366,40 @@ const routes: [string, RegExp, Route][] = [
     const name = String(body.name ?? "").trim();
     if (!name) fail(422, "The name is empty");
     const group = GROUPS.find((g) => g.id === m[1])!;
-    if (GROUPS.some((g) => g.id !== group.id && g.professor_id === p.professor_id && g.name.toLowerCase() === name.toLowerCase())) {
+    if (GROUPS.some((g) => !g.archived && g.id !== group.id && g.professor_id === p.professor_id && g.name.toLowerCase() === name.toLowerCase())) {
       fail(409, "You already have a group with that name");
     }
     group.name = name;
     const { professor_name: _n, ...out } = group;
     void _n;
     return out;
+  }],
+
+  // Deleting archives the team, like the backend: refused while keys or pods can spend.
+  ["DELETE", /^\/groups\/([^/]+)$/, (m) => {
+    requireManage(m[1]);
+    const gid = m[1];
+    const keys = world.keys.filter((k) => k.group_id === gid && k.status !== "disabled").length;
+    const pods = world.pods.filter((x) => x.group_id === gid && x.state !== "terminated").length;
+    if (keys || pods) {
+      const parts = [[keys, "key"], [pods, "pod"]].filter(([n]) => n)
+        .map(([n, what]) => `${n} ${what}${n === 1 ? "" : "s"}`);
+      fail(409, `This team still has ${parts.join(" and ")} that can spend. `
+        + "Disable its keys and terminate its pods first, then delete the team.");
+    }
+    const left = units(totals(gid, null).remaining);
+    if (left > 0) world.ledger.push({ group_id: gid, user: null, type: "adjustment", amount: money(-left) });
+    delete world.teamPolicies[gid];
+    for (const k of Object.keys(world.userPolicies)) if (k.startsWith(`${gid}:`)) delete world.userPolicies[k];
+    MEMBERS[gid] = [];
+    for (const r of world.requests) {
+      if (r.group_id === gid && r.status === "pending") Object.assign(r, { status: "rejected", reason: "The team was deleted" });
+    }
+    for (const e of world.escalations) {
+      if (e.status === "pending" && (e.group_id === gid || e.target.includes(gid))) Object.assign(e, { status: "rejected", note: "The team was deleted" });
+    }
+    GROUPS.find((g) => g.id === gid)!.archived = true;
+    return undefined;
   }],
 
   ["GET", /^\/groups\/([^/]+)\/budget$/, (m) => {
@@ -610,7 +638,7 @@ const routes: [string, RegExp, Route][] = [
 
   ["GET", /^\/notifications$/, (): Notification[] => {
     const p = me();
-    return GROUPS.filter((g) => isMember(p, g.id) || ownsGroup(p, g.id)).flatMap((g) => {
+    return GROUPS.filter((g) => !g.archived && (isMember(p, g.id) || ownsGroup(p, g.id))).flatMap((g) => {
       const t = totals(g.id, null);
       const used = 1 - Number(t.remaining) / Number(t.funded);
       if (used < 0.8) return [];
@@ -1065,7 +1093,7 @@ const routes: [string, RegExp, Route][] = [
     if (![1, 7, 30].includes(days)) fail(422, "days must be one of (1, 7, 30)");
     const now = Date.now();
     const limit = Number(query.get("limit") ?? 15);
-    return GROUPS.filter((g) => ownsGroup(p, g.id)).flatMap((g, i) => [
+    return GROUPS.filter((g) => !g.archived && ownsGroup(p, g.id)).flatMap((g, i) => [
       { id: `mock-act-${g.id}-1`, at: new Date(now - (i + 1) * 20 * 60_000).toISOString(),
         text: "A pod was stopped", group_id: g.id, team_name: g.name, by: "the system" },
       { id: `mock-act-${g.id}-2`, at: new Date(now - (i + 1) * 3 * 3_600_000).toISOString(),
