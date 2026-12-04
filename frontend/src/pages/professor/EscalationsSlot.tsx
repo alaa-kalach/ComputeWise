@@ -42,8 +42,9 @@ function shortDate(iso: string): string {
 }
 
 /** C7: the agent's proposals for the signed-in professor (or department admin). Real API only. */
-export function EscalationsSlot({ refreshKey = 0 }: { refreshKey?: number }) {
+export function EscalationsSlot({ refreshKey = 0, onDecided }: { refreshKey?: number; onDecided?: () => Promise<void> }) {
   // refreshKey: reload after a change elsewhere on the dashboard (a deleted team's proposals end).
+  // onDecided: an approved proposal changes budgets, keys or pods, so the rest of the page reloads.
   const { data, error, reload } = useAsync(() => listEscalations(), [refreshKey]);
   const [busy, setBusy] = useState<string | null>(null);
   const [failed, setFailed] = useState<{ id: string; text: string } | null>(null);
@@ -59,6 +60,7 @@ export function EscalationsSlot({ refreshKey = 0 }: { refreshKey?: number }) {
     } finally {
       setBusy(null);
       await reload();
+      await onDecided?.();
     }
   };
 
@@ -137,6 +139,7 @@ export function EscalationsSlot({ refreshKey = 0 }: { refreshKey?: number }) {
         onDone={async () => {
           setRejecting(null);
           await reload();
+          await onDecided?.(); // Recent activity and the proposal counts change too
         }}
       />
     </section>

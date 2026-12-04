@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { BudgetMeter, BudgetTag, Button, Loading, Monogram, Notice, Tag } from "../../components/ui";
 import {
   getGroupBudget,
+  getMe,
   listAccessRequests,
   listMyKeys,
   listNotifications,
@@ -22,10 +23,12 @@ import type { GroupData } from "./shared";
 
 export function UserDashboard() {
   const { me } = useAuth();
-  const memberships = me?.memberships ?? [];
   const [dismissed, setDismissed] = useState<string[]>([]); // hidden at once, saved in the background
 
   const { data, error, loading, reload } = useAsync(async () => {
+    // His groups are read again on every load, not kept from sign-in: a professor may add him to
+    // a team, rename it or delete it while he is signed in.
+    const memberships = (await getMe()).memberships;
     const [budgets, requests, keys, pods, notes] = await Promise.all([
       Promise.all(memberships.map((m) => getGroupBudget(m.group_id))),
       listAccessRequests(),
@@ -42,7 +45,7 @@ export function UserDashboard() {
       keys: keys.filter((k) => k.group_id === m.group_id && k.user_id === me?.id),
       pods: pods.filter((p) => p.group_id === m.group_id && p.user_id === me?.id),
     }));
-    return { groups, notes: notes.filter((n) => !n.read) };
+    return { groups, notes: notes.filter((n) => !n.read), memberships };
   }, [me?.id], { refreshEveryMs: 30_000 });
 
   // Mock tools change the world behind our back: refresh when they do.
@@ -53,6 +56,7 @@ export function UserDashboard() {
   }, [reload]);
 
   if (!me) return null;
+  const memberships = data?.memberships ?? me.memberships;
 
   if (memberships.length === 0) {
     return (

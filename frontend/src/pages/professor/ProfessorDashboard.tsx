@@ -82,7 +82,7 @@ export function ProfessorDashboard() {
         </div>
         <div className="prof-attention">
           <RequestsSection requests={data.requests} onChange={changed} />
-          <EscalationsSlot refreshKey={changes} />
+          <EscalationsSlot refreshKey={changes} onDecided={changed} />
         </div>
       </section>
 
@@ -127,7 +127,7 @@ export function ProfessorDashboard() {
 
       <details className="prof-fold">
         <summary>Last week's report</summary>
-        <WeeklyReport email="weekly_professor" />
+        <WeeklyReport email="weekly_professor" refreshKey={changes} />
       </details>
 
       <AskAnalyst role="professor" />

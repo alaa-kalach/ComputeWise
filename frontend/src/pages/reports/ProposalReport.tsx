@@ -22,11 +22,12 @@ function hours(h: number | null): string {
   return `${Math.round(h / 24)} days`;
 }
 
-export function ProposalReport() {
+export function ProposalReport({ refreshKey = 0 }: { refreshKey?: number } = {}) {
   const [days, setDays] = useState<number>(0);
   // Refreshes in the background like the other sections: a professor deciding in his own tab
-  // shows up here when this tab gets focus again, or within 30 seconds.
-  const { data, error } = useAsync(() => getProposalReport(days || undefined), [days], { refreshEveryMs: 30_000 });
+  // shows up here when this tab gets focus again, or within 30 seconds. refreshKey: at once
+  // after a decision on this page.
+  const { data, error } = useAsync(() => getProposalReport(days || undefined), [days, refreshKey], { refreshEveryMs: 30_000 });
 
   return (
     <section className="group" aria-labelledby="h-proposals">

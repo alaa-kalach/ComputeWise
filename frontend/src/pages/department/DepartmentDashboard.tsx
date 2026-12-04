@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { Button, Loading, Notice } from "../../components/ui";
 import { SyncStaleBanner } from "../../components/SyncStaleBanner";
@@ -57,6 +57,13 @@ export function DepartmentDashboard() {
   const [syncing, setSyncing] = useState(false);
   const [synced, setSynced] = useState<{ kind: "info" | "error"; text: string } | null>(null);
   const [version, setVersion] = useState(0); // remounts the report sections after a sync
+  // After a change on this page (a professor's budget, an account, a decided proposal), the
+  // parts that load on their own reload too, without waiting for a page refresh.
+  const [changes, setChanges] = useState(0);
+  const changed = useCallback(async () => {
+    await reload();
+    setChanges((n) => n + 1);
+  }, [reload]);
 
   useEffect(() => {
     const onChange = () => void reload();
@@ -127,7 +134,7 @@ export function DepartmentDashboard() {
         )}
       </div>
 
-      <EscalationsSlot key={`esc-${version}`} />
+      <EscalationsSlot key={`esc-${version}`} refreshKey={changes} onDecided={changed} />
 
       <section className="group" aria-labelledby="h-trend">
         <div className="group-head">
@@ -139,15 +146,15 @@ export function DepartmentDashboard() {
         <SpendChart points={data.trend} />
       </section>
 
-      <ProfessorsSection professors={data.professors} spend={data.billing.rows} groups={data.groups} onChange={reload} />
+      <ProfessorsSection professors={data.professors} spend={data.billing.rows} groups={data.groups} onChange={changed} />
 
-      <CredentialsSection credentials={data.credentials} professors={data.professors} onChange={reload} />
+      <CredentialsSection credentials={data.credentials} professors={data.professors} onChange={changed} />
 
       <BillingSection key={`bill-${version}`} periods={periods} />
 
-      <WeeklyReport key={`week-${version}`} email="weekly_department" />
+      <WeeklyReport key={`week-${version}`} email="weekly_department" refreshKey={changes} />
 
-      <ProposalReport key={`proposals-${version}`} />
+      <ProposalReport key={`proposals-${version}`} refreshKey={changes} />
 
       <AskAnalyst role="department" />
     </>

@@ -107,11 +107,12 @@ function EmailSwitch({ kind }: { kind: WeeklyEmailKind }) {
 
 /** C7: the weekly report, this week against the week before. A professor sees his own row, the department sees all.
  *  `email` adds the switch for the weekly email of this view (task 10). */
-export function WeeklyReport({ email }: { email?: WeeklyEmailKind } = {}) {
+export function WeeklyReport({ email, refreshKey = 0 }: { email?: WeeklyEmailKind; refreshKey?: number } = {}) {
+  // refreshKey: reload after a change on the page (a renamed team shows its new name).
   const { data, error } = useAsync(async () => {
     const [report, groups] = await Promise.all([getWeeklyReport(), listGroups()]);
     return { report, names: new Map(groups.map((g) => [g.id, g.name])) };
-  }, []);
+  }, [refreshKey]);
 
   if (error && !data) return <Notice kind="error">Couldn't load the weekly report: {error.message}</Notice>;
   if (!data) return <Loading what="the weekly report" />;

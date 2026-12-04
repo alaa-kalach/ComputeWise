@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { App } from "../App";
 import { installMocks, resetWorld, setMockPersona } from "../mocks";
-import { world } from "../mocks/world";
+import { GROUPS, LAB, MEMBERS, world } from "../mocks/world";
 
 beforeEach(() => {
   installMocks();
@@ -81,6 +81,19 @@ describe("Fixes from the Week 4 check", () => {
     window.dispatchEvent(new Event("focus"));
     expect(await within(fyp1).findByRole("button", { name: "Get a new key" })).toBeInTheDocument();
   });
+
+  it("drops a team its professor deleted, and shows a rename, without a reload", async () => {
+    await signInAs(/Sara Mansour/);
+    expect(await screen.findByRole("heading", { name: "Research Lab" })).toBeInTheDocument();
+    // In another window, Rania deletes the Research Lab and Karim renames FYP Team 1.
+    GROUPS.find((g) => g.id === LAB)!.archived = true;
+    MEMBERS[LAB] = [];
+    GROUPS.find((g) => g.name === "FYP Team 1")!.name = "Capstone";
+    window.dispatchEvent(new Event("focus"));
+    expect(await screen.findByRole("heading", { name: "Capstone" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Research Lab" })).toBeNull();
+    expect(screen.getByRole("heading", { level: 1 })).not.toHaveTextContent("Research Lab");
+  });
 });
 
 describe("C4: user dashboard", () => {
@@ -147,4 +160,4 @@ describe("C4: user dashboard", () => {
     await userEvent.click(within(card).getByRole("button", { name: "Connect" }));
     expect(await within(card).findByText("Running")).toBeInTheDocument();
   });
-});
+});
