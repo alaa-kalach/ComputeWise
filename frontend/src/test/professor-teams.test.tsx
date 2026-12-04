@@ -100,4 +100,23 @@ describe("Professor teams", () => {
     expect(await within(dialog).findByText(/Disable its keys and terminate its pods first/)).toBeInTheDocument();
     expect(GROUPS[0].archived).toBeUndefined();
   });
+
+  it("Recent activity updates after a rename, without a page refresh", async () => {
+    await asKarim();
+    const summary = screen.getByText("Recent activity");
+    await userEvent.click(summary);
+    const fold = within(summary.closest("details") as HTMLElement);
+    expect((await fold.findAllByText(/FYP Team 2/)).length).toBeGreaterThan(0);
+
+    await userEvent.click(within(teams()).getByRole("button", { name: "More for FYP Team 2" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Rename" }));
+    const dialog = await screen.findByRole("dialog", { name: "Rename FYP Team 2" });
+    const input = within(dialog).getByLabelText("Team name");
+    await userEvent.clear(input);
+    await userEvent.type(input, "Capstone");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Rename" }));
+
+    expect((await fold.findAllByText(/Capstone/)).length).toBeGreaterThan(0);
+    expect(fold.queryByText(/FYP Team 2/)).toBeNull();
+  });
 });

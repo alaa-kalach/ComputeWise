@@ -23,9 +23,10 @@ const RANGES = [
 const MOST = 50; // the API's limit; past it, the page says only the newest are shown
 
 /** What happened to the professor's teams lately, newest first (audit log, plain words). */
-export function RecentActivity() {
+export function RecentActivity({ refreshKey = 0 }: { refreshKey?: number }) {
   const [days, setDays] = useState<number>(7);
-  const { data, error } = useAsync(() => listActivity(MOST, days), [days], { refreshEveryMs: 60_000 });
+  // refreshKey changes after anything the professor does on the dashboard, so it shows at once.
+  const { data, error } = useAsync(() => listActivity(MOST, days), [days, refreshKey], { refreshEveryMs: 60_000 });
   const range = RANGES.find((r) => r.days === days) ?? RANGES[1];
 
   // Folded like "Last week's report", so it doesn't take the whole page; opened on demand.
@@ -62,4 +63,4 @@ export function RecentActivity() {
       </div>
     </details>
   );
-}
+}

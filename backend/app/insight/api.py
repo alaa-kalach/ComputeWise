@@ -335,6 +335,7 @@ ACTIVITY_TEXT = {
     "member.reactivate": "A member was reactivated",
     "group.create": "The team was created",
     "group.rename": "The team was renamed",
+    "group.delete": "The team was deleted",
     "escalation.create": "The budget assistant proposed an action",
     "escalation.approve": "A proposal was approved",
     "escalation.reject": "A proposal was rejected",

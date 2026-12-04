@@ -42,8 +42,9 @@ function shortDate(iso: string): string {
 }
 
 /** C7: the agent's proposals for the signed-in professor (or department admin). Real API only. */
-export function EscalationsSlot() {
-  const { data, error, reload } = useAsync(() => listEscalations(), []);
+export function EscalationsSlot({ refreshKey = 0 }: { refreshKey?: number }) {
+  // refreshKey: reload after a change elsewhere on the dashboard (a deleted team's proposals end).
+  const { data, error, reload } = useAsync(() => listEscalations(), [refreshKey]);
   const [busy, setBusy] = useState<string | null>(null);
   const [failed, setFailed] = useState<{ id: string; text: string } | null>(null);
   const [rejecting, setRejecting] = useState<Escalation | null>(null);

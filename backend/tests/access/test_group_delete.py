@@ -109,3 +109,10 @@ def test_the_new_month_gives_a_deleted_team_nothing(client, session):
     session.expire_all()
     later = session.exec(select(LedgerEntry).where(LedgerEntry.group_id == gid, LedgerEntry.period == "2099-01")).all()
     assert later == []
+
+
+def test_the_delete_shows_in_recent_activity(client):
+    gid = new_funded_team(client, "Short-lived")
+    assert client.delete(f"/groups/{gid}", headers=auth("karim")).status_code == 204
+    items = client.get("/activity", headers=auth("karim"), params={"days": 1}).json()
+    assert items[0]["text"] == "The team was deleted" and items[0]["team_name"] == "Short-lived"

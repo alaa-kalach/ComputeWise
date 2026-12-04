@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { RequestsSection } from "./RequestsSection";
 import { Button, Loading, Notice } from "../../components/ui";
 import { TeamNameModal } from "./modals/TeamNameModal";
@@ -44,6 +44,15 @@ export function ProfessorDashboard() {
     };
   }, [me?.professor_id], { refreshEveryMs: 30_000 });
 
+  // After any change on this page (a rename, a delete, a top-up...), the dashboard reloads and
+  // so do the parts that load on their own (Recent activity, the budget assistant): `changes`
+  // tells them something changed, so nothing waits for a page refresh.
+  const [changes, setChanges] = useState(0);
+  const changed = useCallback(async () => {
+    await reload();
+    setChanges((n) => n + 1);
+  }, [reload]);
+
   useEffect(() => {
     const onChange = () => void reload();
     window.addEventListener("mock:changed", onChange);
@@ -72,8 +81,8 @@ export function ProfessorDashboard() {
           </div>
         </div>
         <div className="prof-attention">
-          <RequestsSection requests={data.requests} onChange={reload} />
-          <EscalationsSlot />
+          <RequestsSection requests={data.requests} onChange={changed} />
+          <EscalationsSlot refreshKey={changes} />
         </div>
       </section>
 
@@ -94,7 +103,7 @@ export function ProfessorDashboard() {
           <div className="team-grid">
             {data.teams.map((t) => (
               <TeamCard key={t.group.id} group={t.group} budget={t.budget}
-                unallocated={data.summary.unallocated} onChange={reload}
+                unallocated={data.summary.unallocated} onChange={changed}
                 onDeleted={(name, returned) => setTeamNote(
                   `${name} was deleted.${Number(returned) > 0 ? ` Its unspent ${usd(returned)} is yours to give again.` : ""}`,
                 )} />
@@ -107,14 +116,14 @@ export function ProfessorDashboard() {
         onDone={async (team) => {
           setCreating(false);
           setTeamNote(`${team.name} was created. Give it a monthly budget (Edit budget, in its ⋯ menu), then add its students with Members.`);
-          await reload();
+          await changed();
         }} />
 
-      <ResourcesSection teams={data.groups} keys={data.keys} pods={data.pods} onChange={reload} />
+      <ResourcesSection teams={data.groups} keys={data.keys} pods={data.pods} onChange={changed} />
 
-      {me?.professor_id && <AccountsSection professorId={me.professor_id} onChange={reload} />}
+      {me?.professor_id && <AccountsSection professorId={me.professor_id} onChange={changed} />}
 
-      <RecentActivity />
+      <RecentActivity refreshKey={changes} />
 
       <details className="prof-fold">
         <summary>Last week's report</summary>
