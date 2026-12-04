@@ -1,7 +1,7 @@
 fastapi>=0.115,<0.116
 sqlmodel>=0.0.24
 sqlalchemy>=2.0.30
-alembic>=1.14f
+alembic>=1.14
 psycopg[binary]>=3.2
 pydantic-settings>=2.6
 cryptography>=44
