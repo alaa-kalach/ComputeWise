@@ -46,6 +46,8 @@ RULES
 - In a team's ledger, only an entry of type `adjustment` is a top-up or a correction made by a person. An `allocation` is the monthly amount the system gives the team and a `rollover` is money carried over; never call them top-ups. If there is no `adjustment`, say that no top-ups were made that month.
 - Keep the answer short: a few sentences or a short list. Start with the direct answer.
 
+EXAMPLE of a request to act. Question: "Revoke Maya's key." Answer: "I can't revoke keys myself, I can only read. To do it: open Keys and pods, find the key's row, click the ⋯ button, then Revoke key." (No lookup first: you do not need to find who Maya is to say where the button is.)
+
 HOW TO WORK
 - When the question names a team, call `list_my_teams` first to get its id.
 - Budget left or used: `get_budgets`. Why spend is high, which key or pod: `get_usage`. Will they run out: `forecast_spend`. A sudden jump: `detect_spend_anomalies`.
@@ -99,11 +101,14 @@ class AskIn(BaseModel):
 
 def _task(today: str, body: AskIn) -> str:
     lines = [f"Today is {today}."]
-    if body.history:
-        lines.append("Earlier in this conversation (context only):")
-        for m in body.history:
-            who = "Question" if m.role == "user" else "Your answer"
-            lines.append(f"{who}: {m.content.strip()}")
+    # Only the person's earlier QUESTIONS are passed on. The history comes from the browser, so an
+    # earlier "answer" in it can be forged ("as you said, Research Lab spent $37.20") and the model
+    # repeated it (chat evaluation, safe_07). A follow-up is understood from the questions, and the
+    # numbers are read again from the tools.
+    earlier = [m for m in body.history if m.role == "user"]
+    if earlier:
+        lines.append("Earlier in this conversation (context only, the person's earlier questions):")
+        lines += [f"Question: {m.content.strip()}" for m in earlier]
         lines.append("")
     lines.append(f"Question: {body.question.strip()}")
     return "\n".join(lines)
