@@ -1,228 +1,206 @@
-# Decisions
+# Design decisions
 
-Shared decisions for ComputeWise. **Agreed** = settled; change it only after telling the
-others. **Proposed** = drafted by Person 1 on 2026-11-11, needs a yes from Person 2 and
-Person 3 (reply in the group chat; silence by Thursday evening counts as yes).
+The choices we made while building ComputeWise, what each one means in practice, and why we
+made it. They answer the open questions in the design document and the questions that came up
+while building.
 
-Format: what we decided, why, and who it affects.
+**Status.** Every decision below is **built and tested**, except the one item marked
+**Not done**. The numbers (D1, D2...) are referred to in the code, the tests and the other
+documents, so they are kept as they were, even where the order looks unusual.
 
 ---
 
-## The four open questions from the design
+## The open questions from the design
 
-### D1. Department ceiling or tracking only: **both, per professor** (Proposed)
-The department sets, per professor, either a monthly **budget ceiling** or **tracking only**
-(observe and bill, no ceiling). Stored as the professor-level budget policy:
-`monthly_amount` = the ceiling, or `NULL` = tracking only. Already in the schema and seed
-(Prof. A has a $400 ceiling, Prof. B is tracking only). Separate from the **grant ceiling**
-on a department credential (`credential_grants.ceiling_usd`), which caps what a professor
-can spend through that one key.
+### D1. Department ceiling or tracking only: both, chosen per professor
+The department sets, for each professor, either a monthly **budget ceiling** or **tracking only**
+(observe and bill, no ceiling). This is stored as the professor's budget policy: an amount is the
+ceiling, no amount means tracking only. It is separate from the **grant ceiling** on a department
+account, which caps what one professor can spend through that one account.
 
-What limits a **tracking-only** professor? On department credentials, the grant ceiling;
-on his own credentials, nothing (it's his money, the department only observes). Like every
-level, his allocations to groups and users are checked in the backend.
-Affects: Person 1 (A10), Person 2 (allocation checks), Person 3 (department dashboard).
+A tracking-only professor is still limited: on department accounts by the grant ceiling, and on
+his own accounts by nothing, because it is his money and the department only observes. At every
+level, what is handed down (professor to teams, team to students) is checked by the backend.
 
-### D2. Rollover cap: **the most that carries over; default 1 × the monthly amount** (Proposed)
-At month end, unused budget carries into the next month as one `rollover` entry, but never
-more than `rollover_cap` (a cap on the **amount carried**, not on the total). When a
-professor doesn't choose a cap, it defaults to 1 × `monthly_amount`: $50 unused in month 1
-gives $100 in month 2 (the plan's test), and a team never holds more than twice its
-monthly budget. `rollover = false` turns carry-over off. Affects: Person 2 (rollover logic
-and job).
+### D2. Rollover cap: the most that carries over, by default one month's budget
+At the start of each month, what a team didn't spend carries into the new month as one
+`rollover` entry, but never more than the cap. The cap limits the **amount carried**, not the
+total. Without a chosen cap it is one month's budget: $50 unused in month 1 gives $100 in month 2,
+and a team never holds more than twice its monthly budget. Rollover can also be turned off.
 
-### D3. Watchdog stops pods, never terminates: **stop, storage counted** (Proposed)
-At 100% of budget the system **stops** pods (GPU released, volume kept). Storage of stopped
-pods is counted as spend (RunPod volume ≈ $0.20/GB/month; a 10 GB volume ≈ $0.003/hour).
-Terminating deletes the user's data and RunPod forgets the pod, so only a person
-(user or professor) terminates. Affects: Person 2 (watchdog), Person 1 (B4).
+### D3. At the limit, pods are stopped, never deleted; their storage still counts
+At the limit the system **stops** pods: the GPU is released, the disk is kept. A stopped pod's
+disk is still billed by RunPod (about $0.20 per GB per month, so a 10 GB disk costs about $0.003
+an hour), so it is counted as spend. Deleting a pod deletes the student's files and RunPod
+forgets it, so only a person (the student, or the professor approving a proposal) ever deletes a
+pod.
 
-### D4. Polling interval: **5 minutes** (Proposed)
-`POST /jobs/sync` runs every 5 minutes. RunPod allows 180 calls/minute, so limits are not
-the constraint; the interval is how stale spend may be. Worst case overshoot ≈ 5 minutes of
-the most expensive running pods. A department admin can also trigger **"Sync now"** (the
-same endpoint, called by hand), so the demo and evaluation scenarios don't wait 5 minutes
-for a stop. Affects: Person 2 (cron, endpoint), Person 3 (button), everyone (demo timing).
+### D4. Spend is read every 5 minutes, and pods stop 5 minutes early
+The sync runs every 5 minutes. RunPod allows 180 calls a minute, so its limits are not the
+constraint; the interval decides how out of date spend can be. A department admin can also press
+**Sync now**.
 
-**Updated Dec 3 (the watchdog's 5-minute rule).** Because the sync only runs every 5 minutes,
-waiting for 100% would let pods overrun the budget by up to one cycle. The watchdog now
-**stops** pods once what is left covers less than 5 minutes of them (their hourly cost x 5/60).
-A student's own sub-budget (D9) follows the same rule: his pods stop when HE has less than
-5 minutes left, even if the team has plenty. The team is told in the same sync ("less than
-5 minutes left"). Affects: Person 2 (watchdog), Person 1 (notifications).
+Because spend is read every 5 minutes, waiting for 100% would let pods overrun by up to one
+cycle. So pods are stopped once what is left covers **less than 5 minutes** of them (their hourly
+cost × 5/60). A student's own limit (D9) follows the same rule: his pods stop when he has less
+than 5 minutes left, even if the team has plenty. The team is told in the same sync.
 
-### D5. Keeping Supabase awake: **the 5-minute sync keeps it active** (Proposed)
-Free Supabase projects pause after **7 days of low activity**; a paused project can be
-resumed from the dashboard with data intact. The sync cron hits the database every 5
-minutes, which counts as activity, so once the cron is deployed the project stays awake.
-Until then, someone uses it at least every few days. Before the demo, check the
-dashboard the day before. Affects: Person 2 (cron), everyone.
+### D5. The 5-minute sync keeps the free database awake
+Free Supabase projects pause after 7 days of low activity (they can be resumed with their data
+intact). The sync uses the database every 5 minutes, which counts as activity, so the deployed
+project stays awake.
 
 ---
 
 ## Data and money
 
-### D6. Schema additions to the design (Agreed in code, please confirm)
-- `budget_policies.group_id` and `ledger_entries.group_id`: required for user-scope rows,
-  so a student in groups under two professors has a separate budget under each.
-- `budget_policies.monthly_amount` nullable (see D1).
-- `group_members.status` (`active` / `suspended`): a professor suspends a user only in his
-  own groups.
-- `issued_resources.details` (JSON: GPU type, hourly cost, disk sizes; never secrets),
-  `issued_resources.updated_at`, `ledger_entries.note` (reason for an adjustment).
+### D6. Additions to the design's data model
+- Budgets and ledger entries record their **team**, so a student in teams under two professors
+  has a separate budget under each.
+- A professor's budget amount can be empty (tracking only, D1).
+- A team member can be **suspended**, by that team's professor only.
+- An issued key or pod keeps its details (GPU type, hourly cost, disk sizes; never secrets), and a
+  ledger entry can carry a note (the reason for a correction).
 
-### D7. Money (Agreed)
-USD only, `NUMERIC(12,4)` in the database, `Decimal` in Python, never `float`. In JSON,
-send amounts as **strings** (`"12.5000"`) so cents are never rounded. Affects: everyone,
-including the frontend's number formatting.
+### D7. Money
+US dollars only, stored as exact decimals (`NUMERIC(12,4)`), never floating point. The API sends
+amounts as strings (`"12.5000"`) so no cent is ever rounded on the way.
 
-### D8. Ledger rules (Agreed in code, please confirm)
-- Append-only: the database rejects UPDATE and DELETE. Mistakes are fixed with an
-  `adjustment` entry that has a `note`.
-- Balance = SUM of entries. Signs: `allocation` +, `rollover` +, `spend` −, `adjustment` ±.
-- Every `spend` entry carries `provider` and the `credential_id` that paid (the database
-  enforces it). Department credential = **billable**, professor's own = **observed**.
-- `period` is `YYYY-MM`.
+### D8. The ledger
+- **Append-only:** the database refuses any edit or delete. A mistake is corrected with a new
+  `adjustment` entry that says why.
+- **A balance is a sum** of entries: allocations and rollovers add, spend subtracts, adjustments
+  go either way.
+- **Every spend entry records which provider and which account paid.** Paid with a department
+  account = **billable** to the professor; with the professor's own = **observed** only.
+- Entries are grouped by month (`YYYY-MM`).
 
-### D9. Team vs user budgets (Proposed, Person 2 to confirm)
-A **user budget is a sub-limit inside the team budget**, not extra money:
-- Team remaining = team allocations + rollovers + adjustments (scope `group`) + all spend
-  in the group (`group_id` = team).
-- User remaining (if the user has a policy) = user allocations (scope `user`, same
-  `group_id`) + that user's spend in that group.
-- A user can spend while **both** are positive. A user with no user policy is limited only
-  by the team.
-Spend is recorded at user scope with `group_id` set, so both sums come from the same rows.
-Affects: Person 2 (ledger functions), Person 3 (dashboards).
+### D9. A student's own budget is a limit inside the team's, not extra money
+A student may spend while **both** his team and his own limit (if he has one) have money left.
+Without an own limit, only the team's budget applies. His spend counts against both.
 
 ---
 
 ## Access and security
 
-### D10. Login (Agreed)
-- Supabase Auth, email + password. **Public sign-up is off.** A user must already exist
-  in `users` (added by a professor or admin, or the seed); the first login links the
-  Supabase account by email.
-- The frontend uses supabase-js **only for login**. Supabase's Data API is disabled; all
-  data goes through our backend with `Authorization: Bearer <access token>`.
-- After login the frontend calls `GET /me` and picks the layout from `role`
-  (`department_admin`, `professor`, `user`); `roles` lists every role held (see D21).
+### D10. Signing in
+- Email and password through Supabase. **Public sign-up is off:** a person can only sign in after
+  being added (a professor adds students, the department adds professors, the platform admin adds
+  a department's admin), and the invite email lets him set a password.
+- The browser uses Supabase **only to sign in**. Every piece of data comes from our backend, which
+  checks the sign-in token on every request. Supabase's own data API is off.
+- After signing in, the page asks the backend who the person is and shows the dashboard for his
+  role.
 
-### D11. Authorization (Agreed)
-- One shared layer: every endpoint takes `scope: ScopeDep` and uses its queries
-  (`scope.groups()`, `scope.ledger_entries()`, ...) or checks (`scope.require_group(id)`).
-  No endpoint writes its own permission logic.
-- Outside your scope → **404**, not 403, so ids of other professors' objects don't leak.
-- The department **observes and bills**; only the owning professor **manages** a group
-  (`scope.require_manage_group(id)` → 403 for the department). See D21.
-- A user sees his own rows and his teams' totals, not teammates' individual rows.
+### D11. Who may see and change what
+- One shared permission layer: every endpoint asks it what the caller may see and do. No endpoint
+  writes its own permission rules.
+- Anything outside your scope answers **404, not 403**, so the ids of other professors' teams,
+  keys and pods don't leak.
+- The department **observes and bills**; only a team's own professor **manages** it (D21).
+- A student sees his own spend and his teams' totals, not each teammate's spend.
 
-### D21. Only professors approve access and issue keys; roles can combine (Agreed, 2026-11-11)
-- Approving or rejecting access, issuing, limiting or revoking OpenRouter keys, stopping or
-  starting pods in a group, setting group and user budgets, and suspending members are
-  done **only by the group's own professor (Sub-admin)**.
-- **Approved students launch their own pods** (as the design says). Approving a student's
-  RunPod access is what enables it; the launch endpoint checks that the student has
-  approved RunPod access in that group and passes the pre-launch budget check. It does
-  **not** use the professor-only check. A student can also stop his own pods.
-- The **department admin cannot do any of these**. The department adds and removes
-  professors, owns and grants credentials, sets professor ceilings or tracking only,
-  observes and bills.
-- A person can hold **both roles**. A department admin who is also given the professor
-  role manages **his own groups** like any professor, and still only observes the others.
-- In code: `CurrentUser.roles` holds every role (`role` is the primary one, for the default
-  dashboard); every approve, issue, limit, revoke, budget and suspend endpoint, and the
-  professor's stop/start of any pod in his group, calls `scope.require_manage_group(group_id)`,
-  which passes only for the owning professor. `GET /me` returns `role` and `roles`;
-  the frontend offers a view switch when `roles` has more than one entry.
-Affects: Person 1 (A5, B4: student launch vs professor stop/start), Person 3 (B3 key
-issuing goes through the same check; role switch in the layout; no approve or issue
-buttons in the department views).
+### D21. Only the team's professor approves and issues; a person can hold two roles
+- Approving access, issuing, limiting or revoking keys, stopping or starting pods, setting team and
+  student budgets, and suspending members are done **only by the team's own professor**.
+- **An approved student launches his own pods**, within the budget check (D16), and can stop them.
+- The **department admin can do none of these**. The department adds and removes professors, owns
+  and grants accounts, sets professor ceilings or tracking only, observes and bills.
+- A department admin who is also a professor manages **his own teams** like any professor and
+  still only observes the others. He switches between the two views.
 
-### D12. Audit (Agreed)
-Every approval, limit change, key issue or revocation, pod launch/stop/terminate, budget
-change and enforcement action calls `write_audit(...)` **before** `session.commit()`.
-Action names are `thing.verb` (`key.issue`, `pod.stop`, `budget.update`).
+### D12. Everything is recorded
+Every approval, limit change, key issued or revoked, pod launched, stopped or deleted, budget
+change and automatic enforcement writes an entry to the audit log, in the same transaction as the
+action, so the two are saved together or not at all. The audit log is append-only, like the ledger.
 
-### D13. Secrets (Agreed)
-Provider keys are Fernet-encrypted in the database and never returned by any API. Everyone
-uses the **same `FERNET_KEY`**, shared privately, never committed. Personal dev keys
-(e.g. `RUNPOD_API_KEY`) live only in each person's `.env`.
+### D13. Provider keys stay secret
+Provider keys are encrypted in the database and never returned by any endpoint. A student's
+OpenRouter key is shown to him once; only its fingerprint (hash) is stored.
 
 ---
 
 ## Providers
 
-### D14. RunPod: API v2 only (Agreed, deadline-driven)
-REST v1 retires on **2026-11-15**. All RunPod code uses `https://api.runpod.io/v2`.
-Response shapes and gotchas are in `docs/notes/runpod.md`; the mock adapter replays
-`docs/notes/runpod_samples/`.
+### D14. RunPod's current API only
+RunPod's older REST API was retired on Nov 15, 2026, so everything uses its current API (v2). What
+its responses look like is recorded in `docs/notes/runpod.md`.
 
-### D15. RunPod spend is estimated, then reconciled (Proposed)
-RunPod billing lags (nothing recorded a minute after a pod ended), so the design's
-"poll billing history per pod" can't drive enforcement. Each sync estimates pod spend as
-hourly `cost` × running time, plus volume storage for stopped pods, and writes `spend`
-entries. When RunPod's billing records arrive, the difference is written as an
-`adjustment`. Affects: Person 2 (sync, watchdog), Person 1 (B4).
+### D15. RunPod spend is estimated, then corrected
+RunPod's billing arrives late (a pod's cost can appear hours after it ran), so it can't be used
+to stop a pod in time. Each sync estimates a pod's spend from its hourly price and running
+time, plus the disk of stopped pods. When RunPod's billing arrives, the difference is written as an
+adjustment.
 
-### D16. RunPod cloud and GPU choice (Proposed)
-At launch the user picks a GPU from the live catalog, showing price and availability for
-both **Secure** and **Community** cloud (community is cheaper but less reliable; secure was
-often unavailable below $0.50/h). The pre-launch check refuses a launch the team budget
-can't cover for at least **1 hour** (RunPod's own minimum credit to start a pod; 2 hours
-would block mid-range GPUs on the ~$2 evaluation budgets), or a GPU with availability
-`NONE`. Affects: Person 1
-(B4), Person 3 (launch screen).
+### D16. Launching a pod: the GPU, and what the team must be able to pay
+The student picks a GPU from RunPod's live catalog, with price and availability for both its
+**Secure** and **Community** clouds (Community is cheaper, Secure is more reliable). A launch is
+refused if:
+- the team can't pay for at least **1 hour** of the pod (RunPod's own minimum to start one),
+  after setting aside 1 hour of the pods it already has running, which haven't been billed for the
+  coming hour yet; or
+- the GPU shows no availability; or
+- the last sync is more than 15 minutes old (D23).
 
-**Updated Dec 3 (two more rules in the pre-launch check).** (1) The pods the team already
-has running have not been billed for the coming hour yet (the sync records spend every 5
-minutes), so 1 hour of each of them (GPU + running storage) is set aside first: a second
-pod can't be paid for with money the first one is about to spend. The launch form's
-"affordable hours" uses the same rule. (2) One launch or start at a time per team: the check,
-the RunPod call and the commit run under a Postgres lock on the team, so two requests at the
-same moment can't both pass. Launches and starts are also refused while the last sync is more
-than 15 minutes old (D23). Affects: Person 1 (B4), Person 3 (launch screen).
+Only one launch or start at a time per team: the check, the call to RunPod and the save happen
+under a lock on the team, so two requests at the same moment can't both pass.
 
-### D17. Tagging pods (Proposed)
-Pods are named `cw-<group8>-<user8>` (first 8 characters of the ids). `issued_resources`
-is the source of truth for who owns a pod; RunPod's own `tags` field is untested.
+### D17. Pod names
+Pods (and keys) are named `cw-<team>-<user>` with the first 8 characters of each id. ComputeWise's
+own records, not RunPod's tags, say who owns a pod.
 
-### D22. Past 80%, a team's remaining budget is split between its OpenRouter keys (Proposed, Person 3)
-From 80% of the team budget, what is left is shared **equally** between the team's live
-OpenRouter keys (rounded down, so the keys together never add up to more than what is left).
-Each key's limit is its usage so far plus its share. Without this, one key could spend all
-that is left and the others would have nothing, or each key could be allowed the full
-remainder and together overshoot the budget. The share is recalculated at every sync, so a
-top-up or a stopped key changes it on the next run. Under 80% the limits work as before
-(each key may use what its user may still spend). RunPod pods are not affected (D3, D4).
-Affects: Person 2 (watchdog, `enforce_budgets`), Person 3 (`key_share` in `ledger.py`).
+### D22. Past 80%, what is left is shared between the team's keys
+From 80% of a team's budget, what is left is shared **equally** between the team's live OpenRouter
+keys (rounded down, so together they never exceed what is left). Without this, one key could spend
+everything left, or every key could be allowed the full remainder and together overshoot the
+budget. The shares are recalculated at every sync, so a top-up or a revoked key changes them at
+the next one. Pods are not affected (D3, D4).
 
-### D23. Sync health: no run in 15 minutes means the numbers are stale (Proposed, Person 3)
-Every finished sync run writes an audit entry `sync.run`. The sync is **stale** when there is
-none in the last 15 minutes, or none at all. Why 15: three missed 5-minute runs (D4). Then:
-the department and professor dashboards show a red banner saying that spend and budget
-figures may be out of date (the API returns `last_sync_run_at` and `sync_stale`), and pod
-launches and starts are refused (D16), because the watchdog that stops pods at the limit is
-the sync itself. Notifying the department when the sync stops is a separate item for Person 1
-(it needs a migration). Affects: Person 2 (`sync.py`), Person 1 (pod launches), Person 3 (banner).
+### D23. If the sync stops, the numbers are flagged as out of date
+Every finished sync is recorded. If none finished in the last **15 minutes** (three missed runs),
+the numbers are stale: the department and professor dashboards show a red banner saying spend and
+budgets may be out of date, and pod launches and starts are refused (D16), because the sync is also
+what stops pods at the limit.
+
+**Not done:** telling the department by message when the sync stops. Today it shows only as the
+banner on the dashboards.
 
 ---
 
-## Working together
+## Later decisions
 
-### D18. Database environments (Agreed)
-- One shared Supabase project (`computewise`, Frankfurt) with the seed data. Nobody runs
-  `scripts.seed --reset` on it without telling the others.
-- Each person has their own `computewise-test` project for `pytest` (`TEST_DATABASE_URL`);
-  tests wipe it. The tests refuse to run on the shared database.
+### D24. The review is a workflow; the chat is the agent
+The daily and weekly review decides with **rules in code** (forecast, idle pods, a key whose spend
+suddenly jumps, a team running out while another has plenty); the LLM only writes the warning and
+the reason, and every number it writes is checked. The **chat analyst** is the agent: it picks its
+own read-only tools to answer open questions. A person approves every proposal. Why, with the
+evidence: `docs/agent_vs_workflow.md`.
 
-### D19. Migrations: **Person 1 owns them** (Proposed)
-Person 1 owns `backend/app/models/` and every Alembic migration. Anyone who needs a schema
-change asks Person 1, who adds a **new** revision (never edits an existing one), runs
-`alembic upgrade head` on the shared database and tells the others to pull. One owner
-means Alembic never ends up with two competing heads.
+### D25. Every number the LLM writes is checked
+A warning, a reason or a weekly summary written by the LLM is shown only if every number in it
+appears in the facts it was given. Otherwise a template is used, or the weekly summary is left out.
+A wrong number is worse than none. The weekly summary covers **spending only**: proposals are
+listed beside it with their exact, current counts.
 
-### D20. Git (Agreed)
-We push to `main` directly. Changes to shared folders (`backend/app/models/`,
-`backend/app/core/`, `docs/contract/`) are announced in the group chat with what changed.
-Always `git pull` before `git push`.
+### D26. A weekly email every Monday, which anyone can turn off
+Each professor gets his teams' week and each department admin the department's: spend against the
+week before, warnings, proposals waiting for a decision, the summary, and questions to ask the chat
+analyst. Each person turns it off for himself, from his dashboard or the signed link in the email.
+A week with nothing to report sends nothing, and the same week is never sent twice.
+
+---
+
+## How the project is run
+
+### D18. A separate database for tests
+The deployed app uses one database. The tests run on a **separate, throwaway** one, which they wipe
+and refill; they refuse to run on the deployed one.
+
+### D19. The database changes only through new migrations
+Every change to the tables is a **new** migration, never an edit to an existing one, applied to the
+deployed database with `alembic upgrade head` and announced to the team, so every copy of the
+database goes through the same steps.
+
+### D20. One main branch, checked on every push
+Everyone pushes to `main` after pulling first. Changes to shared parts (the data model, the
+permission layer, the API contract) are announced to the team. Every push runs the tests (CI).
