@@ -68,6 +68,8 @@ async function send(method: string, path: string, body?: unknown): Promise<Respo
   const token = await getToken();
   return fetch(API_URL + path, {
     method,
+    // Always ask the API: a cached answer would show a team's old name, or old numbers, after a change.
+    cache: "no-store",
     headers: {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(body !== undefined ? { "Content-Type": "application/json" } : {}),

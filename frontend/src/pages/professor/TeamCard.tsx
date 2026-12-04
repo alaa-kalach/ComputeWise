@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MembersModal } from "./modals/MembersModal";
 import { BudgetMeter, BudgetTag, Button, Monogram, Notice, Tag } from "../../components/ui";
 import type { Group, GroupBudget, Money } from "../../lib/api/types";
@@ -12,7 +12,7 @@ import { RowMenu } from "./RowMenu";
 /** One team: what it has left (the big number), the meter, models vs GPU pods, and the
  *  actions. Top up and Members are buttons; the rarer ones are in the "⋯" menu. */
 export function TeamCard({
-  group,
+  group: loaded,
   budget,
   unallocated,
   onChange,
@@ -23,6 +23,12 @@ export function TeamCard({
   onChange: () => Promise<void>;
 }) {
   const [open, setOpen] = useState<"topup" | "edit" | "members" | "correct" | "rename" | null>(null);
+  // The new name shows as soon as the rename succeeds, without waiting for the dashboard's reload.
+  const [renamed, setRenamed] = useState<Group | null>(null);
+  useEffect(() => {
+    if (renamed && renamed.name === loaded.name) setRenamed(null); // the reload caught up
+  }, [renamed, loaded.name]);
+  const group = renamed && renamed.id === loaded.id ? { ...loaded, name: renamed.name } : loaded;
   const done = async () => {
     setOpen(null);
     await onChange();
@@ -101,7 +107,11 @@ export function TeamCard({
         onClose={() => setOpen(null)} onChange={onChange} />
       <CorrectionModal open={open === "correct"} group={group} unallocated={unallocated}
         onClose={() => setOpen(null)} onDone={done} />
-      <TeamNameModal open={open === "rename"} group={group} onClose={() => setOpen(null)} onDone={done} />
+      <TeamNameModal open={open === "rename"} group={group} onClose={() => setOpen(null)}
+        onDone={async (team) => {
+          setRenamed(team);
+          await done();
+        }} />
     </article>
   );
 }
