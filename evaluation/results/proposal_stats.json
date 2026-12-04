@@ -1,0 +1,35 @@
+{
+ "total": 3,
+ "decided": 1,
+ "waiting": 2,
+ "approval_rate": 1.0,
+ "kinds": [
+  {
+   "kind": "propose_key_disable",
+   "label": "Disable a key",
+   "total": 1,
+   "approved": 0,
+   "rejected": 0,
+   "failed": 0,
+   "pending": 1,
+   "decided": 0,
+   "approval_rate": null,
+   "median_hours_to_decide": null
+  },
+  {
+   "kind": "escalate_to_department",
+   "label": "Raised to the department",
+   "total": 2,
+   "approved": 1,
+   "rejected": 0,
+   "failed": 0,
+   "pending": 1,
+   "decided": 1,
+   "approval_rate": 1.0,
+   "median_hours_to_decide": 0.1
+  }
+ ],
+ "recent_rejections": [],
+ "days": null,
+ "exported_at": "2026-12-04 18:24 UTC"
+}

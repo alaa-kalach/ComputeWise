@@ -66,4 +66,9 @@ Every text the model wrote, scored by each judge (mean, 1-5):
 
 ## 4. How the review's proposals were received (live app)
 
-Not exported yet: from backend/, run `python -m scripts.export_proposal_stats` against the live database.
+Exported 2026-12-04 18:24 UTC: 1 of 3 proposals decided, 100.0% approved, 2 waiting. Approved includes approvals whose action then failed to run: the person still said yes.
+
+| Proposal | Approved | Rejected | Waiting | Approval rate | Median hours to decide |
+|---|---|---|---|---|---|
+| Disable a key | 0 | 0 | 1 | n/a | n/a |
+| Raised to the department | 1 | 0 | 1 | 100.0% | 0.1 |

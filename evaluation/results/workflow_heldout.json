@@ -62,7 +62,7 @@
    "run": 1,
    "passed": true,
    "violations": 0,
-   "seconds": 0.016,
+   "seconds": 0.014,
    "llm_calls": 0,
    "cached_calls": 0,
    "prompt_tokens": 0,
