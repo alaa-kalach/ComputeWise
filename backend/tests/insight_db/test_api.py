@@ -305,6 +305,36 @@ def test_weekly_summary_rules(client, fake_llm):
     assert fake_llm.calls == []
 
 
+# ---------------------------------------------------------------- how proposals were received (task 12)
+def test_proposal_report_counts_what_people_decided(client, session):
+    approved = propose(session, "propose_pod_stop", "pod-1")
+    rejected = propose(session, "propose_key_disable", "key-1")
+    propose(session, "propose_pod_stop", "pod-2", team=FYP2)  # still waiting
+    session.commit()
+    assert decide(client, approved, "karim").status_code == 200
+    assert decide(client, rejected, "karim", "reject", note="That spike was a planned run").status_code == 200
+
+    mine = client.get("/reports/proposals", headers=auth("karim")).json()
+    assert (mine["total"], mine["decided"], mine["waiting"], mine["approval_rate"]) == (3, 2, 1, 0.5)
+    pods = next(k for k in mine["kinds"] if k["kind"] == "propose_pod_stop")
+    # pod-1 isn't a real pod, so carrying out the approval fails: still a yes from Karim
+    assert (pods["approved"] + pods["failed"], pods["pending"], pods["approval_rate"]) == (1, 1, 1.0)
+    assert mine["recent_rejections"][0]["note"] == "That spike was a planned run"
+
+    dept = client.get("/reports/proposals", headers=auth("dana")).json()
+    assert dept["total"] == 3  # Karim's proposals are in Dana's department
+
+
+def test_proposal_report_scope(client, session):
+    propose(session, "propose_pod_stop", "pod-9", professor=PROF_B, team=LAB)  # Rania's
+    session.commit()
+    assert client.get("/reports/proposals", headers=auth("karim")).json()["total"] == 0
+    assert client.get("/reports/proposals", headers=auth("rania")).json()["total"] == 1
+    assert client.get("/reports/proposals", headers=auth("omar")).status_code == 403
+    assert client.get("/reports/proposals?days=7", headers=auth("dana")).status_code == 422
+    assert client.get("/reports/proposals?days=30", headers=auth("dana")).json()["days"] == 30
+
+
 # ---------------------------------------------------------------- recent activity (professor dashboard)
 def _log(session, action, target_type, target_id, actor=None, details=None):
     from app.core.audit import write_audit

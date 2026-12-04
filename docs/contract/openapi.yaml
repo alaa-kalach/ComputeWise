@@ -860,6 +860,60 @@ paths:
         "403": {$ref: "#/components/responses/NotAllowed"}
         "422": {description: week_start is not a Monday}
 
+  /reports/proposals:
+    get:
+      tags: [reports]
+      summary: How the review's proposals were received (task 12)
+      description: |
+        A live quality signal for the review: per kind of proposal, how many were approved,
+        rejected, failed (approved, but carrying it out failed) or are waiting, the approval
+        rate ((approved + failed) / decided), the median hours to decide, and the latest
+        rejection notes. A department admin sees his departments' proposals (to their professors
+        and to the department), a professor his own. Students get 403.
+      x-owner: person3
+      parameters:
+        - {name: days, in: query, required: false, description: "30 or 90; leave out for all time", schema: {type: integer, enum: [30, 90]}}
+      responses:
+        "200":
+          description: The report
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [total, decided, waiting, approval_rate, kinds, recent_rejections, days]
+                properties:
+                  total: {type: integer}
+                  decided: {type: integer}
+                  waiting: {type: integer}
+                  approval_rate: {type: [number, "null"]}
+                  days: {type: [integer, "null"]}
+                  kinds:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        kind: {type: string}
+                        label: {type: string}
+                        total: {type: integer}
+                        approved: {type: integer}
+                        rejected: {type: integer}
+                        failed: {type: integer}
+                        pending: {type: integer}
+                        decided: {type: integer}
+                        approval_rate: {type: [number, "null"]}
+                        median_hours_to_decide: {type: [number, "null"]}
+                  recent_rejections:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        kind: {type: string}
+                        label: {type: string}
+                        decided_at: {type: string, format: date-time}
+                        note: {type: string}
+        "403": {$ref: "#/components/responses/NotAllowed"}
+        "422": {description: "days is not 30 or 90"}
+
   /reports/billing:
     get:
       tags: [reports]

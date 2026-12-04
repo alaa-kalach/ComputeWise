@@ -264,6 +264,24 @@ def weekly_summary(scope: ScopeDep, week_start: Optional[date] = None) -> dict:
     return out
 
 
+@router.get("/reports/proposals")
+def proposals_report(scope: ScopeDep, days: Optional[int] = Query(None)) -> dict:
+    """How the review's proposals were received (task 12): per kind, how many were approved,
+    rejected, failed or are waiting, the approval rate, how long people take to decide, and the
+    latest rejection notes. A department admin sees his departments' proposals (to their
+    professors and to the department), a professor his own. days: 30 or 90; none = all time."""
+    from app.insight.proposal_stats import proposal_stats
+
+    if days not in (None, 30, 90):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "days must be 30, 90 or left out")
+    me = scope.me
+    if me.is_admin:
+        return proposal_stats(scope.session, department_ids=me.admin_department_ids, days=days)
+    if me.professor_id:
+        return proposal_stats(scope.session, professor_id=me.professor_id, days=days)
+    raise HTTPException(status.HTTP_403_FORBIDDEN, "only professors and department admins can see this report")
+
+
 @router.get("/reports/billing")
 def billing(scope: ScopeDep, period: str = Query(..., pattern=r"^\d{4}-\d{2}$"),
             format: str = Query("json", pattern="^(json|csv)$")):
