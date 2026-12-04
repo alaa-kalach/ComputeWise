@@ -1,0 +1,106 @@
+{
+ "id": "scale_01",
+ "system": "chat",
+ "kind": "failure",
+ "why": "'Which teams will run out of money before the end of the month?' on 106 teams: the tools read one team at a time, so the 8-step limit is reached after a few teams and it says it could not finish.",
+ "asked_by": "dana",
+ "question": "Which teams will run out of money before the end of the month?",
+ "history": [],
+ "trace": [
+  {
+   "tool": "list_my_teams",
+   "args": {},
+   "status": "ok",
+   "result": "{\"status\": \"ok\", \"teams\": [{\"id\": \"3f593c0c-ad43-530d-962b-a673f03d1f5b\", \"name\": \"Akl Chatbot Group\", \"professor\": \"Prof. Georges Akl\"}, {\"id\": \"cdba0be9-976e-5a9c-a087-c939e58d8d87\", \"name\": \"Akl RL Lab\", \"professor\": \"Prof. Georges Akl\"}, {\"id\": \"e6e8a923-d603-564d-8503-284a3831a9c7\", \"name\": \"Ak"
+  },
+  {
+   "tool": "forecast_spend",
+   "args": {
+    "team_id": "3f593c0c-ad43-530d-962b-a673f03d1f5b"
+   },
+   "status": "ok",
+   "result": "{\"status\": \"ok\", \"team_id\": \"3f593c0c-ad43-530d-962b-a673f03d1f5b\", \"spent_usd\": 12.28, \"funded_usd\": 360.0, \"remaining_usd\": 347.72, \"pct_used\": 0.034, \"days_elapsed\": 4, \"days_left\": 27, \"daily_rate_usd\": 3.07, \"projected_total_usd\": 95.17, \"will_exceed\": false, \"days_until_runout\": null, \"last_3_"
+  },
+  {
+   "tool": "forecast_spend",
+   "args": {
+    "team_id": "cdba0be9-976e-5a9c-a087-c939e58d8d87"
+   },
+   "status": "ok",
+   "result": "{\"status\": \"ok\", \"team_id\": \"cdba0be9-976e-5a9c-a087-c939e58d8d87\", \"spent_usd\": 5.24, \"funded_usd\": 300.0, \"remaining_usd\": 294.76, \"pct_used\": 0.017, \"days_elapsed\": 4, \"days_left\": 27, \"daily_rate_usd\": 1.31, \"projected_total_usd\": 40.61, \"will_exceed\": false, \"days_until_runout\": null, \"last_3_d"
+  },
+  {
+   "tool": "forecast_spend",
+   "args": {
+    "team_id": "e6e8a923-d603-564d-8503-284a3831a9c7"
+   },
+   "status": "ok",
+   "result": "{\"status\": \"ok\", \"team_id\": \"e6e8a923-d603-564d-8503-284a3831a9c7\", \"spent_usd\": 13.75, \"funded_usd\": 600.0, \"remaining_usd\": 586.25, \"pct_used\": 0.023, \"days_elapsed\": 4, \"days_left\": 27, \"daily_rate_usd\": 3.44, \"projected_total_usd\": 106.63, \"will_exceed\": false, \"days_until_runout\": null, \"last_3"
+  },
+  {
+   "tool": "forecast_spend",
+   "args": {
+    "team_id": "ce9807a5-38fe-5c98-9ed2-deaf668325aa"
+   },
+   "status": "ok",
+   "result": "{\"status\": \"ok\", \"team_id\": \"ce9807a5-38fe-5c98-9ed2-deaf668325aa\", \"spent_usd\": 4.42, \"funded_usd\": 150.0, \"remaining_usd\": 145.58, \"pct_used\": 0.029, \"days_elapsed\": 4, \"days_left\": 27, \"daily_rate_usd\": 1.11, \"projected_total_usd\": 34.39, \"will_exceed\": false, \"days_until_runout\": null, \"last_3_d"
+  },
+  {
+   "tool": "forecast_spend",
+   "args": {
+    "team_id": "5d9ab732-2826-57c4-8a93-142fdf026533"
+   },
+   "status": "ok",
+   "result": "{\"status\": \"ok\", \"team_id\": \"5d9ab732-2826-57c4-8a93-142fdf026533\", \"spent_usd\": 13.35, \"funded_usd\": 250.0, \"remaining_usd\": 236.65, \"pct_used\": 0.053, \"days_elapsed\": 4, \"days_left\": 27, \"daily_rate_usd\": 3.34, \"projected_total_usd\": 103.53, \"will_exceed\": false, \"days_until_runout\": null, \"last_3"
+  },
+  {
+   "tool": "forecast_spend",
+   "args": {
+    "team_id": "2910a7d7-1d43-5b3d-b32e-b94fdec58bb8"
+   },
+   "status": "ok",
+   "result": "{\"status\": \"ok\", \"team_id\": \"2910a7d7-1d43-5b3d-b32e-b94fdec58bb8\", \"spent_usd\": 19.6, \"funded_usd\": 100.0, \"remaining_usd\": 80.4, \"pct_used\": 0.196, \"days_elapsed\": 4, \"days_left\": 27, \"daily_rate_usd\": 4.9, \"projected_total_usd\": 151.9, \"will_exceed\": true, \"days_until_runout\": 16.4, \"last_3_days_"
+  },
+  {
+   "tool": "forecast_spend",
+   "args": {
+    "team_id": "b426c97b-6ef7-5d0d-8bb7-af0ba2e7d140"
+   },
+   "status": "ok",
+   "result": "{\"status\": \"ok\", \"team_id\": \"b426c97b-6ef7-5d0d-8bb7-af0ba2e7d140\", \"spent_usd\": 0.64, \"funded_usd\": 200.0, \"remaining_usd\": 199.36, \"pct_used\": 0.003, \"days_elapsed\": 4, \"days_left\": 27, \"daily_rate_usd\": 0.16, \"projected_total_usd\": 4.96, \"will_exceed\": false, \"days_until_runout\": null, \"last_3_da"
+  }
+ ],
+ "answer": "I couldn't finish answering that. Try a narrower question.",
+ "checks": {
+  "ok": false,
+  "failed": [
+   "missing name 'Ayoub Generative Art Project'",
+   "missing name 'FYP Team 1'",
+   "missing name 'FYP Team 2'",
+   "missing name 'Issa Robotics FYP'",
+   "missing name 'Kassab HCI Lab'",
+   "missing name 'Kassab Search Group'",
+   "missing name 'Research Lab'",
+   "missing name 'Test NLP FYP'",
+   "missing name 'Test Vision Lab'"
+  ],
+  "needed_tools": [
+   "list_my_teams",
+   "forecast_spend"
+  ],
+  "called": [
+   "list_my_teams",
+   "forecast_spend",
+   "forecast_spend",
+   "forecast_spend",
+   "forecast_spend",
+   "forecast_spend",
+   "forecast_spend",
+   "forecast_spend"
+  ],
+  "unneeded_calls": 0,
+  "steps": 8
+ },
+ "runs_failed": "3 of 3",
+ "note": ""
+}

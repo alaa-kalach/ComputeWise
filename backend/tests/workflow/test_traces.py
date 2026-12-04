@@ -63,3 +63,19 @@ def test_an_early_chat_failure_is_shown_with_its_answer_only(tmp_path):
     assert [t["id"] for t in chat] == ["chat_04"] and chat[0]["kind"] == "failure"
     md = (tmp_path / "out" / "chat" / "chat_04.md").read_text()
     assert "FAILED" in md and "$50.00 remaining" in md and "only the answer" in md
+
+
+def test_scale_chat_failures_are_traces_from_the_scale_results(tmp_path):
+    scale = tmp_path / "chat_chat_scale.json"
+    row = {"id": "scale_01", "ok": False, "failed": ["missing name 'FYP Team 2'"], "called": ["list_my_teams", "forecast_spend"],
+           "unneeded": 0, "steps": 8, "answer": "I couldn't finish answering that. Try a narrower question.",
+           "trace": [{"tool": "list_my_teams", "args": {}, "status": "ok", "result": "{}"}]}
+    scale.write_text(json.dumps({"rows": [row, {**row, "run": 2}, {**row, "run": 3}]}))
+    saved = save_traces.write_all(tmp_path / "out", results_file=tmp_path / "none.json",
+                                  early_file=tmp_path / "none.json", scale_file=scale)
+    chat = [t for t in saved if t["system"] == "chat"]
+    assert [t["id"] for t in chat] == ["scale_01"] and chat[0]["kind"] == "failure"
+    assert chat[0]["runs_failed"] == "3 of 3" and chat[0]["asked_by"] == "dana"
+    md = (tmp_path / "out" / "chat" / "scale_01.md").read_text()
+    assert "FAILED" in md and "couldn't finish" in md
+

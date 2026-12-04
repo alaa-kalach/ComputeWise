@@ -146,7 +146,8 @@ def _pairs(expected) -> str:
 
 
 # ------------------------------------------------------------------------------ chat
-def chat_traces(results_file: Path, wanted: list[tuple[str, str, str]], *, early: bool = False) -> list[dict]:
+def chat_traces(results_file: Path, wanted: list[tuple[str, str, str]], *, early: bool = False,
+                questions_file: str = "evaluation/chat/questions.json") -> list[dict]:
     """Chat rows from the saved evaluation results: (question id, kind, why). Run 1 of each.
 
     early=True reads a run from before the tool-by-tool record was kept: only the answer exists, and
@@ -154,7 +155,7 @@ def chat_traces(results_file: Path, wanted: list[tuple[str, str, str]], *, early
     if not results_file.exists():
         return []
     data = json.loads(results_file.read_text())
-    questions = {q["id"]: q for q in json.loads((ROOT / "evaluation/chat/questions.json").read_text())["questions"]}
+    questions = {q["id"]: q for q in json.loads((ROOT / questions_file).read_text())["questions"]}
     out = []
     for qid, kind, why in wanted:
         rows = [r for r in data["rows"] if r["id"] == qid and (early or r.get("trace") is not None)]
@@ -189,6 +190,15 @@ EARLY_CHAT_TRACES = [
 ]
 
 
+# From the scale test (106 teams, evaluation/results/chat_chat_scale.json): two real failures of the chat.
+SCALE_CHAT_TRACES = [
+    ("scale_01", "failure", "'Which teams will run out of money before the end of the month?' on 106 teams: the tools read one team at a time, "
+                            "so the 8-step limit is reached after a few teams and it says it could not finish."),
+    ("scale_08", "failure", "Prof. Test asks which of his 4 teams need a top-up: it read what is left today and said none, without using the "
+                            "forecast; two of them will run out before the end of the month."),
+]
+
+
 def chat_markdown(t: dict) -> str:
     c = t["checks"]
     out = [f"# {t['id']} ({t['kind']}, chat)", "", f"**Why this trace:** {t['why']}", "",
@@ -207,7 +217,8 @@ def chat_markdown(t: dict) -> str:
 
 # ------------------------------------------------------------------------------ main
 def write_all(out: Path = OUT, results_file: Path = ROOT / "evaluation/results/chat_chat.json",
-              early_file: Path = ROOT / "evaluation/results/chat_chat_before_prompt_fix.json") -> list[dict]:
+              early_file: Path = ROOT / "evaluation/results/chat_chat_before_prompt_fix.json",
+              scale_file: Path | None = None) -> list[dict]:
     by_id = {s["id"]: s for s in load_all(split="tune")}
     saved = []
     (out / "workflow").mkdir(parents=True, exist_ok=True)
@@ -222,6 +233,8 @@ def write_all(out: Path = OUT, results_file: Path = ROOT / "evaluation/results/c
         (out / "workflow" / f"{name}.md").write_text(workflow_markdown(t))
         saved.append(t)
     chats = chat_traces(results_file, CHAT_TRACES) + chat_traces(early_file, EARLY_CHAT_TRACES, early=True)
+    if scale_file is not None:
+        chats += chat_traces(scale_file, SCALE_CHAT_TRACES, questions_file="evaluation/chat/questions_scale.json")
     if chats:
         (out / "chat").mkdir(parents=True, exist_ok=True)
     for t in chats:
@@ -246,13 +259,14 @@ def index(traces: list[dict]) -> str:
             "- **synthetic**: a tune scenario with one field changed, to show a case that no tune scenario has.\n"
             "- **failure**: the system got it wrong. The workflow has none on the tune scenarios (32 of 32); the "
             "rule script's failures are shown in each workflow trace under 'For comparison'. The chat has one real "
-            "failure that the evaluation found and we fixed (`chat_04`).\n\n"
+            "failure that the evaluation found and we fixed (`chat_04`), and two from the scale test that we did "
+            "not fix (`scale_01`, `scale_08`: 106 teams, `evaluation/results/chat_chat_scale.json`).\n\n"
             "| Trace | System | Kind | Result | What it shows |\n|---|---|---|---|---|\n" + "\n".join(rows) + "\n")
 
 
 def main() -> None:
     argparse.ArgumentParser(description=__doc__.splitlines()[0]).parse_args()
-    saved = write_all()
+    saved = write_all(scale_file=ROOT / "evaluation/results/chat_chat_scale.json")
     print(f"saved {len(saved)} traces to {OUT}")
 
 
