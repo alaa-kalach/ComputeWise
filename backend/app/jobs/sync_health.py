@@ -32,3 +32,16 @@ def last_sync_run_at(session: Session) -> datetime | None:
 def sync_is_stale(last_run: datetime | None, now: datetime | None = None) -> bool:
     """True when no run finished in the last 15 minutes (or none ever did)."""
     return last_run is None or (now or utcnow()) - last_run > SYNC_STALE_AFTER
+
+
+def stale_sync_problem(session: Session, now: datetime | None = None) -> str | None:
+    """None when the data is fresh; otherwise one sentence saying why the workflow must decide nothing.
+
+    The workflow reads spend that the sync writes. If the sync has not finished a run in 15 minutes
+    (or never has), the numbers may be old, so no warning or proposal is made from them."""
+    last = last_sync_run_at(session)
+    if not sync_is_stale(last, now):
+        return None
+    if last is None:
+        return "stale data: no sync run has ever finished"
+    return "stale data: the last sync run finished more than 15 minutes ago"

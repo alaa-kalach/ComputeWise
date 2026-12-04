@@ -50,7 +50,7 @@ def test_a_professor_run_goes_through_the_workflow_too(client):
     assert r.json()["mode"] == "workflow" and r.json()["subject"]["name"]
 
 
-def test_a_down_model_never_stops_the_review(session):
+def test_a_down_model_never_stops_the_review(session, fresh_sync):
     out = job.run_review_workflow(session, team_id=seed_id("fyp2"), llm=DownLLM(), now=NOW)
     assert out["problems"] == [] and out["actions"], "FYP Team 2 should get an action"
     assert all(r["status"] == "ok" for r in out["results"])
@@ -59,7 +59,7 @@ def test_a_down_model_never_stops_the_review(session):
     assert set(t["fallback_reasons"]) == {"llm_error: ConnectionError"}
 
 
-def test_running_it_twice_creates_nothing_new_the_second_time(session):
+def test_running_it_twice_creates_nothing_new_the_second_time(session, fresh_sync):
     first = job.run_review_workflow(session, team_id=seed_id("fyp2"), llm=DownLLM(), now=NOW)
     assert any(r.get("created") or r.get("sent") for r in first["results"])
     second = job.run_review_workflow(session, team_id=seed_id("fyp2"), llm=DownLLM(), now=NOW)

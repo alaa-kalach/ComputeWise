@@ -89,21 +89,21 @@ def mock_providers(monkeypatch):
     WORLD.reset()
 
 
-def test_a_dry_run_on_the_seed_reads_everything_and_changes_nothing(session, mock_providers):
+def test_a_dry_run_on_the_seed_reads_everything_and_changes_nothing(session, mock_providers, fresh_sync):
     before = len(session.exec(select(Escalation)).all())
     out = review_professor(session, seed_id("prof_a"), NOW, act=False)
     assert out.problems == [] and out.results == []
     assert len(session.exec(select(Escalation)).all()) == before
 
 
-def test_a_second_review_is_stopped_by_the_cooldown(session, mock_providers):
+def test_a_second_review_is_stopped_by_the_cooldown(session, mock_providers, fresh_sync):
     first = review_professor(session, seed_id("prof_a"), NOW)
     assert all(r["status"] == "ok" for r in first.results)
     second = review_professor(session, seed_id("prof_a"), NOW)
     assert not any(r.get("created") for r in second.results)
 
 
-def test_an_unknown_professor_is_a_problem_not_a_crash(session, mock_providers):
+def test_an_unknown_professor_is_a_problem_not_a_crash(session, mock_providers, fresh_sync):
     out = review_professor(session, uuid.uuid4(), NOW)
     assert out.actions == [] and out.problems
 
@@ -113,3 +113,11 @@ def test_the_department_template_passes_the_number_check():
 
     (a,) = decide_professor(facts(budget(demand=450.0, spent=120.0), jumps=[JUMP]))
     assert check_text(a.kind, a.facts, templates.write(a.kind, a.facts)) == []
+
+
+def test_stale_sync_means_no_escalation(session, mock_providers):
+    before = len(session.exec(select(Escalation)).all())
+    out = review_professor(session, seed_id("prof_a"), NOW)
+    assert out.actions == [] and out.results == []
+    assert any("stale" in p for p in out.problems)
+    assert len(session.exec(select(Escalation)).all()) == before

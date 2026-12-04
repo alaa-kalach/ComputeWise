@@ -24,6 +24,7 @@ from typing import Callable
 
 from sqlmodel import Session
 
+from app.jobs.sync_health import stale_sync_problem
 from app.models import Group
 from app.workflow import templates
 from app.workflow.budget_move import BudgetMove, TeamPosition, choose_budget_move, team_positions
@@ -71,6 +72,9 @@ def gather_team_facts(session: Session, team_id: uuid.UUID, now: datetime | None
         "anomalies": tool_detect_spend_anomalies(session, tid, now=now),
     }
     problems = [f"{name}: {r.get('detail', 'failed')}" for name, r in reads.items() if r.get("status") != "ok"]
+    stale = stale_sync_problem(session, now)  # old numbers must not lead to a warning or a proposal
+    if stale:
+        problems.append(stale)
 
     positions = {p.team_id: p for p in team_positions(session, group.professor_id, now)}
     move = choose_budget_move(list(positions.values()))

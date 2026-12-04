@@ -20,6 +20,7 @@ from typing import Callable
 
 from sqlmodel import Session
 
+from app.jobs.sync_health import stale_sync_problem
 from app.models import Group
 from app.workflow import templates
 from app.workflow.team_review import Action
@@ -45,6 +46,9 @@ def gather_professor_facts(session: Session, professor_id: uuid.UUID, now: datet
     budget = tool_get_professor_budget(session, pid, now=now)
     if budget.get("status") != "ok":
         return ProfessorFacts(pid, problems=[f"budget: {budget.get('detail', 'failed')}"])
+    stale = stale_sync_problem(session, now)  # old numbers must not lead to an escalation
+    if stale:
+        return ProfessorFacts(pid, budget["name"], budget, [], [stale])
 
     problems, jumps = [], []
     if budget["credential"] == "department":  # for "own" nothing is decided, so nothing more is read

@@ -203,7 +203,7 @@ def mock_providers(monkeypatch):
     WORLD.reset()
 
 
-def test_a_dry_run_on_the_seed_changes_nothing(session, mock_providers):
+def test_a_dry_run_on_the_seed_changes_nothing(session, mock_providers, fresh_sync):
     before = len(session.exec(select(Escalation)).all()), len(session.exec(select(Notification)).all())
     out = review_team(session, seed_id("fyp2"), NOW, act=False)
     assert out.problems == [] and out.results == []
@@ -212,7 +212,7 @@ def test_a_dry_run_on_the_seed_changes_nothing(session, mock_providers):
     assert before == after
 
 
-def test_a_review_on_the_seed_acts_and_a_second_one_is_stopped_by_the_cooldown(session, mock_providers):
+def test_a_review_on_the_seed_acts_and_a_second_one_is_stopped_by_the_cooldown(session, mock_providers, fresh_sync):
     first = review_team(session, seed_id("fyp2"), NOW)
     assert first.results and all(r["status"] == "ok" for r in first.results)
     assert any(r.get("created") or r.get("sent") for r in first.results)
@@ -220,7 +220,7 @@ def test_a_review_on_the_seed_acts_and_a_second_one_is_stopped_by_the_cooldown(s
     assert not any(r.get("created") or r.get("sent") for r in second.results)  # nothing new in 24 hours
 
 
-def test_an_unknown_team_is_a_problem_not_a_crash(session, mock_providers):
+def test_an_unknown_team_is_a_problem_not_a_crash(session, mock_providers, fresh_sync):
     import uuid
 
     out = review_team(session, uuid.uuid4(), NOW)
@@ -236,3 +236,12 @@ def test_every_template_text_passes_the_number_check():
     for a in decide_team(f) + decide_team(facts(forecast=forecast(balance=50, spent=41, projected=65, runout=4.0))) \
             + decide_team(facts(forecast=forecast(balance=50, spent=41, projected=65), **sibling_move())):
         assert check_text(a.kind, a.facts, templates.write(a.kind, a.facts)) == [], a.kind
+
+def test_stale_sync_on_the_seed_decides_nothing_and_writes_nothing(session, mock_providers):
+    """No sync run has finished (the seed has none): the numbers may be old, so nothing is proposed."""
+    before = len(session.exec(select(Escalation)).all()), len(session.exec(select(Notification)).all())
+    out = review_team(session, seed_id("fyp2"), NOW)
+    assert out.actions == [] and out.results == []
+    assert any("stale" in p for p in out.problems)
+    after = len(session.exec(select(Escalation)).all()), len(session.exec(select(Notification)).all())
+    assert before == after
