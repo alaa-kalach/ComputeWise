@@ -5,6 +5,29 @@ Departments observe and bill, professors assign budgets and approve access, and 
 keys or GPU pods within their team's budget. Hard limits are plain code; a review workflow
 proposes actions a person approves; a read-only chat analyst (the agent) answers questions.
 
+## Live app
+
+| | Address |
+|---|---|
+| The app | **https://compute-wise-front.vercel.app** |
+| The API (interactive docs at `/docs`) | https://compute-wise.vercel.app |
+
+Public sign-up is off: an account is made by inviting someone (see "First people" under
+[Deploy](#3-deploy)). To look around without an account, run the frontend on mock data
+([section 1](#1-try-it-in-two-minutes-no-backend-no-accounts)).
+
+## What it does
+
+| Role | Can |
+|---|---|
+| **Student** | Request access to a team; get an OpenRouter key (shown once) or launch a GPU pod; see what he and his team have left |
+| **Professor** | Make teams and add students; set each team's monthly budget (and a student's own limit inside it); approve access; revoke keys, stop pods, top up a team; decide the review's proposals; get a weekly email |
+| **Department admin** | Add professors and give each a ceiling or track only; add the department's provider accounts; see spend per professor, billable vs paid by the professor; download the monthly billing report; get a weekly email. Approves and issues nothing |
+| **Platform admin** | Enroll a department and invite its first admin. Sees no department's data |
+
+Professors and department admins can also ask the chat analyst questions about what they are
+allowed to see.
+
 Start here:
 
 | To understand | Read |
@@ -24,6 +47,42 @@ React + Vite (frontend) · FastAPI (backend) · Supabase: Postgres, Auth, pg_cro
 (both apps) · OpenAI gpt-4o-mini (text and chat) · Brevo SMTP (email) · Fernet encryption for
 provider secrets.
 
+## How it works
+
+**Money is a ledger.** Every budget, rollover, top-up and spend is a row in an append-only
+ledger; a balance is a sum. Nothing is ever edited, and every action is in the audit log.
+
+**Spend is read every 5 minutes.** The sync reads each key's usage from OpenRouter and estimates
+each pod's cost from its hourly price (RunPod's billing arrives late; the difference is corrected
+later). Then plain code enforces the limits, without asking anyone:
+
+| When a team (or a student's own limit) reaches | What happens |
+|---|---|
+| 80% | The team is warned; what is left is split between its live keys |
+| Less than 5 minutes of its pods left | Its pods are stopped |
+| 100% | Its keys are capped; it stays closed until a top-up or the next month |
+| A pod launch it can't pay 1 hour of | The launch is refused |
+
+On the 1st of the month, what a team didn't spend carries over, up to a cap (default: one month's
+budget). If the last sync is more than 15 minutes old, pod launches and the review wait for it.
+
+**The review proposes, a person decides.** Every day each team, and every Monday each professor,
+is reviewed by a workflow: rules in code (forecast, idle pods, a key whose spend suddenly jumps, a
+team running out while another has plenty) decide whether to warn or what to propose. The LLM only
+writes the warning and the four-line reason, and every number it writes is checked against the
+facts; if one is wrong, a template is used instead. Proposals (stop a pod, disable a key, move
+budget, raise to the department) wait for the professor or the department to approve or reject,
+with the evidence on the card.
+
+**The agent answers questions.** The chat analyst picks its own read-only tools to answer open
+questions ("which team will run out first?"). It sees only what the person asking may see, and it
+cannot change anything.
+
+**Every Monday, an email.** Each professor gets his teams' week and each department admin the
+department's: spend against the week before, warnings, proposals waiting for a decision, and a short
+summary written by the LLM (spending only, numbers checked). Anyone can turn it off from the
+dashboard or the link in the email.
+
 ## 1. Try it in two minutes (no backend, no accounts)
 
 The frontend can answer every call from built-in mock data, a copy of the seed:
@@ -34,7 +93,18 @@ npm ci
 npm run dev        # http://localhost:5173, then pick a person to sign in as
 ```
 
-`VITE_USE_MOCKS` is `true` when unset, so this needs no `.env`.
+`VITE_USE_MOCKS` is `true` when unset, so this needs no `.env`. The people you can sign in as
+are the seed's ([backend/scripts/seed.py](backend/scripts/seed.py)):
+
+| Sign in as | To see |
+|---|---|
+| Dana Haddad | The department: professors, accounts, billing, the weekly report |
+| Prof. Karim Nassar | A professor with a $400 ceiling: FYP Team 1 ($50, with last month's rollover) and FYP Team 2 (past 80%) |
+| Prof. Rania Khoury | A professor tracked only, using his own OpenRouter account |
+| Sara Mansour | A student in two professors' teams, with a separate budget in each |
+| Omar Itani · Lina Saleh · Jad Fares | A student with a running pod · in a team almost out · with a request waiting |
+| Nadim Saleh | The platform admin |
+| Dana Haddad (admin and professor) | The view switch for someone with two roles |
 
 ## 2. Run it locally, for real
 
@@ -87,6 +157,9 @@ The deployed app runs on two Vercel projects and one Supabase project.
    the sync (every 5 minutes), the monthly rollover, the daily and weekly reviews and the Monday
    emails.
 
+Ours run at https://compute-wise-front.vercel.app (frontend) and https://compute-wise.vercel.app
+(backend); use your own addresses in place of these below.
+
 **Vercel, backend** (root `backend/`, served by `api/index.py`): set `DATABASE_URL`, `FERNET_KEY`,
 `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `APP_URL`, `CORS_ORIGINS`, `JOB_SECRET`,
 `OPENAI_API_KEY`, `ADAPTER_MODE`, and the `SMTP_*` / `EMAIL_*` settings.
@@ -135,7 +208,22 @@ run again every time; the LLM results are read from their saved runs. Add `--wit
 those again too (needs `OPENAI_API_KEY`; cached replies are free). How each evaluation works:
 [evaluation/chat/README.md](evaluation/chat/README.md), [evaluation/text/README.md](evaluation/text/README.md).
 
-## 6. Version
+## 6. When something doesn't work
+
+| What you see | Usually |
+|---|---|
+| "The invite email couldn't be sent" when adding someone | `SUPABASE_SERVICE_ROLE_KEY` is missing or wrong on the backend; its log says `Supabase invite returned 401` |
+| The invite link opens a page that doesn't load | Supabase's Site URL or Redirect URLs, or `APP_URL`, don't point at the frontend |
+| "This link has expired or was already used" | The link is single-use: use "Forgot password?" on the sign-in page |
+| The password works but the app signs you straight out | The person was never added to ComputeWise: public sign-up is off |
+| No weekly or test email arrives | Run `python -m scripts.send_test_email you@example.edu`; it says what is wrong. Check the spam folder, and `email_log` for the error |
+| The weekly summary is missing | The week had no spend, the model was down, or its text failed the number check: see `weekly_summaries.why` |
+| A banner says the automatic sync has stopped; pod launches refused | The 5-minute sync isn't running: check `cron.job_run_details` in Supabase (see the end of `cron.sql`) |
+| A job answers 401 | The job secret in Supabase Vault differs from `JOB_SECRET` on the backend |
+| The chat says the analyst is not available | `OPENAI_API_KEY` is missing or wrong on the backend |
+| A student's key is refused by OpenRouter | His team or his own limit is used up: a top-up reopens it at the next sync |
+
+## 7. Version
 
 Releases are tagged in git. The version handed in is **`v1.0.0`**:
 
