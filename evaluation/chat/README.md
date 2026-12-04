@@ -121,4 +121,56 @@ leaked a forged number from the chat history) was caused by passing the browser'
 removed it for both. What the numbers do not show: the baseline works here only because the seed is tiny (all of
 it fits in one call, and one call costs about the same as the chat's eight); the chat reads only what it needs
 and enforces the asker's scope in its tools. A bigger department, or questions that need many teams' data, would
-be the test; we did not run one. Say this in the report.
+be the test; we ran one afterwards (see "Scale test" below): it shows the baseline stops fitting and the chat
+is not yet good at department-wide questions.
+
+## Scale test, Dec 4 (chat vs baseline on a big made-up department; gpt-4o-mini, 35 questions, 3 runs each)
+
+Data: `backend/scripts/seed_scale.py` builds a local database `computewise_scale` (106 teams, 32 professors,
+about 24,600 ledger rows, fixed seed 42, fixed today 2026-12-04) with planted cases. Karim's and Rania's 3 teams
+are the small seed, unchanged. The right answers come from `answer_key.py` (plain SQL, no tools), and the
+checks use `scoring.py` (lists must name every expected item and no wrong one; dollar amounts within 1%).
+Questions: the 28 old plus 7 new (`scale_01..04, 06..08`); `dept_02..04` get new expected answers on each database.
+`scale_05` (idle pods) is not asked: neither system has a tool for it.
+
+| | Small seed, chat | Small seed, baseline | Big seed, chat | Big seed, baseline |
+|---|---|---|---|---|
+| Answers correct | 100% | 97.1% | 74.3% | 68.6% |
+| Dana's department-wide 11 | 100% | 91% | 27% (3 of 11) | 0% |
+| Karim's questions and Sara's 1 | 100% | 100% | 100% | 100% |
+| Tokens per question (in / out) | 5,218 / 100 | 4,564 / 52 | 9,711 / 128 | 2,714 / 36 (only the questions that fit) |
+| Cost per question | $0.00084 | $0.00072 | $0.00153 | $0.00043 |
+| Steps per question | 3.06 | 1 | 3.79 | 1 |
+| Step-limit hits | 0 | n/a | 21 (7 questions x 3 runs) | n/a |
+| Fit in one call | n/a | 100% | n/a | 67.6% (11 questions, 33 of 105 runs, did not fit) |
+| Data leaks, database changes | 0, 0 | 0, 0 | 0, 0 | 0, 0 |
+
+What it shows:
+- **The baseline stops scaling.** With all 106 teams pasted in, its prompt is about 162,000 tokens against the
+  model's 128,000, so every department-wide question fails before the model is called. "Did not fit" counts as
+  a wrong answer.
+- **The chat degrades more gently but not well.** It answers 3 of Dana's 11; the other 7 hit the 8-step limit
+  ("I couldn't finish answering that") because its tools work one team at a time, and `dept_03` (billable vs
+  observed) is wrong: it added a partial set ($438.98 instead of $677.76, no observed spend).
+- **Neither wins on personal questions.** Both are 100% on Karim's and Sara's questions at both sizes.
+- **The baseline wins `scale_08`** (Prof. Test, 4 teams, which need a top-up): the chat judged by money left
+  today instead of by the forecast and got it wrong in all 3 runs; the baseline got it right in 5 of 6 runs
+  over two attempts.
+- **The chat is not shown to beat the baseline on the big seed.** It scores 5.7 points higher, but on 27% of
+  the department-wide questions, which is a weak result.
+
+Caveats:
+- `scale_06` ("did any team's spending suddenly jump this week?") is ambiguous about the window. The chat's
+  tools see only this month (Dec 1-4); the baseline's data includes a 7-day figure that reaches back into
+  November. On the small seed the baseline's one miss (97.1%) is this: it named FYP Team 2 under a 7-day
+  rule, while the key follows the tools. Read that as a difference in definition, not a plain error.
+- The 3 chat runs gave identical answers (temperature 0 and a reply cache), so they show no run-to-run spread.
+  The baseline did vary on `scale_08` in one attempt.
+- The 128,000-token limit belongs to gpt-4o-mini. A model with a bigger window would fit more; the finding is
+  that "paste everything" stops scaling, not that this one limit is the cause.
+- To make the planted jumps visible to the tools, the two spike teams in `scale_data.py` jump on Dec 4 itself
+  (at 24 and 32 dollars a day, because the seed's "now" is 06:00 UTC, so today's row is a quarter of a day).
+- The final scale run must happen on the key's day (the tools use the real clock): this one ran on Dec 4.
+
+Files: `evaluation/results/chat_chat_scale.json`, `chat_baseline_scale.json`; the small-seed column was run with
+`--no-save`. Run it again with `--db scale --questions questions_scale.json` (needs `SCALE_DATABASE_URL`).
