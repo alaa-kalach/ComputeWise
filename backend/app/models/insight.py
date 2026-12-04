@@ -1,5 +1,5 @@
-"""Agent escalations, team notifications (A6), the log of every email sent (task 11), and the
-weekly summaries the LLM wrote (task 7)."""
+"""Agent escalations, team notifications (A6), the log of every email sent (task 11), the
+weekly summaries the LLM wrote (task 7), and who opted out of the weekly emails (task 10)."""
 
 import uuid
 from datetime import date, datetime
@@ -96,3 +96,16 @@ class WeeklySummary(SQLModel, table=True):
     why: str | None = Field(default=None, max_length=100)
     tokens: int = Field(default=0)
     created_at: datetime = created_at_field()  # when it was written (or last tried)
+
+
+class EmailOptOut(SQLModel, table=True):
+    """Someone who doesn't want one of the weekly emails anymore (task 10). A row means "don't
+    send"; turning the email back on deletes the row. Set from the dashboard or from the
+    unsubscribe link in the email. Only the weekly emails: invites and password resets always go."""
+
+    __tablename__ = "email_opt_outs"
+    __table_args__ = (sa.CheckConstraint("kind IN ('weekly_professor', 'weekly_department')", name="kind_valid"),)
+
+    user_id: uuid.UUID = Field(foreign_key="users.id", primary_key=True, ondelete="CASCADE")
+    kind: str = Field(max_length=40, primary_key=True)
+    created_at: datetime = created_at_field()

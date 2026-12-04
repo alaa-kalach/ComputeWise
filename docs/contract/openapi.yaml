@@ -78,6 +78,33 @@ paths:
           content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}
 
   # ------------------------------------------------------------------ groups and members
+  /me/email-settings:
+    get:
+      tags: [auth]
+      summary: Which weekly emails I get (task 10)
+      description: true = gets it, false = opted out, null = not my email (not a professor, or not a department admin).
+      x-owner: person3
+      responses:
+        "200":
+          description: My settings
+          content: {application/json: {schema: {$ref: "#/components/schemas/EmailSettings"}}}
+    put:
+      tags: [auth]
+      summary: Turn my weekly email on or off (task 10)
+      description: |
+        Only the fields given change. Each person decides for himself: one department admin
+        opting out doesn't stop the email to the other admins. Invites and password resets are
+        not affected. Audited as email_settings.update.
+      x-owner: person3
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: "#/components/schemas/EmailSettings"}}}
+      responses:
+        "200":
+          description: My settings after the change
+          content: {application/json: {schema: {$ref: "#/components/schemas/EmailSettings"}}}
+        "403": {$ref: "#/components/responses/NotAllowed"}
+
   /groups:
     get:
       tags: [groups]
@@ -1419,6 +1446,12 @@ components:
         billable_usd: {$ref: "#/components/schemas/Money"}
         observed_usd: {$ref: "#/components/schemas/Money"}
         groups: {type: array, items: {$ref: "#/components/schemas/GroupWeek"}}
+    EmailSettings:
+      type: object
+      properties:
+        weekly_professor: {type: [boolean, "null"], description: "The professor's weekly email"}
+        weekly_department: {type: [boolean, "null"], description: "The department admin's weekly email"}
+
     WeeklySummary:
       type: object
       required: [week_start, text]
