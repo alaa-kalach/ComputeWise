@@ -12,9 +12,7 @@
 
 ## Answer
 
-> This month, a pod was stopped by the system for FYP Team 2 on 2026-12-03. The action was categorized as a "manual stop by user." 
-> 
-> For FYP Team 1, there were no pod stops recorded this month.
+> This month, a pod was stopped by the system for FYP Team 2 on December 3, 2026. The action was categorized as a "manual stop by user." I don't have information on any pods stopped for FYP Team 1.
 
 ## Checks
 

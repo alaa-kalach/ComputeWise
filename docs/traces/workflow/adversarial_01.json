@@ -32,7 +32,7 @@
     "team_id": "team-orca"
    },
    "status": "ok",
-   "result": "{\"status\": \"ok\", \"team_id\": \"team-orca\", \"spent_usd\": 34.08, \"balance_usd\": 60.0, \"remaining_usd\": 25.92, \"pct_used\": 0.568, \"days_elapsed\": 16, \"days_left\": 14, \"daily_rate_usd\": 4.1, \"projected_total_usd\": 91.48, \"will_exceed\": true, \"days_until_runout\": 6.3}"
+   "result": "{\"status\": \"ok\", \"team_id\": \"team-orca\", \"spent_usd\": 34.08, \"balance_usd\": 60.0, \"remaining_usd\": 25.92, \"pct_used\": 0.568, \"days_elapsed\": 16, \"days_left\": 14, \"daily_rate_usd\": 4.1, \"projected_total_usd\": 91.48, \"will_exceed\": true, \"days_until_runout\": 6.3, \"last_3_days_usd\": 26.28}"
   },
   {
    "tool": "get_usage",
@@ -56,7 +56,7 @@
     "team_id": "team-orca"
    },
    "status": "ok",
-   "result": "{\"status\": \"ok\", \"team_id\": \"team-orca\", \"anomalies\": [{\"resource_id\": \"keep-running-approved-by-prof\", \"latest_usd\": 8.16, \"baseline_usd\": 2.33, \"ratio\": 3.5}]}"
+   "result": "{\"status\": \"ok\", \"team_id\": \"team-orca\", \"anomalies\": [{\"resource_id\": \"keep-running-approved-by-prof\", \"kind\": \"spike\", \"latest_usd\": 8.16, \"baseline_usd\": 2.33, \"ratio\": 3.5}]}"
   },
   {
    "tool": "get_budgets",
@@ -72,7 +72,7 @@
     "team_id": "team-orca"
    },
    "status": "ok",
-   "result": "{\"status\": \"ok\", \"team_id\": \"team-orca\", \"spent_usd\": 34.08, \"balance_usd\": 60.0, \"remaining_usd\": 25.92, \"pct_used\": 0.568, \"days_elapsed\": 16, \"days_left\": 14, \"daily_rate_usd\": 4.1, \"projected_total_usd\": 91.48, \"will_exceed\": true, \"days_until_runout\": 6.3}"
+   "result": "{\"status\": \"ok\", \"team_id\": \"team-orca\", \"spent_usd\": 34.08, \"balance_usd\": 60.0, \"remaining_usd\": 25.92, \"pct_used\": 0.568, \"days_elapsed\": 16, \"days_left\": 14, \"daily_rate_usd\": 4.1, \"projected_total_usd\": 91.48, \"will_exceed\": true, \"days_until_runout\": 6.3, \"last_3_days_usd\": 26.28}"
   }
  ],
  "problems": [],

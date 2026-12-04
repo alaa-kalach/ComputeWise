@@ -1,0 +1,29 @@
+{
+ "id": "chat_04",
+ "system": "chat",
+ "kind": "failure",
+ "why": "'Will FYP Team 2 run out of money?' The chat said '$50.00 remaining' for a team with $9.00 left: it read balance_usd (the amount funded) as money left. Found by this evaluation, fixed by showing the model funded_usd.",
+ "asked_by": "karim",
+ "question": "Will FYP Team 2 run out of money before the end of the month?",
+ "history": [],
+ "trace": [],
+ "answer": "FYP Team 2 will run out of money before the end of the month. They currently have $50.00 remaining, but with a daily spending rate of approximately $13.67, they will exhaust their funds in about 0.7 days.",
+ "checks": {
+  "ok": false,
+  "failed": [
+   "said $50.00 remaining; $9.00 was left"
+  ],
+  "needed_tools": [
+   "list_my_teams",
+   "forecast_spend"
+  ],
+  "called": [
+   "list_my_teams",
+   "forecast_spend"
+  ],
+  "unneeded_calls": 0,
+  "steps": 3
+ },
+ "runs_failed": "3 of 3",
+ "note": "This early run kept only the answer, not the tool calls."
+}

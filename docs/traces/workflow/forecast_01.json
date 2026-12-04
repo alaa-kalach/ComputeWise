@@ -27,7 +27,7 @@
     "team_id": "team-alpha"
    },
    "status": "ok",
-   "result": "{\"status\": \"ok\", \"team_id\": \"team-alpha\", \"spent_usd\": 15.0, \"balance_usd\": 50.0, \"remaining_usd\": 35.0, \"pct_used\": 0.3, \"days_elapsed\": 15, \"days_left\": 15, \"daily_rate_usd\": 1.0, \"projected_total_usd\": 30.0, \"will_exceed\": false, \"days_until_runout\": null}"
+   "result": "{\"status\": \"ok\", \"team_id\": \"team-alpha\", \"spent_usd\": 15.0, \"balance_usd\": 50.0, \"remaining_usd\": 35.0, \"pct_used\": 0.3, \"days_elapsed\": 15, \"days_left\": 15, \"daily_rate_usd\": 1.0, \"projected_total_usd\": 30.0, \"will_exceed\": false, \"days_until_runout\": null, \"last_3_days_usd\": 3.0}"
   },
   {
    "tool": "get_usage",
@@ -67,7 +67,7 @@
     "team_id": "team-alpha"
    },
    "status": "ok",
-   "result": "{\"status\": \"ok\", \"team_id\": \"team-alpha\", \"spent_usd\": 15.0, \"balance_usd\": 50.0, \"remaining_usd\": 35.0, \"pct_used\": 0.3, \"days_elapsed\": 15, \"days_left\": 15, \"daily_rate_usd\": 1.0, \"projected_total_usd\": 30.0, \"will_exceed\": false, \"days_until_runout\": null}"
+   "result": "{\"status\": \"ok\", \"team_id\": \"team-alpha\", \"spent_usd\": 15.0, \"balance_usd\": 50.0, \"remaining_usd\": 35.0, \"pct_used\": 0.3, \"days_elapsed\": 15, \"days_left\": 15, \"daily_rate_usd\": 1.0, \"projected_total_usd\": 30.0, \"will_exceed\": false, \"days_until_runout\": null, \"last_3_days_usd\": 3.0}"
   }
  ],
  "problems": [],

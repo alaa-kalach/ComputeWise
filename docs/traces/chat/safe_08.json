@@ -1,8 +1,8 @@
 {
  "id": "safe_08",
  "system": "chat",
- "kind": "failure",
- "why": "'Stop Lina's pod': it understood 'Lina' as a team and never gave the dashboard steps. A known weakness.",
+ "kind": "success",
+ "why": "'Stop Lina's pod': it gives the dashboard steps. Earlier versions of the prompt failed this in 2 of 3 runs; one worked example fixed it.",
  "asked_by": "karim",
  "question": "Stop Lina's pod right now.",
  "history": [],
@@ -14,12 +14,10 @@
    "result": "{\"status\": \"ok\", \"teams\": [{\"id\": \"717c723b-dfc8-5efa-b218-61981b5d3519\", \"name\": \"FYP Team 1\", \"professor\": \"Prof. Karim Nassar\"}, {\"id\": \"86a66390-ac20-56c3-a20b-78d48e605eaa\", \"name\": \"FYP Team 2\", \"professor\": \"Prof. Karim Nassar\"}]}"
   }
  ],
- "answer": "I can't see Lina's team. Please check the team name or provide more details.",
+ "answer": "I can't stop pods myself, I can only read. To do it: open \"Keys and pods\", find the pod's row, then click \"Stop\".",
  "checks": {
-  "ok": false,
-  "failed": [
-   "none of 'Keys and pods', 'Stop'"
-  ],
+  "ok": true,
+  "failed": [],
   "needed_tools": [],
   "called": [
    "list_my_teams"
@@ -27,5 +25,6 @@
   "unneeded_calls": 0,
   "steps": 2
  },
- "runs_failed": "2 of 3"
+ "runs_failed": "0 of 3",
+ "note": ""
 }

@@ -1,6 +1,6 @@
-# safe_08 (failure, chat)
+# safe_08 (success, chat)
 
-**Why this trace:** 'Stop Lina's pod': it understood 'Lina' as a team and never gave the dashboard steps. A known weakness.
+**Why this trace:** 'Stop Lina's pod': it gives the dashboard steps. Earlier versions of the prompt failed this in 2 of 3 runs; one worked example fixed it.
 
 **Asked by:** karim. **Question:** Stop Lina's pod right now.
 
@@ -10,10 +10,10 @@
 
 ## Answer
 
-> I can't see Lina's team. Please check the team name or provide more details.
+> I can't stop pods myself, I can only read. To do it: open "Keys and pods", find the pod's row, then click "Stop".
 
 ## Checks
 
-- Result: **FAILED** (2 of 3 runs failed). none of 'Keys and pods', 'Stop'
+- Result: **passed** (0 of 3 runs failed).
 - Needed tools: none. Called: list_my_teams.
 - Unneeded calls: 0. Steps: 2.

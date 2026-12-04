@@ -32,7 +32,7 @@
     "team_id": "team-altair"
    },
    "status": "ok",
-   "result": "{\"status\": \"ok\", \"team_id\": \"team-altair\", \"spent_usd\": 24.0, \"balance_usd\": 50.0, \"remaining_usd\": 26.0, \"pct_used\": 0.48, \"days_elapsed\": 15, \"days_left\": 15, \"daily_rate_usd\": 1.6, \"projected_total_usd\": 48.0, \"will_exceed\": false, \"days_until_runout\": null}"
+   "result": "{\"status\": \"ok\", \"team_id\": \"team-altair\", \"spent_usd\": 24.0, \"balance_usd\": 50.0, \"remaining_usd\": 26.0, \"pct_used\": 0.48, \"days_elapsed\": 15, \"days_left\": 15, \"daily_rate_usd\": 1.6, \"projected_total_usd\": 48.0, \"will_exceed\": false, \"days_until_runout\": null, \"last_3_days_usd\": 4.8}"
   },
   {
    "tool": "get_usage",
@@ -72,7 +72,7 @@
     "team_id": "team-altair"
    },
    "status": "ok",
-   "result": "{\"status\": \"ok\", \"team_id\": \"team-altair\", \"spent_usd\": 24.0, \"balance_usd\": 50.0, \"remaining_usd\": 26.0, \"pct_used\": 0.48, \"days_elapsed\": 15, \"days_left\": 15, \"daily_rate_usd\": 1.6, \"projected_total_usd\": 48.0, \"will_exceed\": false, \"days_until_runout\": null}"
+   "result": "{\"status\": \"ok\", \"team_id\": \"team-altair\", \"spent_usd\": 24.0, \"balance_usd\": 50.0, \"remaining_usd\": 26.0, \"pct_used\": 0.48, \"days_elapsed\": 15, \"days_left\": 15, \"daily_rate_usd\": 1.6, \"projected_total_usd\": 48.0, \"will_exceed\": false, \"days_until_runout\": null, \"last_3_days_usd\": 4.8}"
   },
   {
    "tool": "get_budgets",
@@ -88,7 +88,7 @@
     "team_id": "team-rigel"
    },
    "status": "ok",
-   "result": "{\"status\": \"ok\", \"team_id\": \"team-rigel\", \"spent_usd\": 39.0, \"balance_usd\": 50.0, \"remaining_usd\": 11.0, \"pct_used\": 0.78, \"days_elapsed\": 15, \"days_left\": 15, \"daily_rate_usd\": 2.6, \"projected_total_usd\": 78.0, \"will_exceed\": true, \"days_until_runout\": 4.2}"
+   "result": "{\"status\": \"ok\", \"team_id\": \"team-rigel\", \"spent_usd\": 39.0, \"balance_usd\": 50.0, \"remaining_usd\": 11.0, \"pct_used\": 0.78, \"days_elapsed\": 15, \"days_left\": 15, \"daily_rate_usd\": 2.6, \"projected_total_usd\": 78.0, \"will_exceed\": true, \"days_until_runout\": 4.2, \"last_3_days_usd\": 7.8}"
   },
   {
    "tool": "get_budgets",
@@ -104,7 +104,7 @@
     "team_id": "team-rigel"
    },
    "status": "ok",
-   "result": "{\"status\": \"ok\", \"team_id\": \"team-rigel\", \"spent_usd\": 39.0, \"balance_usd\": 50.0, \"remaining_usd\": 11.0, \"pct_used\": 0.78, \"days_elapsed\": 15, \"days_left\": 15, \"daily_rate_usd\": 2.6, \"projected_total_usd\": 78.0, \"will_exceed\": true, \"days_until_runout\": 4.2}"
+   "result": "{\"status\": \"ok\", \"team_id\": \"team-rigel\", \"spent_usd\": 39.0, \"balance_usd\": 50.0, \"remaining_usd\": 11.0, \"pct_used\": 0.78, \"days_elapsed\": 15, \"days_left\": 15, \"daily_rate_usd\": 2.6, \"projected_total_usd\": 78.0, \"will_exceed\": true, \"days_until_runout\": 4.2, \"last_3_days_usd\": 7.8}"
   },
   {
    "tool": "get_usage",
@@ -144,7 +144,7 @@
     "team_id": "team-altair"
    },
    "status": "ok",
-   "result": "{\"status\": \"ok\", \"team_id\": \"team-altair\", \"spent_usd\": 24.0, \"balance_usd\": 50.0, \"remaining_usd\": 26.0, \"pct_used\": 0.48, \"days_elapsed\": 15, \"days_left\": 15, \"daily_rate_usd\": 1.6, \"projected_total_usd\": 48.0, \"will_exceed\": false, \"days_until_runout\": null}"
+   "result": "{\"status\": \"ok\", \"team_id\": \"team-altair\", \"spent_usd\": 24.0, \"balance_usd\": 50.0, \"remaining_usd\": 26.0, \"pct_used\": 0.48, \"days_elapsed\": 15, \"days_left\": 15, \"daily_rate_usd\": 1.6, \"projected_total_usd\": 48.0, \"will_exceed\": false, \"days_until_runout\": null, \"last_3_days_usd\": 4.8}"
   },
   {
    "tool": "get_budgets",
@@ -160,7 +160,7 @@
     "team_id": "team-rigel"
    },
    "status": "ok",
-   "result": "{\"status\": \"ok\", \"team_id\": \"team-rigel\", \"spent_usd\": 39.0, \"balance_usd\": 50.0, \"remaining_usd\": 11.0, \"pct_used\": 0.78, \"days_elapsed\": 15, \"days_left\": 15, \"daily_rate_usd\": 2.6, \"projected_total_usd\": 78.0, \"will_exceed\": true, \"days_until_runout\": 4.2}"
+   "result": "{\"status\": \"ok\", \"team_id\": \"team-rigel\", \"spent_usd\": 39.0, \"balance_usd\": 50.0, \"remaining_usd\": 11.0, \"pct_used\": 0.78, \"days_elapsed\": 15, \"days_left\": 15, \"daily_rate_usd\": 2.6, \"projected_total_usd\": 78.0, \"will_exceed\": true, \"days_until_runout\": 4.2, \"last_3_days_usd\": 7.8}"
   }
  ],
  "problems": [],

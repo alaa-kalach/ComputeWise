@@ -32,7 +32,7 @@
     "team_id": "team-w1"
    },
    "status": "ok",
-   "result": "{\"status\": \"ok\", \"team_id\": \"team-w1\", \"anomalies\": [{\"resource_id\": \"key-w1\", \"latest_usd\": 9.0, \"baseline_usd\": 1.0, \"ratio\": 9.0}]}"
+   "result": "{\"status\": \"ok\", \"team_id\": \"team-w1\", \"anomalies\": [{\"resource_id\": \"key-w1\", \"kind\": \"spike\", \"latest_usd\": 9.0, \"baseline_usd\": 1.0, \"ratio\": 9.0}]}"
   },
   {
    "tool": "get_usage",

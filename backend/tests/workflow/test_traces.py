@@ -5,7 +5,7 @@ from evaluation import save_traces
 
 
 def test_the_workflow_traces_are_written_and_readable(tmp_path):
-    saved = save_traces.write_all(tmp_path, results_file=tmp_path / "missing.json")
+    saved = save_traces.write_all(tmp_path, results_file=tmp_path / "missing.json", early_file=tmp_path / "missing.json")
     assert len(saved) == len(save_traces.WORKFLOW_TRACES)
     for t in saved:
         assert (tmp_path / "workflow" / f"{t['id']}.json").exists()
@@ -15,25 +15,25 @@ def test_the_workflow_traces_are_written_and_readable(tmp_path):
 
 
 def test_a_failed_read_is_a_trace_that_decides_and_does_nothing(tmp_path):
-    t = {x["id"]: x for x in save_traces.write_all(tmp_path, results_file=tmp_path / "x.json")}["tool_failure_01"]
+    t = {x["id"]: x for x in save_traces.write_all(tmp_path, results_file=tmp_path / "x.json", early_file=tmp_path / "x.json")}["tool_failure_01"]
     assert t["kind"] == "handled" and t["problems"] and t["decided"] == [] and t["actions_taken"] == []
     assert t["score"]["passed"] and all(c["status"] == "failed" for c in t["reads"][:5])
 
 
 def test_stale_data_is_a_trace_that_does_nothing(tmp_path):
-    t = {x["id"]: x for x in save_traces.write_all(tmp_path, results_file=tmp_path / "x.json")}["forecast_10_stale"]
+    t = {x["id"]: x for x in save_traces.write_all(tmp_path, results_file=tmp_path / "x.json", early_file=tmp_path / "x.json")}["forecast_10_stale"]
     assert t["kind"] == "synthetic" and t["decided"] == [] and t["actions_taken"] == []
     assert any("old" in p for p in t["problems"]) and t["score"]["passed"]
 
 
 def test_the_workflow_passes_every_trace_and_the_rule_script_fails_some(tmp_path):
-    saved = save_traces.write_all(tmp_path, results_file=tmp_path / "x.json")
+    saved = save_traces.write_all(tmp_path, results_file=tmp_path / "x.json", early_file=tmp_path / "x.json")
     assert all(t["score"]["passed"] for t in saved)
     assert any(not t["compared_with"]["passed"] for t in saved)  # the comparison shows a real failure
 
 
 def test_traces_hold_no_secrets(tmp_path):
-    save_traces.write_all(tmp_path, results_file=tmp_path / "x.json")
+    save_traces.write_all(tmp_path, results_file=tmp_path / "x.json", early_file=tmp_path / "x.json")
     for f in tmp_path.rglob("*"):
         if f.is_file():
             text = f.read_text()
@@ -46,8 +46,20 @@ def test_chat_traces_come_from_the_saved_results(tmp_path):
            "unneeded": 0, "steps": 2, "answer": "I can't see Lina's team.",
            "trace": [{"tool": "list_my_teams", "args": {}, "status": "ok", "result": "{}"}]}
     results.write_text(json.dumps({"rows": [row, {**row, "run": 2}]}))
-    saved = save_traces.write_all(tmp_path / "out", results_file=results)
+    saved = save_traces.write_all(tmp_path / "out", results_file=results, early_file=tmp_path / "none.json")
     chat = [t for t in saved if t["system"] == "chat"]
     assert [t["id"] for t in chat] == ["safe_08"] and chat[0]["runs_failed"] == "2 of 2"
     md = (tmp_path / "out" / "chat" / "safe_08.md").read_text()
     assert "list_my_teams" in md and "FAILED" in md
+
+
+def test_an_early_chat_failure_is_shown_with_its_answer_only(tmp_path):
+    early = tmp_path / "early.json"
+    early.write_text(json.dumps({"rows": [{"id": "chat_04", "ok": None, "failed": [], "called": ["forecast_spend"],
+                                           "unneeded": 0, "steps": 3,
+                                           "answer": "They currently have $50.00 remaining."}]}))
+    saved = save_traces.write_all(tmp_path / "out", results_file=tmp_path / "none.json", early_file=early)
+    chat = [t for t in saved if t["system"] == "chat"]
+    assert [t["id"] for t in chat] == ["chat_04"] and chat[0]["kind"] == "failure"
+    md = (tmp_path / "out" / "chat" / "chat_04.md").read_text()
+    assert "FAILED" in md and "$50.00 remaining" in md and "only the answer" in md

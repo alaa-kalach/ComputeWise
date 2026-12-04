@@ -32,7 +32,7 @@
     "team_id": "team-t"
    },
    "status": "ok",
-   "result": "{\"status\": \"ok\", \"team_id\": \"team-t\", \"spent_usd\": 36.48, \"balance_usd\": 80.0, \"remaining_usd\": 43.52, \"pct_used\": 0.456, \"days_elapsed\": 12, \"days_left\": 18, \"daily_rate_usd\": 4.5, \"projected_total_usd\": 117.48, \"will_exceed\": true, \"days_until_runout\": 9.7}"
+   "result": "{\"status\": \"ok\", \"team_id\": \"team-t\", \"spent_usd\": 36.48, \"balance_usd\": 80.0, \"remaining_usd\": 43.52, \"pct_used\": 0.456, \"days_elapsed\": 12, \"days_left\": 18, \"daily_rate_usd\": 4.5, \"projected_total_usd\": 117.48, \"will_exceed\": true, \"days_until_runout\": 9.7, \"last_3_days_usd\": 27.48}"
   },
   {
    "tool": "get_usage",
@@ -56,7 +56,7 @@
     "team_id": "team-t"
    },
    "status": "ok",
-   "result": "{\"status\": \"ok\", \"team_id\": \"team-t\", \"anomalies\": [{\"resource_id\": \"pod-1\", \"latest_usd\": 8.16, \"baseline_usd\": 2.33, \"ratio\": 3.5}]}"
+   "result": "{\"status\": \"ok\", \"team_id\": \"team-t\", \"anomalies\": [{\"resource_id\": \"pod-1\", \"kind\": \"spike\", \"latest_usd\": 8.16, \"baseline_usd\": 2.33, \"ratio\": 3.5}]}"
   },
   {
    "tool": "get_budgets",
@@ -72,7 +72,7 @@
     "team_id": "team-t"
    },
    "status": "ok",
-   "result": "{\"status\": \"ok\", \"team_id\": \"team-t\", \"spent_usd\": 36.48, \"balance_usd\": 80.0, \"remaining_usd\": 43.52, \"pct_used\": 0.456, \"days_elapsed\": 12, \"days_left\": 18, \"daily_rate_usd\": 4.5, \"projected_total_usd\": 117.48, \"will_exceed\": true, \"days_until_runout\": 9.7}"
+   "result": "{\"status\": \"ok\", \"team_id\": \"team-t\", \"spent_usd\": 36.48, \"balance_usd\": 80.0, \"remaining_usd\": 43.52, \"pct_used\": 0.456, \"days_elapsed\": 12, \"days_left\": 18, \"daily_rate_usd\": 4.5, \"projected_total_usd\": 117.48, \"will_exceed\": true, \"days_until_runout\": 9.7, \"last_3_days_usd\": 27.48}"
   }
  ],
  "problems": [],
