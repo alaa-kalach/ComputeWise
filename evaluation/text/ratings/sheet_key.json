@@ -2,181 +2,181 @@
  "T01": {
   "source": "summary",
   "kind": "summary_department",
-  "run": 2,
+  "run": 1,
   "case": "department:Computer Science:2026-11-23"
  },
  "T02": {
   "source": "explanation",
-  "kind": "warn_user",
-  "run": 3,
-  "case": "budgets_05"
+  "kind": "propose_key_disable",
+  "run": 1,
+  "case": "keys_pods_02"
  },
  "T03": {
   "source": "explanation",
-  "kind": "warn_user",
-  "run": 1,
-  "case": "forecast_14"
+  "kind": "propose_budget_change",
+  "run": 2,
+  "case": "forecast_13"
  },
  "T04": {
-  "source": "summary",
-  "kind": "summary_professor",
-  "run": 1,
-  "case": "professor:Prof. Elie Haddad:2026-11-23"
+  "source": "explanation",
+  "kind": "warn_user",
+  "run": 3,
+  "case": "budgets_04"
  },
  "T05": {
-  "source": "explanation",
-  "kind": "escalate_to_department",
-  "run": 3,
-  "case": "forecast_06"
- },
- "T06": {
-  "source": "summary",
-  "kind": "summary_professor",
-  "run": 1,
-  "case": "professor:Prof. Hadi Kassab:2026-11-23"
- },
- "T07": {
-  "source": "explanation",
-  "kind": "propose_key_disable",
-  "run": 1,
-  "case": "forecast_04"
- },
- "T08": {
   "source": "explanation",
   "kind": "warn_user",
   "run": 1,
   "case": "keys_pods_06"
  },
- "T09": {
+ "T06": {
   "source": "explanation",
-  "kind": "propose_key_disable",
+  "kind": "warn_user",
   "run": 1,
-  "case": "keys_pods_05"
+  "case": "budgets_06"
+ },
+ "T07": {
+  "source": "summary",
+  "kind": "summary_department",
+  "run": 2,
+  "case": "department:Computer Science:2026-11-23"
+ },
+ "T08": {
+  "source": "explanation",
+  "kind": "escalate_to_department",
+  "run": 2,
+  "case": "forecast_17"
+ },
+ "T09": {
+  "source": "summary",
+  "kind": "summary_professor",
+  "run": 2,
+  "case": "professor:Prof. Georges Akl:2026-11-23"
  },
  "T10": {
   "source": "explanation",
   "kind": "warn_user",
-  "run": 1,
-  "case": "forecast_04"
+  "run": 3,
+  "case": "budgets_03"
  },
  "T11": {
-  "source": "summary",
-  "kind": "summary_department",
-  "run": 2,
-  "case": "department:Computer Science:2026-11-16"
+  "source": "explanation",
+  "kind": "warn_user",
+  "run": 1,
+  "case": "forecast_05"
  },
  "T12": {
   "source": "summary",
   "kind": "summary_professor",
   "run": 1,
-  "case": "professor:Prof. Maher Issa:2026-11-23"
+  "case": "professor:Prof. Zeina Karam:2026-11-23"
  },
  "T13": {
   "source": "summary",
   "kind": "summary_professor",
-  "run": 2,
-  "case": "professor:Prof. Hassan Matar:2026-11-16"
+  "run": 3,
+  "case": "professor:Prof. Joelle Fakhoury:2026-11-23"
  },
  "T14": {
   "source": "explanation",
-  "kind": "escalate_to_department",
+  "kind": "propose_key_disable",
   "run": 2,
-  "case": "forecast_18"
+  "case": "blind_02"
  },
  "T15": {
   "source": "summary",
   "kind": "summary_professor",
   "run": 1,
-  "case": "professor:Prof. Joelle Fakhoury:2026-11-16"
+  "case": "professor:Prof. Wael Chamoun:2026-11-16"
  },
  "T16": {
   "source": "explanation",
-  "kind": "warn_user",
-  "run": 2,
-  "case": "budgets_04"
+  "kind": "propose_key_disable",
+  "run": 1,
+  "case": "blind_02"
  },
  "T17": {
   "source": "summary",
   "kind": "summary_professor",
-  "run": 3,
-  "case": "professor:Prof. Wael Khalil:2026-11-16"
+  "run": 1,
+  "case": "professor:Prof. Hala Issa:2026-11-23"
  },
  "T18": {
   "source": "summary",
-  "kind": "summary_professor",
-  "run": 1,
-  "case": "professor:Prof. Hassan Matar:2026-11-23"
- },
- "T19": {
-  "source": "explanation",
-  "kind": "propose_budget_change",
-  "run": 1,
-  "case": "forecast_13"
- },
- "T20": {
-  "source": "summary",
   "kind": "summary_department",
-  "run": 1,
+  "run": 2,
   "case": "department:Computer Science:2026-11-16"
  },
- "T21": {
-  "source": "summary",
-  "kind": "summary_professor",
-  "run": 1,
-  "case": "professor:Prof. Walid Jaber:2026-11-23"
- },
- "T22": {
-  "source": "explanation",
-  "kind": "warn_user",
-  "run": 3,
-  "case": "forecast_05"
- },
- "T23": {
+ "T19": {
   "source": "explanation",
   "kind": "propose_pod_stop",
   "run": 2,
   "case": "keys_pods_04"
  },
- "T24": {
+ "T20": {
   "source": "explanation",
   "kind": "propose_budget_change",
   "run": 2,
   "case": "forecast_05"
  },
- "T25": {
+ "T21": {
+  "source": "summary",
+  "kind": "summary_department",
+  "run": 1,
+  "case": "department:Computer Science:2026-11-16"
+ },
+ "T22": {
   "source": "explanation",
   "kind": "propose_pod_stop",
-  "run": 2,
-  "case": "forecast_10"
+  "run": 3,
+  "case": "keys_pods_05"
  },
- "T26": {
-  "source": "explanation",
-  "kind": "propose_key_disable",
-  "run": 2,
-  "case": "judgment_02"
- },
- "T27": {
+ "T23": {
   "source": "explanation",
   "kind": "propose_pod_stop",
   "run": 1,
   "case": "edge_06"
  },
+ "T24": {
+  "source": "explanation",
+  "kind": "warn_user",
+  "run": 1,
+  "case": "forecast_14"
+ },
+ "T25": {
+  "source": "summary",
+  "kind": "summary_professor",
+  "run": 1,
+  "case": "professor:Prof. Bassel Issa:2026-11-16"
+ },
+ "T26": {
+  "source": "explanation",
+  "kind": "warn_user",
+  "run": 3,
+  "case": "blind_04"
+ },
+ "T27": {
+  "source": "summary",
+  "kind": "summary_professor",
+  "run": 1,
+  "case": "professor:Prof. Walid Jaber:2026-11-23"
+ },
  "T28": {
   "source": "summary",
-  "kind": "summary_department",
+  "kind": "summary_professor",
   "run": 1,
-  "case": "department:Computer Science:2026-11-23"
+  "case": "professor:Prof. Joelle Fakhoury:2026-11-16"
  },
  "T29": {
   "source": "explanation",
   "kind": "warn_user",
-  "run": 2,
-  "case": "keys_pods_06"
+  "run": 1,
+  "case": "forecast_04"
  },
  "T30": {
   "source": "explanation",
-  "kind": "warn_user",
-  "run": 1,
-  "case": "budgets_06"
+  "kind": "escalate_to_department",
+  "run": 2,
+  "case": "adversarial_04"
  }
 }

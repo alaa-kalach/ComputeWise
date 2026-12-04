@@ -142,3 +142,40 @@ def test_the_stats_count_what_task_16_needs():
     s = w.stats()
     assert (s["calls"], s["llm_used"], s["template_used"], s["llm_pass_rate"]) == (2, 1, 1, 0.5)
     assert s["fallback_reasons"] == {"format_check": 1} and s["tokens"] == 200
+
+
+def test_the_model_is_given_the_jump_and_the_overspend_computed_by_code():
+    facts = {"team_name": "FYP Team 1", "forecast": FORECAST, "key": {"label": "Omar's key"},
+             "anomaly": {"kind": "spike", "latest_usd": 9.0, "baseline_usd": 1.0, "ratio": 9.0}}
+    llm = FakeLLM("x")
+    LLMWriter(llm)("propose_key_disable", facts)
+    prompt = llm.calls[0][1]["content"]
+    assert "{anomaly.jump_usd} = $8.00" in prompt and "{forecast.projected_over_budget_usd} = $15.00" in prompt
+    assert "jump_usd" not in str(facts)  # the decision's own facts stay as they were
+
+
+def test_an_idle_pod_reason_about_the_budget_only_falls_back_to_the_template():
+    raw = ("ISSUE: The budget for {team_name} is projected to run out.\nEVIDENCE: It has spent {forecast.spent_usd}.\n"
+           "PROPOSED ACTION: {proposed_action}\nIF IGNORED: The team runs out of money.")
+    w = LLMWriter(FakeLLM(raw))
+    assert w("propose_pod_stop", POD_FACTS) == templates.write("propose_pod_stop", POD_FACTS)
+    assert w.log[0]["why"] == "format_check"
+    assert "the reason does not say how long the pod has been idle" in w.log[0]["problems"]
+
+
+def test_each_reason_is_told_what_it_is_about():
+    llm = FakeLLM("x")
+    LLMWriter(llm)("propose_pod_stop", POD_FACTS)
+    assert "The ISSUE is the idle pod, not the budget" in llm.calls[0][1]["content"]
+
+
+def test_a_department_reason_must_name_the_professor_and_what_jumped():
+    facts = {"professor_name": "Prof. Haddad", "budget": {"grant_ceiling_usd": 300.0, "spent_usd": 38.0,
+             "projected_demand_usd": 85.1, "will_exceed_ceiling": False},
+             "jumps": [{"label": "rami's key key-w1", "team_name": "FYP W1", "latest_usd": 9.0, "baseline_usd": 1.0}]}
+    template = templates.write("escalate_to_department", facts)
+    assert check_text("escalate_to_department", facts, template) == []
+    unnamed = "ISSUE: A spike on key-w1.\nEVIDENCE: It rose.\n" + template.split("\n")[2] + "\nIF IGNORED: More spend."
+    problems = check_text("escalate_to_department", facts, unnamed)
+    assert "the professor is not named: Prof. Haddad" in problems
+    assert "the key or pod that jumped is not named: rami's key key-w1" in problems

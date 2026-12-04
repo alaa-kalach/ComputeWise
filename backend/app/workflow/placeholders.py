@@ -150,6 +150,45 @@ def fill(facts: dict, raw: str) -> str:
     return text.replace("$$", "$").replace("%%", "%").replace("% percent", "%")
 
 
+def add_differences(facts: Any) -> Any:
+    """A copy of the facts with the differences a text naturally says, worked out by code:
+
+        jump_usd                    latest_usd - baseline_usd (a spike: "rose BY $8.00")
+        projected_over_budget_usd   projected_total_usd - balance_usd, when over
+        projected_over_ceiling_usd  projected_demand_usd - grant_ceiling_usd, when over
+
+    Without them the model, which may not write a number itself, put the nearest number after
+    "rose by" ("rose by $9.00" for a rise from $1.00 to $9.00; task 16, Dec 4)."""
+    if isinstance(facts, list):
+        return [add_differences(v) for v in facts]
+    if not isinstance(facts, dict):
+        return facts
+    out = {k: add_differences(v) for k, v in facts.items()}
+
+    def num(key: str) -> float | None:
+        v = out.get(key)
+        return float(v) if isinstance(v, (int, float, str)) and not isinstance(v, bool) and _is_num(v) else None
+
+    latest, baseline = num("latest_usd"), num("baseline_usd")
+    if latest is not None and baseline is not None:
+        out["jump_usd"] = round(latest - baseline, 2)
+    projected, balance = num("projected_total_usd"), num("balance_usd")
+    if projected is not None and balance is not None and projected > balance:
+        out["projected_over_budget_usd"] = round(projected - balance, 2)
+    demand, ceiling = num("projected_demand_usd"), num("grant_ceiling_usd")
+    if demand is not None and ceiling is not None and demand > ceiling:
+        out["projected_over_ceiling_usd"] = round(demand - ceiling, 2)
+    return out
+
+
+def _is_num(v: Any) -> bool:
+    try:
+        float(v)
+        return True
+    except (TypeError, ValueError):
+        return False
+
+
 RULES = (
     "Never write a digit or a number in words (no 'two', 'half', 'doubled'). Every amount, number, "
     "percent, date and count must be a placeholder from the PLACEHOLDERS list, written exactly as listed, "

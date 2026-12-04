@@ -47,6 +47,18 @@ REASON_INSTRUCTION = (
     "Write the reason as exactly four lines that start with ISSUE:, EVIDENCE:, PROPOSED ACTION: and "
     "IF IGNORED:. The third line must be exactly: PROPOSED ACTION: {proposed_action}"
 )
+# What each proposal is ABOUT. Without this the model wrote idle-pod reasons about the team's
+# budget and never mentioned the pod (task 16, Dec 4). format_problems checks it.
+FOCUS = {
+    "propose_pod_stop": "The ISSUE is the idle pod, not the budget: say whose pod it is, that its GPU has been "
+                        "unused for {pod.idle_hours} hours, and what that idle time cost. The budget is only background.",
+    "propose_key_disable": "The ISSUE is the sudden spend on one key: name the key ({key.label}), its latest day "
+                           "against its usual day, and how much higher it is.",
+    "propose_budget_change": "The ISSUE is that the team will run out of money; the proposal moves money from "
+                             "another team that will not need it.",
+    "escalate_to_department": "Write to the department admin about the professor named in professor_name: name him, "
+                              "and for a spend jump name the key or pod (its label) and its team.",
+}
 
 
 # ------------------------------------------------------------------------------ the checks
@@ -89,13 +101,31 @@ def check_text(kind: str, facts: dict, text: str, expected_action: str | None = 
 
 def format_problems(kind: str, facts: dict, text: str, expected_action: str | None = None) -> list[str]:
     """The checks on the shape of the text: the warning names the top spender; a reason has its
-    four lines and the exact PROPOSED ACTION line."""
+    four lines and the exact PROPOSED ACTION line, and talks about what the proposal is about
+    (the idle pod, the key, the professor and the key or pod that jumped)."""
     problems: list[str] = []
+    low = text.lower()
     if kind == "warn_user":
         drivers = facts.get("top_drivers") or []
-        if drivers and drivers[0]["label"].lower() not in text.lower():
+        if drivers and drivers[0]["label"].lower() not in low:
             problems.append(f"the top spender is not named: {drivers[0]['label']}")
-    else:
+    if kind == "propose_pod_stop":
+        pod = facts.get("pod") or {}
+        hours = placeholders.fmt("idle_hours", pod.get("idle_hours"))
+        if hours and (hours not in text or not ("idle" in low or "unused" in low)):
+            problems.append("the reason does not say how long the pod has been idle")
+    if kind == "propose_key_disable":
+        label = (facts.get("key") or {}).get("label")
+        if label and label.lower() not in low:
+            problems.append(f"the key is not named: {label}")
+    if kind == "escalate_to_department":
+        name = facts.get("professor_name")
+        if name and name.lower() not in low:
+            problems.append(f"the professor is not named: {name}")
+        for j in facts.get("jumps") or []:
+            if j.get("label") and j["label"].lower() not in low:
+                problems.append(f"the key or pod that jumped is not named: {j['label']}")
+    if kind != "warn_user":
         missing = reason_missing(text)
         if missing:
             problems.append(f"missing lines: {', '.join(missing)}")
@@ -124,15 +154,15 @@ class LLMWriter:
     def __call__(self, kind: str, facts: dict) -> str:
         template = self.fallback(kind, facts)
         expected = None
-        model_facts = facts
+        model_facts = placeholders.add_differences(facts)  # the model's copy; `facts` is untouched
         if kind == "warn_user":
             instruction = WARNING_INSTRUCTION
         else:
             m = ACTION_LINE.search(template)
             expected = m.group(0) if m else None
             action = expected.split(":", 1)[1].strip() if expected else ""
-            model_facts = {**facts, "proposed_action": action}
-            instruction = REASON_INSTRUCTION
+            model_facts = {**model_facts, "proposed_action": action}
+            instruction = REASON_INSTRUCTION + (" " + FOCUS[kind] if kind in FOCUS else "")
         entry = {"kind": kind, "source": "template", "why": None, "raw": None, "tokens": 0, "seconds": 0.0,
                  "text": template}
         start = time.time()

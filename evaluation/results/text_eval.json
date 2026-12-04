@@ -8,14 +8,14 @@
    "passed": 308,
    "pass_rate": 0.987,
    "pass_rate_per_run": [
+    0.981,
     0.99,
-    0.99,
-    0.981
+    0.99
    ],
    "failed_because": {
     "placeholder_check": 4
    },
-   "tokens": 451950
+   "tokens": 458034
   },
   "by_source": {
    "explanation": {
@@ -23,14 +23,14 @@
     "passed": 104,
     "pass_rate": 0.963,
     "pass_rate_per_run": [
+     0.944,
      0.972,
-     0.972,
-     0.944
+     0.972
     ],
     "failed_because": {
      "placeholder_check": 4
     },
-    "tokens": 91706
+    "tokens": 97790
    },
    "summary": {
     "texts": 204,
@@ -48,29 +48,31 @@
   "by_kind": {
    "escalate_to_department": {
     "texts": 12,
-    "passed": 11,
-    "pass_rate": 0.917,
+    "passed": 9,
+    "pass_rate": 0.75,
     "pass_rate_per_run": [
-     1.0,
-     1.0,
+     0.75,
+     0.75,
      0.75
+    ],
+    "failed_because": {
+     "placeholder_check": 3
+    },
+    "tokens": 9471
+   },
+   "propose_budget_change": {
+    "texts": 6,
+    "passed": 5,
+    "pass_rate": 0.833,
+    "pass_rate_per_run": [
+     0.5,
+     1.0,
+     1.0
     ],
     "failed_because": {
      "placeholder_check": 1
     },
-    "tokens": 8641
-   },
-   "propose_budget_change": {
-    "texts": 6,
-    "passed": 6,
-    "pass_rate": 1.0,
-    "pass_rate_per_run": [
-     1.0,
-     1.0,
-     1.0
-    ],
-    "failed_because": {},
-    "tokens": 4694
+    "tokens": 4938
    },
    "propose_key_disable": {
     "texts": 21,
@@ -82,21 +84,19 @@
      1.0
     ],
     "failed_because": {},
-    "tokens": 19983
+    "tokens": 21811
    },
    "propose_pod_stop": {
     "texts": 24,
-    "passed": 21,
-    "pass_rate": 0.875,
+    "passed": 24,
+    "pass_rate": 1.0,
     "pass_rate_per_run": [
-     0.875,
-     0.875,
-     0.875
+     1.0,
+     1.0,
+     1.0
     ],
-    "failed_because": {
-     "placeholder_check": 3
-    },
-    "tokens": 18323
+    "failed_because": {},
+    "tokens": 20125
    },
    "summary_department": {
     "texts": 6,
@@ -132,7 +132,7 @@
      1.0
     ],
     "failed_because": {},
-    "tokens": 40065
+    "tokens": 41445
    }
   }
  }

@@ -1,7 +1,7 @@
 """Placeholders (v2 of tasks 4 and 7): the model writes {path}, code writes the number."""
 import pytest
 
-from app.workflow.placeholders import check_raw, fill, fmt, placeholder_list
+from app.workflow.placeholders import add_differences, check_raw, fill, fmt, placeholder_list
 
 FACTS = {
     "team_name": "FYP Team 2",
@@ -61,3 +61,23 @@ def test_the_list_shows_every_usable_placeholder_and_its_value():
     lines = placeholder_list(FACTS).splitlines()
     assert "{forecast.spent_usd} = $1,234.50" in lines and "{teams[0].change_pct} = 13.1%" in lines
     assert not any("will_exceed" in line for line in lines)
+
+
+def test_code_adds_the_differences_a_text_needs():
+    facts = {"anomaly": {"latest_usd": 9.0, "baseline_usd": 1.0},
+             "forecast": {"projected_total_usd": 78.0, "balance_usd": 50.0},
+             "budget": {"projected_demand_usd": 146.26, "grant_ceiling_usd": 100.0},
+             "jumps": [{"latest_usd": 8.5, "baseline_usd": 0.3}]}
+    out = add_differences(facts)
+    assert out["anomaly"]["jump_usd"] == 8.0 and out["jumps"][0]["jump_usd"] == 8.2
+    assert out["forecast"]["projected_over_budget_usd"] == 28.0
+    assert out["budget"]["projected_over_ceiling_usd"] == 46.26
+    assert "jump_usd" not in facts["anomaly"]  # the original facts are not changed
+    assert fill(out, "It rose by {anomaly.jump_usd}.") == "It rose by $8.00."
+
+
+def test_no_difference_when_not_over_or_a_number_is_missing():
+    out = add_differences({"forecast": {"projected_total_usd": 40.0, "balance_usd": 50.0},
+                           "budget": {"projected_demand_usd": 90.0, "grant_ceiling_usd": None}})
+    assert "projected_over_budget_usd" not in out["forecast"]
+    assert "projected_over_ceiling_usd" not in out["budget"]
