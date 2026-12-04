@@ -254,12 +254,6 @@ git checkout v1.0.0
 | `docs/` | Design, decisions, contract, evaluation write-ups, traces |
 | `demo/` | The demo scenarios |
 
-## Rules
-
-1. **Contract first.** `docs/contract/` and `backend/app/models/` change only through a PR the other two approve.
-2. **Mocks first.** Build against `adapters/mock.py` and the seed data.
-3. **One folder per slice.** Edit mostly your own folders (see `.github/CODEOWNERS`).
-
 ## Team
 
 Leen Itani · Nanar Lilas · Alaa Kalach. Course: Agentic Systems, AUB, Fall 2026.

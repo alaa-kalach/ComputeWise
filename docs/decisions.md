@@ -4,9 +4,9 @@ The choices we made while building ComputeWise, what each one means in practice,
 made it. They answer the open questions in the design document and the questions that came up
 while building.
 
-**Status.** Every decision below is **built and tested**, except the one item marked
-**Not done**. The numbers (D1, D2...) are referred to in the code, the tests and the other
-documents, so they are kept as they were, even where the order looks unusual.
+**Status.** Every decision below is **built and tested**. The numbers (D1, D2...) are referred to
+in the code, the tests and the other documents, so they are kept as they were, even where the
+order looks unusual.
 
 ---
 
@@ -166,9 +166,6 @@ the numbers are stale: the department and professor dashboards show a red banner
 budgets may be out of date, pod launches and starts are refused (D16), because the sync is also
 what stops pods at the limit, and the review decides nothing, because it would be deciding on old
 numbers.
-
-**Not done:** telling the department by message when the sync stops. Today it shows only as the
-banner on the dashboards.
 
 ---
 
