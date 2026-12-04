@@ -57,9 +57,9 @@ def test_a_failure_is_stored_and_retried_after_an_hour(session):
     assert len(up.calls) == 1 and len(rows(session)) == 1
 
 
-def test_a_wrong_number_is_stored_as_no_summary(session):
+def test_a_number_written_by_the_model_is_stored_as_no_summary(session):
     row = weekly_summary_for(session, WEEK, "department", DEPT, llm=FakeLLM("Spending was $123.45."), now=NOW)
-    assert row.text is None and row.why == "number_check"
+    assert row.text is None and row.why == "placeholder_check"
 
 
 def test_the_department_and_the_professor_get_their_own(session):

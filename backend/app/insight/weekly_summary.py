@@ -1,15 +1,18 @@
 """The LLM's short summary at the top of "Last week" (task 7), also used in the weekly emails.
 
 Code computes the report (reports.weekly_report); the model only words it. It gets the
-report's numbers as FACTS, with names instead of ids, and no tools. Its text must then pass the
-same number check as the workflow's warnings (app.workflow.writer): every number in the text
-appears in the facts, and no id appears at all. If the check fails, the model is down, or it
-answers nothing, there is NO summary (text None) and the report is shown without one: a
-wrong number in a summary is worse than no summary.
+report's numbers as FACTS, with names instead of ids, and no tools. v2 (Dec 4): it never writes
+a number itself; it writes placeholders such as {total.this_week_usd} and code fills in the
+values (app/workflow/placeholders.py, the same as the workflow's warnings). Its raw text must pass
+check_raw (no digit or number word of its own, no unknown placeholder, no change described in
+the wrong direction, no id) and the filled text must be short enough. If a check fails, the
+model is down, or it answers nothing, there is NO summary (text None) and the report is shown
+without one: a wrong number in a summary is worse than no summary.
 
     result = summarize(report, audience="department", team_names={...})
     result.text      # the summary, or None
-    result.why       # None, "number_check", "format_check", "empty" or "llm_error: ..."
+    result.why       # None, "placeholder_check", "format_check", "empty" or "llm_error: ..."
+    result.raw       # the model's reply before filling, kept for the text evaluation (task 16)
 """
 from __future__ import annotations
 
@@ -19,6 +22,7 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 from typing import Any
 
+from app.workflow import placeholders
 from app.workflow.writer import NUMBER, TOLERANCE, UUID, _numbers_in
 
 AUDIENCES = ("department", "professor")
@@ -26,10 +30,8 @@ MAX_CHARS = 700
 
 SYSTEM = (
     "You write the short weekly spending summary for ComputeWise, a budget tool for a university lab. "
-    "You get FACTS as JSON. Use only the facts. Every number you write must appear in the facts exactly "
-    "as given: write money as a dollar amount with two decimals (42.5 is $42.50), percentages exactly as "
-    "change_pct, and never add, subtract, "
-    "round, convert or make up numbers, dates or names. Never write an id. Write only about spending: "
+    "You get FACTS as JSON and a list of PLACEHOLDERS. Use only the facts. " + placeholders.RULES + " "
+    "Never add, subtract, compare by your own arithmetic, or make up numbers, dates or names. Never write an id. Write only about spending: "
     "never mention proposals, warnings, alerts or decisions, which are listed separately with their own "
     "counts. Plain words, no markdown, no lists, no greeting, no advice."
 )
@@ -50,6 +52,7 @@ class SummaryResult:
     text: str | None
     why: str | None = None  # why there is no summary
     problems: list[str] = field(default_factory=list)
+    raw: str | None = None  # the model's reply before the placeholders were filled
     tokens: int = 0
     seconds: float = 0.0
 
@@ -134,18 +137,22 @@ def summarize(report: dict, audience: str, team_names: dict[str, str] | None = N
             llm = LLM(use_cache=False, max_attempts=2)  # shown on a page: fail fast, no summary
         reply = llm.chat([
             {"role": "system", "content": SYSTEM},
-            {"role": "user", "content": f"{INSTRUCTION[audience]}\n\nFACTS:\n{json.dumps(facts, default=str, indent=1)}"},
+            {"role": "user", "content": f"{INSTRUCTION[audience]}\n\nFACTS:\n{json.dumps(facts, default=str, indent=1)}"
+                                        f"\n\nPLACEHOLDERS:\n{placeholders.placeholder_list(facts)}"},
         ])
-        text = (reply.get("content") or "").strip()
+        raw = (reply.get("content") or "").strip()
+        result.raw = raw or None
         result.tokens = (reply.get("usage") or {}).get("total_tokens", 0)
-        problems = check_summary(facts, text)
-        if not text:
+        if not raw:
             result.why = "empty"
-        elif problems:
-            result.problems = problems
-            result.why = "number_check" if all(p.startswith(("number", "id")) for p in problems) else "format_check"
+        elif problems := placeholders.check_raw(facts, raw):
+            result.problems, result.why = problems, "placeholder_check"
         else:
-            result.text = text
+            text = placeholders.fill(facts, raw)
+            if len(text) > MAX_CHARS:
+                result.problems, result.why = [f"too long: {len(text)} characters"], "format_check"
+            else:
+                result.text = text
     except Exception as exc:  # the model being down must never break the report
         result.why = f"llm_error: {type(exc).__name__}"
     result.seconds = round(time.time() - start, 2)

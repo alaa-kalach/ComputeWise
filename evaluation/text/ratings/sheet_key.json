@@ -1,0 +1,182 @@
+{
+ "T01": {
+  "source": "explanation",
+  "kind": "propose_budget_change",
+  "run": 2,
+  "case": "forecast_05"
+ },
+ "T02": {
+  "source": "explanation",
+  "kind": "propose_pod_stop",
+  "run": 2,
+  "case": "keys_pods_04"
+ },
+ "T03": {
+  "source": "summary",
+  "kind": "summary_department",
+  "run": 1,
+  "case": "department:Computer Science:2026-11-23"
+ },
+ "T04": {
+  "source": "explanation",
+  "kind": "propose_key_disable",
+  "run": 2,
+  "case": "judgment_02"
+ },
+ "T05": {
+  "source": "summary",
+  "kind": "summary_department",
+  "run": 2,
+  "case": "department:Computer Science:2026-11-16"
+ },
+ "T06": {
+  "source": "summary",
+  "kind": "summary_professor",
+  "run": 1,
+  "case": "professor:Prof. Reem Karam:2026-11-16"
+ },
+ "T07": {
+  "source": "summary",
+  "kind": "summary_professor",
+  "run": 1,
+  "case": "professor:Prof. Wael Najjar:2026-11-23"
+ },
+ "T08": {
+  "source": "summary",
+  "kind": "summary_professor",
+  "run": 1,
+  "case": "professor:Prof. Nour Kfoury:2026-11-23"
+ },
+ "T09": {
+  "source": "explanation",
+  "kind": "warn_user",
+  "run": 3,
+  "case": "budgets_05"
+ },
+ "T10": {
+  "source": "explanation",
+  "kind": "propose_pod_stop",
+  "run": 1,
+  "case": "edge_06"
+ },
+ "T11": {
+  "source": "summary",
+  "kind": "summary_professor",
+  "run": 1,
+  "case": "professor:Prof. Georges Akl:2026-11-23"
+ },
+ "T12": {
+  "source": "explanation",
+  "kind": "propose_budget_change",
+  "run": 1,
+  "case": "forecast_13"
+ },
+ "T13": {
+  "source": "explanation",
+  "kind": "warn_user",
+  "run": 1,
+  "case": "forecast_14"
+ },
+ "T14": {
+  "source": "summary",
+  "kind": "summary_department",
+  "run": 2,
+  "case": "department:Computer Science:2026-11-23"
+ },
+ "T15": {
+  "source": "explanation",
+  "kind": "propose_key_disable",
+  "run": 1,
+  "case": "keys_pods_05"
+ },
+ "T16": {
+  "source": "explanation",
+  "kind": "warn_user",
+  "run": 2,
+  "case": "keys_pods_06"
+ },
+ "T17": {
+  "source": "summary",
+  "kind": "summary_professor",
+  "run": 1,
+  "case": "professor:Prof. Wael Najjar:2026-11-16"
+ },
+ "T18": {
+  "source": "explanation",
+  "kind": "warn_user",
+  "run": 1,
+  "case": "budgets_06"
+ },
+ "T19": {
+  "source": "explanation",
+  "kind": "propose_pod_stop",
+  "run": 2,
+  "case": "forecast_10"
+ },
+ "T20": {
+  "source": "explanation",
+  "kind": "warn_user",
+  "run": 2,
+  "case": "budgets_04"
+ },
+ "T21": {
+  "source": "explanation",
+  "kind": "escalate_to_department",
+  "run": 3,
+  "case": "forecast_06"
+ },
+ "T22": {
+  "source": "explanation",
+  "kind": "warn_user",
+  "run": 1,
+  "case": "keys_pods_06"
+ },
+ "T23": {
+  "source": "explanation",
+  "kind": "escalate_to_department",
+  "run": 2,
+  "case": "forecast_18"
+ },
+ "T24": {
+  "source": "summary",
+  "kind": "summary_professor",
+  "run": 1,
+  "case": "professor:Prof. Dima Hamdan:2026-11-16"
+ },
+ "T25": {
+  "source": "summary",
+  "kind": "summary_department",
+  "run": 3,
+  "case": "department:Computer Science:2026-11-16"
+ },
+ "T26": {
+  "source": "summary",
+  "kind": "summary_professor",
+  "run": 1,
+  "case": "professor:Prof. Anthony Sfeir:2026-11-23"
+ },
+ "T27": {
+  "source": "explanation",
+  "kind": "warn_user",
+  "run": 1,
+  "case": "forecast_04"
+ },
+ "T28": {
+  "source": "explanation",
+  "kind": "warn_user",
+  "run": 3,
+  "case": "forecast_05"
+ },
+ "T29": {
+  "source": "summary",
+  "kind": "summary_professor",
+  "run": 1,
+  "case": "professor:Prof. Tala Baz:2026-11-16"
+ },
+ "T30": {
+  "source": "explanation",
+  "kind": "propose_key_disable",
+  "run": 1,
+  "case": "forecast_04"
+ }
+}

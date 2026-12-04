@@ -24,6 +24,10 @@ REPORT = {
 }
 GOOD = ("Spending reached $52.50 last week, up 5.0% from $50.00. Karim Haddad spent the most at $42.50, "
         "up 41.7%, while Rania Khoury fell 50.0% to $10.00.")
+# What the model writes (v2): placeholders, never a number. Filled in, it is exactly GOOD.
+GOOD_RAW = ("Spending reached {total.this_week_usd} last week, up {total.change_pct} from {total.week_before_usd}. "
+            "{professors[0].name} spent the most at {professors[0].this_week_usd}, up {professors[0].change_pct}, "
+            "while {professors[1].name} fell {professors[1].change_pct} to {professors[1].this_week_usd}.")
 
 
 class FakeLLM:
@@ -77,23 +81,33 @@ def test_a_wrong_number_or_an_id_fails(bad, problem):
     assert problem in check_summary(build_facts(REPORT, "department", TEAMS), bad)
 
 
+def test_a_drop_written_without_its_minus_sign_passes():
+    facts = {"total": {"this_week_usd": 10.0, "week_before_usd": 12.0, "change_pct": -16.7}}
+    assert check_summary(facts, "Spending fell by 16.7% to $10.00, from $12.00 the week before.") == []
+
+
 def test_a_long_text_fails():
     assert any(p.startswith("too long") for p in check_summary(build_facts(REPORT, "department", TEAMS), GOOD * 6))
 
 
 # ---------------------------------------------------------------- summarize
 def test_a_good_summary_is_used():
-    llm = FakeLLM(GOOD)
+    llm = FakeLLM(GOOD_RAW)
     result = summarize(REPORT, "department", TEAMS, llm=llm)
     assert result.text == GOOD and result.source == "llm" and result.why is None and result.tokens == 120
+    assert result.raw == GOOD_RAW
     prompt = llm.calls[0][1]["content"]
     assert "department admin" in prompt and "Karim Haddad" in prompt and PROF_A not in prompt
+    assert "{professors[1].change_pct} = 50.0%" in prompt  # the placeholders, with what they show
     assert "never mention proposals" in llm.calls[0][0]["content"]
 
 
 @pytest.mark.parametrize("llm, why", [
-    (FakeLLM(GOOD.replace("$10.00", "$12.00")), "number_check"),
-    (FakeLLM(GOOD * 6), "format_check"),
+    (FakeLLM(GOOD), "placeholder_check"),  # v2: a number written by the model itself
+    (FakeLLM(GOOD_RAW.replace("{professors[1].this_week_usd}", "{professors[1].spent}")), "placeholder_check"),
+    (FakeLLM(GOOD_RAW.replace("fell {professors[1]", "rose {professors[1]")), "placeholder_check"),
+    (FakeLLM(GOOD_RAW + " Two professors spent money."), "placeholder_check"),
+    (FakeLLM(GOOD_RAW * 6), "format_check"),
     (FakeLLM(""), "empty"),
     (FakeLLM(None), "empty"),
     (FakeLLM(error=TimeoutError()), "llm_error: TimeoutError"),
@@ -105,6 +119,6 @@ def test_anything_wrong_means_no_summary(llm, why):
 
 def test_a_week_with_no_spend_asks_nothing():
     empty = {**REPORT, "rows": [], "totals": {"this_week_usd": 0.0, "last_week_usd": 0.0, "change_pct": None}}
-    llm = FakeLLM(GOOD)
+    llm = FakeLLM(GOOD_RAW)
     result = summarize(empty, "department", TEAMS, llm=llm)
     assert result.text is None and result.why == "no spend" and llm.calls == []

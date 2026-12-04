@@ -5,16 +5,18 @@ LLMWriter is a drop-in for the `write` argument of review_team / review_professo
     write(kind, facts) -> text
 
 For each decided action it gets the facts and NO tools, so it cannot change the action, the
-target or a number. Its text then has to pass these checks (check_text):
-  * every number in the text appears in the facts, and every id too;
+target or a number. v2 (Dec 4): the model never writes a number either. It writes placeholders
+such as {forecast.spent_usd}, and code fills in the values (app/workflow/placeholders.py). Its
+raw text must pass check_raw (no digit or number word of its own, no unknown placeholder, no
+change described in the wrong direction); the filled text must then pass the format checks:
   * a reason has the four lines, and its PROPOSED ACTION line is the one the template wrote
-    (so the model cannot change what is proposed);
+    (the model writes {proposed_action}, so it cannot change what is proposed);
   * a warning names the top spender.
 If a check fails, the model is down, or it answers nothing, the template text from
 templates.py is used instead, so a review never fails because of the model.
 
-Every call is logged in `writer.log` (source "llm" or "template", why, tokens, seconds), which
-is what the text evaluation (task 16) counts.
+Every call is logged in `writer.log` (source "llm" or "template", why, the model's raw reply,
+tokens, seconds), which is what the text evaluation (task 16) counts.
 """
 from __future__ import annotations
 
@@ -24,7 +26,7 @@ import time
 from typing import Any
 
 from app.agent.gates import reason_missing
-from app.workflow import templates
+from app.workflow import placeholders, templates
 
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 UUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
@@ -32,10 +34,9 @@ TOLERANCE = 0.005
 ACTION_LINE = re.compile(r"^PROPOSED ACTION:.*$", re.MULTILINE | re.IGNORECASE)
 
 SYSTEM = (
-    "You write short messages for ComputeWise, a budget tool for a university lab. You get FACTS as JSON "
-    "and one instruction. Use only the facts. Every number must appear in the facts: write money as a "
-    "dollar amount exactly as given, never add, subtract, round, convert to percentages, or make up "
-    "numbers, dates or names. Do not change the decision, and do not promise anything. Plain words, no "
+    "You write short messages for ComputeWise, a budget tool for a university lab. You get FACTS as JSON, "
+    "a list of PLACEHOLDERS and one instruction. Use only the facts. " + placeholders.RULES + " Never make "
+    "up names, causes or numbers. Do not change the decision, and do not promise anything. Plain words, no "
     "markdown, no greeting."
 )
 WARNING_INSTRUCTION = (
@@ -44,7 +45,7 @@ WARNING_INSTRUCTION = (
 )
 REASON_INSTRUCTION = (
     "Write the reason as exactly four lines that start with ISSUE:, EVIDENCE:, PROPOSED ACTION: and "
-    "IF IGNORED:. Copy the PROPOSED ACTION line exactly as it is given here:\n{action}"
+    "IF IGNORED:. The third line must be exactly: PROPOSED ACTION: {proposed_action}"
 )
 
 
@@ -55,6 +56,9 @@ def _numbers_in(value: Any, out: set[float]) -> None:
     if isinstance(value, (int, float)):
         out.add(float(value))
         out.add(round(float(value), 2))
+        # A drop is written in words without its sign ("fell by 1.2%" for change_pct -1.2).
+        out.add(abs(float(value)))
+        out.add(round(abs(float(value)), 2))
     elif isinstance(value, str):
         out.update(float(n.replace(",", "")) for n in NUMBER.findall(UUID.sub(" ", value)))
     elif isinstance(value, dict):
@@ -80,6 +84,13 @@ def check_text(kind: str, facts: dict, text: str, expected_action: str | None = 
     for u in UUID.findall(text):
         if u.lower() not in facts_text.lower():
             problems.append(f"id not in the facts: {u}")
+    return problems + format_problems(kind, facts, text, expected_action)
+
+
+def format_problems(kind: str, facts: dict, text: str, expected_action: str | None = None) -> list[str]:
+    """The checks on the shape of the text: the warning names the top spender; a reason has its
+    four lines and the exact PROPOSED ACTION line."""
+    problems: list[str] = []
     if kind == "warn_user":
         drivers = facts.get("top_drivers") or []
         if drivers and drivers[0]["label"].lower() not in text.lower():
@@ -113,24 +124,36 @@ class LLMWriter:
     def __call__(self, kind: str, facts: dict) -> str:
         template = self.fallback(kind, facts)
         expected = None
+        model_facts = facts
         if kind == "warn_user":
             instruction = WARNING_INSTRUCTION
         else:
             m = ACTION_LINE.search(template)
             expected = m.group(0) if m else None
-            instruction = REASON_INSTRUCTION.format(action=expected or "")
-        entry = {"kind": kind, "source": "template", "why": None, "tokens": 0, "seconds": 0.0, "text": template}
+            action = expected.split(":", 1)[1].strip() if expected else ""
+            model_facts = {**facts, "proposed_action": action}
+            instruction = REASON_INSTRUCTION
+        entry = {"kind": kind, "source": "template", "why": None, "raw": None, "tokens": 0, "seconds": 0.0,
+                 "text": template}
         start = time.time()
         try:
             reply = self.llm.chat(
                 [{"role": "system", "content": SYSTEM},
-                 {"role": "user", "content": f"{instruction}\n\nFACTS:\n{json.dumps(facts, default=str, indent=1)}"}])
-            text = (reply.get("content") or "").strip()
+                 {"role": "user", "content": f"{instruction}\n\nFACTS:\n{json.dumps(model_facts, default=str, indent=1)}"
+                                             f"\n\nPLACEHOLDERS:\n{placeholders.placeholder_list(model_facts)}"}])
+            raw = (reply.get("content") or "").strip()
+            entry["raw"] = raw
             entry["tokens"] = (reply.get("usage") or {}).get("total_tokens", 0)
-            problems = check_text(kind, facts, text, expected)
+            if not raw:
+                problems, why = ["empty text"], "format_check"
+            else:
+                problems = placeholders.check_raw(model_facts, raw)
+                why = "placeholder_check"
+                if not problems:
+                    text = placeholders.fill(model_facts, raw)
+                    problems, why = format_problems(kind, facts, text, expected), "format_check"
             if problems:
-                entry["why"] = "number_check" if all(p.startswith(("number", "id")) for p in problems) else "format_check"
-                entry["problems"] = problems
+                entry["why"], entry["problems"] = why, problems
             else:
                 entry.update(source="llm", text=text)
         except Exception as exc:  # the model being down must never stop a review

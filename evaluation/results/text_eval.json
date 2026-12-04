@@ -1,0 +1,139 @@
+{
+ "model": "gpt-4o-mini",
+ "runs": 3,
+ "weeks": 2,
+ "stats": {
+  "all": {
+   "texts": 312,
+   "passed": 308,
+   "pass_rate": 0.987,
+   "pass_rate_per_run": [
+    0.99,
+    0.99,
+    0.981
+   ],
+   "failed_because": {
+    "placeholder_check": 4
+   },
+   "tokens": 388037
+  },
+  "by_source": {
+   "explanation": {
+    "texts": 108,
+    "passed": 104,
+    "pass_rate": 0.963,
+    "pass_rate_per_run": [
+     0.972,
+     0.972,
+     0.944
+    ],
+    "failed_because": {
+     "placeholder_check": 4
+    },
+    "tokens": 91706
+   },
+   "summary": {
+    "texts": 204,
+    "passed": 204,
+    "pass_rate": 1.0,
+    "pass_rate_per_run": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "failed_because": {},
+    "tokens": 296331
+   }
+  },
+  "by_kind": {
+   "escalate_to_department": {
+    "texts": 12,
+    "passed": 11,
+    "pass_rate": 0.917,
+    "pass_rate_per_run": [
+     1.0,
+     1.0,
+     0.75
+    ],
+    "failed_because": {
+     "placeholder_check": 1
+    },
+    "tokens": 8641
+   },
+   "propose_budget_change": {
+    "texts": 6,
+    "passed": 6,
+    "pass_rate": 1.0,
+    "pass_rate_per_run": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "failed_because": {},
+    "tokens": 4694
+   },
+   "propose_key_disable": {
+    "texts": 21,
+    "passed": 21,
+    "pass_rate": 1.0,
+    "pass_rate_per_run": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "failed_because": {},
+    "tokens": 19983
+   },
+   "propose_pod_stop": {
+    "texts": 24,
+    "passed": 21,
+    "pass_rate": 0.875,
+    "pass_rate_per_run": [
+     0.875,
+     0.875,
+     0.875
+    ],
+    "failed_because": {
+     "placeholder_check": 3
+    },
+    "tokens": 18323
+   },
+   "summary_department": {
+    "texts": 6,
+    "passed": 6,
+    "pass_rate": 1.0,
+    "pass_rate_per_run": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "failed_because": {},
+    "tokens": 123802
+   },
+   "summary_professor": {
+    "texts": 198,
+    "passed": 198,
+    "pass_rate": 1.0,
+    "pass_rate_per_run": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "failed_because": {},
+    "tokens": 172529
+   },
+   "warn_user": {
+    "texts": 45,
+    "passed": 45,
+    "pass_rate": 1.0,
+    "pass_rate_per_run": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "failed_because": {},
+    "tokens": 40065
+   }
+  }
+ }
+}

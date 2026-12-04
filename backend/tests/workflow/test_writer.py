@@ -12,6 +12,10 @@ POD_FACTS = {"team_name": "FYP Team 1", "forecast": FORECAST, "pod": {
 
 GOOD_WARNING = ("FYP Team 2 has spent $41.00 of its $50.00 budget and is projected to reach $65.00, so its money "
                 "will run out in about 4 days. The biggest spender is Lina's RTX A5000 pod.")
+# What the model writes (v2): placeholders, never a number. Filled in, it is exactly GOOD_WARNING.
+GOOD_RAW = ("{team_name} has spent {forecast.spent_usd} of its {forecast.balance_usd} budget and is projected to "
+            "reach {forecast.projected_total_usd}, so its money will run out in about {forecast.days_until_runout} "
+            "days. The biggest spender is {top_drivers[0].label}.")
 
 
 class FakeLLM:
@@ -75,22 +79,36 @@ def test_a_reason_needs_four_lines_and_cannot_change_the_action():
 
 
 # ---------------------------------------------------------------- the writer
-def test_good_model_text_is_used():
-    w = LLMWriter(FakeLLM(GOOD_WARNING))
+def test_good_model_text_is_used_with_the_numbers_filled_in_by_code():
+    w = LLMWriter(FakeLLM(GOOD_RAW))
     assert w("warn_user", WARN_FACTS) == GOOD_WARNING
-    assert w.log[0]["source"] == "llm" and w.log[0]["tokens"] == 100
+    assert w.log[0]["source"] == "llm" and w.log[0]["tokens"] == 100 and w.log[0]["raw"] == GOOD_RAW
 
 
-def test_the_model_gets_the_facts_and_no_tools():
-    llm = FakeLLM(GOOD_WARNING)
+def test_the_model_gets_the_facts_the_placeholders_and_no_tools():
+    llm = FakeLLM(GOOD_RAW)
     LLMWriter(llm)("warn_user", WARN_FACTS)
-    assert "tools" not in llm.calls[0][0] and "Lina's RTX A5000 pod" in llm.calls[0][1]["content"]
+    prompt = llm.calls[0][1]["content"]
+    assert "tools" not in llm.calls[0][0] and "Lina's RTX A5000 pod" in prompt
+    assert "{forecast.spent_usd} = $41.00" in prompt and "Never write a digit" in llm.calls[0][0]["content"]
 
 
-def test_bad_text_falls_back_to_the_template():
-    w = LLMWriter(FakeLLM(GOOD_WARNING.replace("$65.00", "$70.00")))
+def test_a_number_written_by_the_model_falls_back_to_the_template():
+    w = LLMWriter(FakeLLM(GOOD_WARNING))  # right numbers, but written by the model, not by code
     assert w("warn_user", WARN_FACTS) == templates.write("warn_user", WARN_FACTS)
-    assert w.log[0]["source"] == "template" and w.log[0]["why"] == "number_check"
+    assert w.log[0]["source"] == "template" and w.log[0]["why"] == "placeholder_check"
+    assert w.log[0]["raw"] == GOOD_WARNING  # kept for the text evaluation
+
+
+def test_a_reason_gets_its_action_line_from_code():
+    action = templates.write("propose_pod_stop", POD_FACTS).split("\n")[2]
+    raw = ("ISSUE: {pod.user}'s {pod.gpu_type} pod in {team_name} is idle.\n"
+           "EVIDENCE: Unused for {pod.idle_hours} hours, costing {pod.idle_cost_usd}.\n"
+           "PROPOSED ACTION: {proposed_action}\nIF IGNORED: It keeps billing.")
+    w = LLMWriter(FakeLLM(raw))
+    text = w("propose_pod_stop", POD_FACTS)
+    assert w.log[0]["source"] == "llm" and text.split("\n")[2] == action
+    assert "Unused for 30 hours, costing $15.00." in text
 
 
 def test_a_missing_line_falls_back_with_a_format_reason():
@@ -117,7 +135,7 @@ def test_the_template_text_itself_always_passes_its_own_checks():
 
 
 def test_the_stats_count_what_task_16_needs():
-    w = LLMWriter(FakeLLM(GOOD_WARNING))
+    w = LLMWriter(FakeLLM(GOOD_RAW))
     w("warn_user", WARN_FACTS)
     w.llm.content = "no numbers right but no spender named"
     w("warn_user", WARN_FACTS)
