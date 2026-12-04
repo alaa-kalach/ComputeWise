@@ -48,8 +48,12 @@ export function ProposalReport() {
       {data && data.total > 0 && (
         <>
           <p className="item-meta">
-            {data.decided} of {data.total} decided, {pct(data.approval_rate)} approved
-            {data.waiting > 0 ? `, ${data.waiting} still waiting` : ""}.
+            {data.decided === 0
+              ? data.total === 1
+                ? "The one proposal hasn't been decided yet."
+                : `None of the ${data.total} proposals has been decided yet.`
+              : `${data.decided} of ${data.total} decided, ${pct(data.approval_rate)} approved` +
+                (data.waiting > 0 ? `, ${data.waiting} still waiting.` : ".")}
           </p>
           <div className="table-wrap">
             <table className="table">

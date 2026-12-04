@@ -57,7 +57,7 @@ describe("Task 12: how proposals were received", () => {
     const section = await openAsDana();
     expect(await within(section).findByText("Old one")).toBeInTheDocument(); // all time
     await userEvent.click(within(section).getByRole("button", { name: "30 days" }));
-    expect(await within(section).findByText(/0 of 1 decided/)).toBeInTheDocument();
+    expect(await within(section).findByText("The one proposal hasn't been decided yet.")).toBeInTheDocument();
     expect(within(section).queryByText("Old one")).toBeNull();
   });
 });
