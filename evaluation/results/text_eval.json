@@ -15,7 +15,7 @@
    "failed_because": {
     "placeholder_check": 4
    },
-   "tokens": 388037
+   "tokens": 451950
   },
   "by_source": {
    "explanation": {
@@ -42,7 +42,7 @@
      1.0
     ],
     "failed_because": {},
-    "tokens": 296331
+    "tokens": 360244
    }
   },
   "by_kind": {
@@ -108,7 +108,7 @@
      1.0
     ],
     "failed_because": {},
-    "tokens": 123802
+    "tokens": 147176
    },
    "summary_professor": {
     "texts": 198,
@@ -120,7 +120,7 @@
      1.0
     ],
     "failed_because": {},
-    "tokens": 172529
+    "tokens": 213068
    },
    "warn_user": {
     "texts": 45,

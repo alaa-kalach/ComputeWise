@@ -31,7 +31,10 @@ MAX_CHARS = 700
 SYSTEM = (
     "You write the short weekly spending summary for ComputeWise, a budget tool for a university lab. "
     "You get FACTS as JSON and a list of PLACEHOLDERS. Use only the facts. " + placeholders.RULES + " "
-    "Never add, subtract, compare by your own arithmetic, or make up numbers, dates or names. Never write an id. Write only about spending: "
+    "Never add, subtract, compare by your own arithmetic, or make up numbers, dates or names. "
+    "Never decide yourself who spent the most or changed the most: the lists are already sorted by code from "
+    "the highest spend to the lowest (spend_rank 1 is the highest), and most_increased and most_decreased "
+    "name the biggest rise and the biggest drop. Never write an id. Write only about spending: "
     "never mention proposals, warnings, alerts or decisions, which are listed separately with their own "
     "counts. Plain words, no markdown, no lists, no greeting, no advice."
 )
@@ -98,11 +101,32 @@ def build_facts(report: dict, audience: str, team_names: dict[str, str] | None =
     }
     # No proposal counts: the report counts the proposals MADE that week, which the model read as
     # "none waiting" when an older one still was. The page and the email list proposals themselves.
+    # Code ranks; the model only reads the ranking. Asked to find the highest of 32 unsorted
+    # professors, it named the second one in 3 of 4 department summaries (task 16, Dec 4).
     if audience == "department":
-        facts["professors"] = professors
+        facts["professors"] = _ranked(professors)
+        for p in facts["professors"]:
+            p["teams"] = _ranked(p["teams"])
+        facts.update(_extremes(facts["professors"]))
     else:
-        facts["teams"] = professors[0]["teams"] if professors else []
+        facts["teams"] = _ranked(professors[0]["teams"] if professors else [])
+        facts.update(_extremes(facts["teams"]))
     return facts
+
+
+def _ranked(rows: list[dict]) -> list[dict]:
+    """Highest spend first, each with its spend_rank (1 = highest). Ties keep the name order."""
+    rows = sorted(rows, key=lambda r: (-r["this_week_usd"], r["name"]))
+    return [{"spend_rank": i, **r} for i, r in enumerate(rows, start=1)]
+
+
+def _extremes(rows: list[dict]) -> dict:
+    """The biggest rise and the biggest drop in percent, worked out by code (None if there is none)."""
+    changed = [r for r in rows if r.get("change_pct") is not None]
+    up = max((r for r in changed if r["change_pct"] > 0), key=lambda r: r["change_pct"], default=None)
+    down = min((r for r in changed if r["change_pct"] < 0), key=lambda r: r["change_pct"], default=None)
+    pick = lambda r: {"name": r["name"], "change_pct": r["change_pct"]} if r else None  # noqa: E731
+    return {"most_increased": pick(up), "most_decreased": pick(down)}
 
 
 def check_summary(facts: dict, text: str) -> list[str]:

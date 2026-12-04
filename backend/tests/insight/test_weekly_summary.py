@@ -46,7 +46,7 @@ def test_the_department_gets_names_never_ids():
     facts = build_facts(REPORT, "department", TEAMS)
     assert [p["name"] for p in facts["professors"]] == ["Karim Haddad", "Rania Khoury"]
     assert facts["professors"][0]["teams"] == [  # a team with no spend either week is left out
-        {"name": "FYP Team 1", "this_week_usd": 42.5, "week_before_usd": 30.0, "change_pct": 41.7}]
+        {"spend_rank": 1, "name": "FYP Team 1", "this_week_usd": 42.5, "week_before_usd": 30.0, "change_pct": 41.7}]
     assert facts["week"] == {"from": "2026-11-09", "to": "2026-11-15"}
     assert "proposals_this_week" not in facts and "pending" not in str(facts)  # spending only
     text = str(facts)
@@ -79,6 +79,15 @@ def test_a_summary_with_only_the_facts_passes():
 ])
 def test_a_wrong_number_or_an_id_fails(bad, problem):
     assert problem in check_summary(build_facts(REPORT, "department", TEAMS), bad)
+
+
+def test_code_ranks_the_spenders_and_names_the_biggest_changes():
+    report = {**REPORT, "rows": list(reversed(REPORT["rows"]))}  # lowest spender first
+    facts = build_facts(report, "department", TEAMS)
+    assert [p["name"] for p in facts["professors"]] == ["Karim Haddad", "Rania Khoury"]
+    assert [p["spend_rank"] for p in facts["professors"]] == [1, 2]
+    assert facts["most_increased"] == {"name": "Karim Haddad", "change_pct": 41.7}
+    assert facts["most_decreased"] == {"name": "Rania Khoury", "change_pct": -50.0}
 
 
 def test_a_drop_written_without_its_minus_sign_passes():
