@@ -1,0 +1,70 @@
+{
+  "today": "2026-12-04",
+  "seed": 42,
+  "prof_test_email": "prof.test@cs.example.edu",
+  "planted": [
+    {
+      "kind": "spend_jump",
+      "team_name": "Akl Time Series Group",
+      "professor_name": "Prof. Georges Akl"
+    },
+    {
+      "kind": "spend_jump",
+      "team_name": "Sabbagh Generative Art FYP",
+      "professor_name": "Prof. Ralph Sabbagh"
+    },
+    {
+      "kind": "runs_out",
+      "team_name": "Ayoub Generative Art Project",
+      "professor_name": "Prof. Hadi Ayoub",
+      "first": false
+    },
+    {
+      "kind": "idle_pod",
+      "pod_id": "7431f89f-224a-5c4e-b540-a2670f80b22b",
+      "external_ref": "scalepod-scale-plant-i1-r0",
+      "team_name": "Fakhoury Robotics FYP",
+      "professor_name": "Prof. Joelle Fakhoury"
+    },
+    {
+      "kind": "runs_out",
+      "team_name": "Issa Robotics FYP",
+      "professor_name": "Prof. Bassel Issa",
+      "first": true
+    },
+    {
+      "kind": "idle_pod",
+      "pod_id": "b0c75848-592b-56b7-975b-798a8c611138",
+      "external_ref": "scalepod-scale-plant-i2-r0",
+      "team_name": "Frem Translation FYP",
+      "professor_name": "Prof. Elie Frem"
+    },
+    {
+      "kind": "closest_to_ceiling",
+      "professor_name": "Prof. Hadi Kassab"
+    },
+    {
+      "kind": "runs_out",
+      "team_name": "Kassab HCI Lab",
+      "professor_name": "Prof. Hadi Kassab",
+      "first": false
+    },
+    {
+      "kind": "runs_out",
+      "team_name": "Kassab Search Group",
+      "professor_name": "Prof. Hadi Kassab",
+      "first": false
+    },
+    {
+      "kind": "prof_test_needs_topup",
+      "team_name": "Test Vision Lab",
+      "professor_name": "Prof. Test"
+    },
+    {
+      "kind": "prof_test_needs_topup",
+      "team_name": "Test NLP FYP",
+      "professor_name": "Prof. Test"
+    }
+  ],
+  "note": "Planted cases only. Small-seed teams can also match a question (FYP Team 2 and Research Lab run out and count as a spend jump; FYP Team 1 is at about 26.7 days left). pod_id is the issued_resources id."
+}
