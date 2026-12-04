@@ -10,6 +10,8 @@ serverless function has a time limit), like /jobs/agent. Needs the X-Job-Secret 
 Answers with what happened (for a department, over all its admins; `emails` has each one):
     sent / failed        the sends, as recorded in email_log (a failed one can be sent again)
     already_sent         this week's email went out before: a second call never sends it twice
+    opted_out            he (or every admin of the department) turned this email off (task 10);
+                         in a department, only the admins who opted out are skipped
     nothing_to_report    no spend, no warning and nothing waiting that week
     preview              dry_run: the subject and text, nothing sent or logged
 """
@@ -27,7 +29,8 @@ from app.core.db import get_session
 from app.email.log import send_and_log
 from app.email.weekly import WeeklyEmail, department_weekly, professor_weekly
 from app.jobs.api import require_job_secret
-from app.models import Department, EmailLog, Professor
+from app.email.settings import opted_out
+from app.models import Department, DepartmentAdmin, EmailLog, Professor
 
 router = APIRouter(prefix="/jobs", tags=["system"])
 
@@ -55,13 +58,13 @@ class WeeklyEmailIn(BaseModel):
 
 
 class OneEmailOut(BaseModel):
-    status: str  # sent, failed, already_sent
+    status: str  # sent, failed, already_sent, opted_out
     attempts: int = 0
     error: Optional[str] = None
 
 
 class WeeklyEmailOut(BaseModel):
-    status: str  # sent, failed, already_sent, nothing_to_report, preview
+    status: str  # sent, failed, already_sent, opted_out, nothing_to_report, preview
     week_start: date
     attempts: int = 0
     error: Optional[str] = None
@@ -97,9 +100,11 @@ def _send_each(session: Session, kind: str, emails: list[WeeklyEmail], week_star
 def _overall(results: list[OneEmailOut]) -> str:
     if any(r.status == "failed" for r in results):
         return "failed"
-    if all(r.status == "already_sent" for r in results):
+    if any(r.status == "sent" for r in results):
+        return "sent"
+    if any(r.status == "already_sent" for r in results):
         return "already_sent"
-    return "sent"
+    return "opted_out"
 
 
 @router.post("/weekly-email", response_model=WeeklyEmailOut, dependencies=[Depends(require_job_secret)])
@@ -111,16 +116,26 @@ def weekly_email(body: WeeklyEmailIn, session: Annotated[Session, Depends(get_se
         # A week still going would be summarized from part of its numbers, and that summary is kept.
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "That week isn't over yet")
 
+    skipped: list[OneEmailOut] = []
     if body.professor_id is not None:
         prof = session.get(Professor, body.professor_id)
         if prof is None or prof.removed_at is not None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "No current professor with that id")
+        if opted_out(session, prof.user_id, KIND_PROFESSOR):  # checked first: no model call for him
+            return WeeklyEmailOut(status="opted_out", week_start=week_start, emails=[OneEmailOut(status="opted_out")])
         kind, one = KIND_PROFESSOR, professor_weekly(session, prof.id, week_start)
         emails = [one] if one else []
     else:
         if session.get(Department, body.department_id) is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "No department with that id")
+        admins = session.exec(select(DepartmentAdmin.user_id).where(DepartmentAdmin.department_id == body.department_id)).all()
+        out = {a for a in admins if opted_out(session, a, KIND_DEPARTMENT)}
+        if admins and out == set(admins):  # nobody wants it: no model call either
+            return WeeklyEmailOut(status="opted_out", week_start=week_start,
+                                  emails=[OneEmailOut(status="opted_out") for _ in admins])
         kind, emails = KIND_DEPARTMENT, department_weekly(session, body.department_id, week_start)
+        skipped = [OneEmailOut(status="opted_out") for e in emails if e.user_id in out]
+        emails = [e for e in emails if e.user_id not in out]
 
     session.commit()  # keeps a summary made on the way, whatever happens next
     if not emails:
@@ -129,7 +144,7 @@ def weekly_email(body: WeeklyEmailIn, session: Annotated[Session, Depends(get_se
     if body.dry_run:
         return WeeklyEmailOut(status="preview", week_start=week_start, subject=subject, text=emails[0].text)
 
-    results = _send_each(session, kind, emails, week_start)
+    results = _send_each(session, kind, emails, week_start) + skipped
     first_failed = next((r for r in results if r.status == "failed"), None)
     return WeeklyEmailOut(
         status=_overall(results), week_start=week_start, subject=subject, emails=results,

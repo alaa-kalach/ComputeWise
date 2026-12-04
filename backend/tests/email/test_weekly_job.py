@@ -107,3 +107,24 @@ def test_bad_requests(client, session, outbox):
     session.commit()
     assert post(client).status_code == 404  # a removed professor gets no email
     assert outbox["sent"] == []
+
+
+def test_an_opted_out_professor_gets_nothing_and_no_model_call(client, session, outbox, monkeypatch):
+    from app.email.settings import set_email
+
+    calls = []
+
+    class CountingLLM(FakeLLM):
+        def chat(self, messages, tools=None, cache_tag=""):
+            calls.append(1)
+            return super().chat(messages, tools, cache_tag)
+
+    monkeypatch.setattr(llm_mod, "LLM", CountingLLM)
+    set_email(session, seed_id("u_karim"), "weekly_professor", False)
+    session.commit()
+    out = post(client).json()
+    assert out["status"] == "opted_out" and outbox["sent"] == [] and logged(session) == [] and calls == []
+
+    set_email(session, seed_id("u_karim"), "weekly_professor", True)  # back on: sent again
+    session.commit()
+    assert post(client).json()["status"] == "sent" and len(outbox["sent"]) == 1 and calls == [1]

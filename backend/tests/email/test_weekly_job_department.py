@@ -76,3 +76,24 @@ def test_bad_requests(client, outbox):
                        json={"department_id": str(seed_id("prof_a"))}).status_code == 404
     assert client.post("/jobs/weekly-email", json={"department_id": DEPT}).status_code == 401
     assert outbox["sent"] == []
+
+
+def test_only_the_admin_who_opted_out_is_skipped(client, session, outbox, deputy):
+    from app.email.settings import set_email
+
+    set_email(session, seed_id("u_dana"), "weekly_department", False)
+    session.commit()
+    out = post(client).json()
+    assert out["status"] == "sent" and sorted(e["status"] for e in out["emails"]) == ["opted_out", "sent"]
+    assert [m["to"] for m in outbox["sent"]] == ["deputy@cs.example.edu"]
+
+
+def test_nobody_wants_it(client, session, outbox, deputy):
+    from app.email.settings import set_email
+
+    for user in (seed_id("u_dana"), deputy.id):
+        set_email(session, user, "weekly_department", False)
+    session.commit()
+    out = post(client).json()
+    assert out["status"] == "opted_out" and [e["status"] for e in out["emails"]] == ["opted_out", "opted_out"]
+    assert outbox["sent"] == [] and logged(session) == []

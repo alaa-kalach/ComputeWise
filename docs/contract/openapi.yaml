@@ -1096,7 +1096,8 @@ paths:
         professor's spend, warnings and waiting proposals, the proposals waiting for the
         department and its summary, one email per admin. Give exactly one of professor_id and
         department_id. Never sends the same week twice to the same person; a failed send can be
-        sent again. Every send is recorded in email_log. dry_run builds it and sends nothing.
+        sent again. Nobody who opted out (task 10) is written to. Every send is recorded in
+        email_log. dry_run builds it and sends nothing.
       x-owner: person3
       security: []
       parameters:
@@ -1121,7 +1122,7 @@ paths:
                 type: object
                 required: [status, week_start]
                 properties:
-                  status: {type: string, enum: [sent, failed, already_sent, nothing_to_report, preview]}
+                  status: {type: string, enum: [sent, failed, already_sent, opted_out, nothing_to_report, preview], description: "opted_out: he, or every admin of the department, turned this email off"}
                   week_start: {type: string, format: date}
                   attempts: {type: integer}
                   error: {type: [string, "null"]}
@@ -1134,7 +1135,7 @@ paths:
                       type: object
                       required: [status]
                       properties:
-                        status: {type: string, enum: [sent, failed, already_sent]}
+                        status: {type: string, enum: [sent, failed, already_sent, opted_out]}
                         attempts: {type: integer}
                         error: {type: [string, "null"]}
         "401": {description: "Missing or wrong job secret", content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}}
