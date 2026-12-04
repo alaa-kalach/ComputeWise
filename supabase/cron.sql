@@ -4,6 +4,7 @@
 --   computewise-rollover    1st of the month, 00:05 UTC  POST /jobs/rollover
 --   computewise-agent-daily  05:00 UTC every day         POST /jobs/agent   one call per team
 --   computewise-agent-weekly Mondays 05:30 UTC           POST /jobs/agent   one call per professor
+--   computewise-weekly-email Mondays 06:30 UTC           POST /jobs/weekly-email  one call per professor
 --
 -- All times are UTC, like the ledger's months (period_of(utcnow())).
 -- The 5-minute sync also keeps the free Supabase project awake (D5).
@@ -41,7 +42,8 @@ create extension if not exists pg_net;
 select cron.unschedule(jobid)
 from cron.job
 where jobname in ('computewise-sync', 'computewise-rollover',
-                  'computewise-agent-daily', 'computewise-agent-weekly');
+                  'computewise-agent-daily', 'computewise-agent-weekly',
+                  'computewise-weekly-email');
 
 -- Every 5 minutes: usage -> spend, revocations, 80% / 100% rules, key limits.
 -- pg_net gives up after 2 s by default; a sync can take longer, so allow 30 s.
@@ -118,6 +120,29 @@ select cron.schedule(
   $$
   select net.http_post(
     url := (select decrypted_secret from vault.decrypted_secrets where name = 'computewise_api_url') || '/jobs/agent',
+    headers := jsonb_build_object(
+      'Content-Type', 'application/json',
+      'X-Job-Secret', (select decrypted_secret from vault.decrypted_secrets where name = 'computewise_job_secret')
+    ),
+    body := jsonb_build_object('professor_id', p.id),
+    timeout_milliseconds := 60000
+  )
+  from public.professors p
+  where p.removed_at is null;
+  $$
+);
+
+-- Mondays at 06:30 UTC (08:30 Beirut): each current professor's weekly email (task 8), one
+-- request per professor. An hour after the weekly review, so the proposals it made are in
+-- the email. The endpoint sends last week's email once: a second request answers
+-- "already_sent", and a week with nothing to report sends nothing. Each send is in email_log.
+-- The LLM summary is made on the first request, so allow 60 s.
+select cron.schedule(
+  'computewise-weekly-email',
+  '30 6 * * 1',
+  $$
+  select net.http_post(
+    url := (select decrypted_secret from vault.decrypted_secrets where name = 'computewise_api_url') || '/jobs/weekly-email',
     headers := jsonb_build_object(
       'Content-Type', 'application/json',
       'X-Job-Secret', (select decrypted_secret from vault.decrypted_secrets where name = 'computewise_job_secret')
