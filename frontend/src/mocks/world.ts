@@ -104,6 +104,9 @@ export interface World {
   /** Task 10: who turned a weekly email off, as `${persona key}:${kind}`. */
   emailOptOuts: Set<string>;
   lastSync: string;
+  /** The newest reading of a key's or pod's usage, when it differs from the last sync run (a team
+   *  with nothing running has no new readings). Unset = the same as lastSync. */
+  lastReading?: string;
   /** Tests: make every invite email fail, as when the backend has no Supabase key. */
   invitesFail?: boolean;
   /** Provider accounts, as in the backend seed. Secrets are never kept, not even in the mock. */

@@ -93,7 +93,7 @@ export function DepartmentDashboard() {
             <h1>Department dashboard</h1>
             <p>
               {monthName(period)} · {data.professors.length} professor{data.professors.length === 1 ? "" : "s"} ·{" "}
-              {syncedAgo(data.sync.last_synced_at)}
+              {syncedAgo(data.sync.last_sync_run_at ?? data.sync.last_synced_at)}
             </p>
           </div>
           <Button className="btn-onbrand" busy={syncing} onClick={sync}>

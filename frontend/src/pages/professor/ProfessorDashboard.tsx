@@ -53,7 +53,7 @@ export function ProfessorDashboard() {
       <div className="hero-band prof-hero">
         <section className="hero" aria-busy={loading}>
           <h1>{monthName(data.summary.period)}</h1>
-          <p>{syncedText(data.summary.last_synced_at)}</p>
+          <p>{syncedText(data.summary.last_sync_run_at ?? data.summary.last_synced_at)}</p>
         </section>
         <SyncStaleBanner stale={data.summary.sync_stale} lastRun={data.summary.last_sync_run_at} />
         <BudgetRibbon summary={data.summary} teams={data.teams} />
@@ -111,8 +111,12 @@ function monthName(period: string): string {
   return new Date(`${period}-01T12:00:00`).toLocaleDateString("en-US", { month: "long", year: "numeric" });
 }
 
+/** When the sync last ran: the time it finished, not the newest reading of this professor's own
+ *  keys and pods (a team with nothing running has no new readings, but its usage is up to date). */
 function syncedText(at: string | null): string {
   if (!at) return "Usage hasn't been synced yet.";
   const minutes = Math.max(0, Math.round((Date.now() - new Date(at).getTime()) / 60_000));
-  return `Usage last synced ${minutes} min ago.`;
+  if (minutes < 1) return "Usage synced just now.";
+  if (minutes < 120) return `Usage last synced ${minutes} min ago.`;
+  return `Usage last synced ${new Date(at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}.`;
 }

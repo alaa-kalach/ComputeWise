@@ -347,7 +347,9 @@ const routes: [string, RegExp, Route][] = [
       allocated: money(allocated),
       unallocated: ceiling == null ? null : money(units(ceiling) - allocated),
       spent: money(spent),
-      last_synced_at: world.lastSync,
+      last_synced_at: world.lastReading ?? world.lastSync,
+      last_sync_run_at: world.lastSync,
+      sync_stale: false,
     };
   }],
 
@@ -813,7 +815,7 @@ const routes: [string, RegExp, Route][] = [
 
   ["GET", /^\/department\/sync$/, () => {
     if (!me().admin) fail(403, "Only the department admin sees the sync status");
-    return { last_synced_at: world.lastSync };
+    return { last_synced_at: world.lastReading ?? world.lastSync, last_sync_run_at: world.lastSync, sync_stale: false };
   }],
 
   // ---------------------------------------------------------------- A3: provider accounts and grants

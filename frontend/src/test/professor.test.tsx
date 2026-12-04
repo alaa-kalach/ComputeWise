@@ -32,6 +32,20 @@ const section = (name: string) =>
   screen.getByRole("heading", { name }).closest("section") as HTMLElement;
 
 describe("Professor dashboard", () => {
+  it("says when the sync last ran, even if his teams have nothing new to read", async () => {
+    world.lastReading = new Date(Date.now() - 24 * 86_400_000).toISOString(); // nothing read for 24 days
+    world.lastSync = new Date(Date.now() - 3 * 60_000).toISOString(); // but the sync ran 3 minutes ago
+    await asKarim();
+    expect(screen.getByText("Usage last synced 3 min ago.")).toBeInTheDocument();
+  });
+
+  it("shows a date, not thousands of minutes, when the sync is long gone", async () => {
+    world.lastSync = new Date(Date.now() - 3 * 86_400_000).toISOString();
+    await asKarim();
+    expect(screen.getByText(/^Usage last synced [A-Z][a-z]{2} \d{1,2}, /)).toBeInTheDocument();
+    expect(screen.queryByText(/^Usage last synced \d+ min ago/)).toBeNull();
+  });
+
   it("lists the latest changes to his teams under Recent activity, folded until opened", async () => {
     await asKarim();
     const summary = screen.getByText("Recent activity");
