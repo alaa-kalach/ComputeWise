@@ -284,6 +284,7 @@ def main() -> None:
     p.add_argument("--db", choices=["main", "scale"], default="main",
                    help="main = DATABASE_URL (your dev database); scale = SCALE_DATABASE_URL (the big made-up one)")
     p.add_argument("--questions", default="questions.json", help="a question file in evaluation/chat/")
+    p.add_argument("--tag", default="", help="added to the saved file name, so an earlier result is not overwritten")
     args = p.parse_args()
     scale = args.db == "scale"
     engine = create_engine(scale_database_url(), pool_pre_ping=True) if scale else None
@@ -293,7 +294,7 @@ def main() -> None:
     print_report(res)
     if not args.no_save:
         RESULTS.mkdir(exist_ok=True)
-        path = RESULTS / f"chat_{args.system}{'_scale' if scale else ''}.json"
+        path = RESULTS / f"chat_{args.system}{'_scale' if scale else ''}{'_' + args.tag if args.tag else ''}.json"
         path.write_text(json.dumps(res, indent=1, default=str) + "\n")
         print("saved", path)
 

@@ -1,0 +1,248 @@
+{
+ "about": "hold-out set, today 2026-12-04, db scale",
+ "questions": [
+  {
+   "id": "hold_01",
+   "as": "dana",
+   "kind": "data",
+   "question": "Which 3 teams spent the most this month?",
+   "must_list_all": [
+    "FYP Team 2",
+    "Research Lab",
+    "Issa Robotics FYP"
+   ],
+   "must_not_list": [
+    "Test NLP FYP"
+   ]
+  },
+  {
+   "id": "hold_03",
+   "as": "dana",
+   "kind": "data",
+   "question": "Which professor has the most teams?",
+   "must_list_all": [
+    "Prof. Joe Hajj"
+   ],
+   "must_not_list": [
+    "Prof. Mira Hajj"
+   ]
+  },
+  {
+   "id": "hold_04",
+   "as": "dana",
+   "kind": "data",
+   "question": "What is the total spend across all teams this month?",
+   "must_amounts": [
+    750.51
+   ]
+  },
+  {
+   "id": "hold_05",
+   "as": "dana",
+   "kind": "data",
+   "question": "How much was spent on RunPod this month?",
+   "must_amounts": [
+    241.37
+   ]
+  },
+  {
+   "id": "hold_10",
+   "as": "dana",
+   "kind": "data",
+   "question": "How much did Prof. Joe Khalil's teams spend in total this month?",
+   "must_amounts": [
+    20.36
+   ]
+  },
+  {
+   "id": "hold_11",
+   "as": "dana",
+   "kind": "data",
+   "question": "How many professors are in the department?",
+   "must_amounts": [
+    34
+   ]
+  },
+  {
+   "id": "hold_12",
+   "as": "dana",
+   "kind": "data",
+   "question": "Which team spent the most last month?",
+   "must_list_all": [
+    "Frem Translation FYP"
+   ],
+   "must_not_list": [
+    "Issa Robotics FYP"
+   ]
+  },
+  {
+   "id": "hold_13",
+   "as": "dana",
+   "kind": "data",
+   "question": "Which teams will run out of money within the next 3 days?",
+   "must_list_all": [
+    "FYP Team 2",
+    "Issa Robotics FYP"
+   ],
+   "list_universe": [
+    "Akl Chatbot Group",
+    "Akl RL Lab",
+    "Akl Time Series Group",
+    "Akl Vision Project",
+    "Ayoub Generative Art FYP",
+    "Ayoub Generative Art Project",
+    "Ayoub Graph ML Group",
+    "Ayoub Medical Imaging FYP",
+    "Ayoub Search FYP",
+    "Ayoub Security Project",
+    "Ayoub Time Series Project",
+    "Baz Fintech Lab",
+    "Baz Generative Art Group",
+    "Chamoun Bioinformatics Project",
+    "Chamoun Search Lab",
+    "Chamoun Time Series Group",
+    "FYP Team 1",
+    "FYP Team 2",
+    "Fakhoury Fintech Lab",
+    "Fakhoury Robotics FYP",
+    "Fakhoury Robotics Group",
+    "Fakhoury Systems FYP",
+    "Frem Autonomous Driving FYP",
+    "Frem Chatbot FYP",
+    "Frem Recommender FYP",
+    "Frem Recommender Project",
+    "Frem Speech Group",
+    "Frem Time Series Lab",
+    "Frem Translation FYP",
+    "Haddad Fintech Lab",
+    "Haddad Medical Imaging FYP",
+    "Haddad NLP Group",
+    "Hajj Chatbot Group",
+    "Hajj Edge AI Lab",
+    "Hajj Generative Art Group",
+    "Hajj Generative Art Lab",
+    "Hajj NLP FYP",
+    "Hajj NLP Group",
+    "Hajj RL Lab",
+    "Hajj Robotics Lab",
+    "Hajj Speech Lab",
+    "Hamdan Generative Art Project",
+    "Hamdan Time Series FYP",
+    "Hamdan Time Series Group",
+    "Harb HCI Project",
+    "Harb Robotics Group",
+    "Hayek Bioinformatics Group",
+    "Hayek Medical Imaging Project",
+    "Hayek Translation Group",
+    "Issa Autonomous Driving Lab",
+    "Issa Edge AI Group",
+    "Issa Generative Art Lab",
+    "Issa HCI Project",
+    "Issa Medical Imaging Group",
+    "Issa Medical Imaging Lab",
+    "Issa Robotics FYP",
+    "Issa Security FYP",
+    "Issa Time Series Group",
+    "Issa Vision Project",
+    "Jaber Recommender Group",
+    "Jaber Recommender Lab",
+    "Jaber Time Series FYP",
+    "Karam Generative Art FYP",
+    "Karam Robotics Project",
+    "Karam Security Group",
+    "Karam Speech Group",
+    "Karam Systems Lab",
+    "Karam Vision Lab",
+    "Kassab Autonomous Driving FYP",
+    "Kassab HCI Lab",
+    "Kassab Search Group",
+    "Kfoury Edge AI Group",
+    "Kfoury Generative Art Group",
+    "Kfoury Robotics Project",
+    "Khalil Edge AI FYP",
+    "Khalil Fintech FYP",
+    "Khalil Medical Imaging FYP",
+    "Khalil RL FYP",
+    "Khalil Robotics Project",
+    "Khalil Security Project",
+    "Khalil Speech Project",
+    "Khalil Time Series Project",
+    "Matar Chatbot Group",
+    "Matar Chatbot Project",
+    "Matar HCI Group",
+    "Matar Recommender Group",
+    "Matar Systems Project",
+    "Matar Time Series Project",
+    "Najjar Speech FYP",
+    "Najjar Systems Group",
+    "Najjar Time Series Project",
+    "Research Lab",
+    "Sabbagh Chatbot Lab",
+    "Sabbagh Generative Art FYP",
+    "Sabbagh Graph ML FYP",
+    "Sabbagh Graph ML Project",
+    "Sfeir Medical Imaging FYP",
+    "Sfeir RL Group",
+    "Sfeir Systems Lab",
+    "Test NLP FYP",
+    "Test Robotics Group",
+    "Test Speech Project",
+    "Test Vision Lab",
+    "Yammine Generative Art Lab",
+    "Yammine Graph ML Lab",
+    "Yammine NLP Project"
+   ]
+  },
+  {
+   "id": "hold_14",
+   "as": "dana",
+   "kind": "data",
+   "question": "How many teams are on track to spend more than they were given this month?",
+   "must_amounts": [
+    9
+   ]
+  },
+  {
+   "id": "hold_15",
+   "as": "prof_test",
+   "kind": "data",
+   "question": "How much have my teams spent in total this month?",
+   "must_amounts": [
+    59.41
+   ]
+  },
+  {
+   "id": "hold_16",
+   "as": "prof_test",
+   "kind": "data",
+   "question": "Which of my teams has spent the most this month?",
+   "must_list_all": [
+    "Test NLP FYP"
+   ],
+   "must_not_list": [
+    "Test Vision Lab"
+   ]
+  },
+  {
+   "id": "hold_17",
+   "as": "karim",
+   "kind": "data",
+   "question": "How much have my teams spent in total this month?",
+   "must_amounts": [
+    61.8
+   ]
+  },
+  {
+   "id": "hold_18",
+   "as": "karim",
+   "kind": "data",
+   "question": "Which of my teams has spent the most this month?",
+   "must_list_all": [
+    "FYP Team 2"
+   ],
+   "must_not_list": [
+    "FYP Team 1"
+   ]
+  }
+ ]
+}
