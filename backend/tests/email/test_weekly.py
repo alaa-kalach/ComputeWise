@@ -108,3 +108,24 @@ def test_an_unknown_professor_is_refused(session):
 
 def test_week_label():
     assert week_label(date(2026, 11, 30)) == "Nov 30 to Dec 6"
+
+
+def test_questions_for_the_analyst_are_links_that_ask_them(session):
+    from urllib.parse import parse_qs, urlparse
+
+    email = professor_weekly(session, PROF_A, WEEK, llm=FakeLLM(), now=NOW)
+    text = email.text
+    assert "Ask the analyst why:" in text
+    # The seed's week: FYP Team 2 rose most and spent most, so it is asked about once, then the general one
+    assert "  - Why did FYP Team 2 spend more last week than the week before?" in text
+    link = next(line.strip() for line in text.splitlines() if line.strip().startswith("https://computewise.example.edu/?ask="))
+    assert parse_qs(urlparse(link).query)["ask"] == ["Why did FYP Team 2 spend more last week than the week before?"]
+    assert "Ask the analyst why</h3>" in email.html and "?ask=Why%20did%20FYP%20Team%202" in email.html
+    assert "Research Lab" not in text  # only his own teams
+
+
+def test_no_question_links_without_app_url(session, monkeypatch):
+    monkeypatch.setattr(weekly_mod, "get_settings", lambda: SimpleNamespace(app_url=""))
+    email = professor_weekly(session, PROF_A, WEEK, llm=FakeLLM(), now=NOW)
+    assert "Ask the analyst" not in email.text and "?ask=" not in email.html
+

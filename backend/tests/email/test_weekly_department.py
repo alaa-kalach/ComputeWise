@@ -134,3 +134,11 @@ def test_unknown_department_or_no_admin(session):
     session.add(lonely)
     session.flush()
     assert department_weekly(session, lonely.id, WEEK, llm=FakeLLM(), now=NOW) == []
+
+
+def test_the_department_email_asks_about_professors(session):
+    (email,) = department_weekly(session, DEPT, WEEK, llm=FakeLLM(), now=NOW)
+    assert "  - Why did Prof. Karim Nassar's teams spend more last week than the week before?" in email.text
+    assert "  - Which professors are close to their budget ceiling?" in email.text
+    assert "?ask=Which%20professors%20are%20close" in email.text
+

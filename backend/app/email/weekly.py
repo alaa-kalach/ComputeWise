@@ -12,7 +12,9 @@ The professor's email holds, for the week (Monday to Sunday):
   * his teams' spend against the week before, from the same weekly report as the page;
   * the warnings sent to his teams that week;
   * the proposals waiting for his decision (all of them, not only that week's), with their
-    ISSUE line, and a link to the dashboard (APP_URL) where he decides.
+    ISSUE line, and a link to the dashboard (APP_URL) where he decides;
+  * up to 3 questions for the chat analyst about the week (app/insight/questions.py), each a link
+    that opens the dashboard and asks it, so the agent finds out why.
 Every number comes from code; only the summary is written by the model, and it passed the
 number check. A week with no spend, no warning and nothing waiting gives no email, for the
 professor and for the department alike.
@@ -21,6 +23,7 @@ from __future__ import annotations
 
 import html
 import uuid
+from urllib.parse import quote
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta, timezone
 from typing import Any
@@ -31,6 +34,7 @@ from sqlmodel import Session, select
 from app.core.config import get_settings
 from app.email.unsubscribe import unsubscribe_link
 from app.insight import models as m
+from app.insight.questions import suggested_questions
 from app.insight.summary_store import report_for, weekly_summary_for
 from app.insight.wiring import escalation_service
 from app.models import Department, DepartmentAdmin, Group, Notification, Professor, User
@@ -82,6 +86,19 @@ def _issue(reason: str) -> str:
 def _week_bounds(week_start: date) -> tuple[datetime, datetime]:
     start = datetime.combine(week_start, time.min, tzinfo=timezone.utc)
     return start, start + timedelta(days=7)
+
+
+def _ask_links(questions: list[str], app_url: str) -> tuple[list[str], str]:
+    """The week's questions for the analyst as links: each opens the dashboard and asks it
+    (the app keeps the question while the reader signs in). Text lines and HTML; none without APP_URL."""
+    if not app_url or not questions:
+        return [], ""
+    links = [(q, f"{app_url}/?ask={quote(q)}") for q in questions]
+    text = ["Ask the analyst why:"] + [f"  - {q}\n    {url}" for q, url in links] + [""]
+    html_ = ("<h3 style=\"margin-bottom:4px\">Ask the analyst why</h3><ul>"
+             + "".join(f'<li><a href="{html.escape(url)}" style="color:#840132">{html.escape(q)}</a></li>'
+                       for q, url in links) + "</ul>")
+    return text, html_
 
 
 def _footer(user_id: uuid.UUID, kind: str) -> tuple[str, str]:
@@ -151,6 +168,8 @@ def professor_weekly(session: Session, professor_id: uuid.UUID, week_start: date
     else:
         lines.append("Nothing is waiting for your decision.")
     lines.append("")
+    ask_text, ask_html = _ask_links(suggested_questions(report, "professor", team_names), app_url)
+    lines += ask_text
     if app_url:
         lines.append(f"Open your dashboard: {app_url}")
     foot_text, foot_html = _footer(user.id, "weekly_professor")
@@ -184,6 +203,7 @@ def professor_weekly(session: Session, professor_id: uuid.UUID, week_start: date
             for x in waiting) + "</ul>")
     else:
         parts.append("<p>Nothing is waiting for your decision.</p>")
+    parts.append(ask_html)
     if app_url:
         parts.append(f'<p><a href="{e(app_url)}" style="color:#840132;font-weight:bold">Open your dashboard</a></p>')
     parts.append(foot_html)
@@ -279,6 +299,8 @@ def department_weekly(session: Session, department_id: uuid.UUID, week_start: da
     else:
         body.append("Nothing is waiting for the department's decision.")
     body.append("")
+    ask_text, ask_html = _ask_links(suggested_questions(report, "department", team_names), app_url)
+    body += ask_text
     if app_url:
         body.append(f"Open the department dashboard: {app_url}")
 
@@ -305,6 +327,7 @@ def department_weekly(session: Session, department_id: uuid.UUID, week_start: da
                      + "".join(f"<li>{e(_waiting_line(x, prof_names, team_of))}</li>" for x in waiting) + "</ul>")
     else:
         parts.append("<p>Nothing is waiting for the department's decision.</p>")
+    parts.append(ask_html)
     if app_url:
         parts.append(f'<p><a href="{e(app_url)}" style="color:#840132;font-weight:bold">Open the department dashboard</a></p>')
     subject = f"ComputeWise: {dept.name}'s week, {label}"
