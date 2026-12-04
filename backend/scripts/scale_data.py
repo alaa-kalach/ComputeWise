@@ -518,8 +518,8 @@ def planted(world: World) -> None:
     close.ceiling = sum(t.monthly for t in close.teams)
 
     # 2 teams whose spending suddenly jumped this week (one key each).
-    host(hosts[2], spike(world, hosts[2], "scale:plant:s1", 1.5, 15.0, days_ago=5))
-    host(hosts[3], spike(world, hosts[3], "scale:plant:s2", 2.0, 20.0, days_ago=4))
+    host(hosts[2], spike(world, hosts[2], "scale:plant:s1", 1.5, 24.0, days_ago=0))
+    host(hosts[3], spike(world, hosts[3], "scale:plant:s2", 2.0, 32.0, days_ago=0))
 
     # 2 pods running but idle for more than 24 hours.
     host(hosts[4], idle_pod(world, hosts[4], "scale:plant:i1", GPUS[0], idle_hours=30))
