@@ -340,6 +340,40 @@ const routes: [string, RegExp, Route][] = [
     return GROUPS.filter((g) => seesGroup(p, g.id)).map(({ professor_name: _n, ...g }) => (void _n, g));
   }],
 
+  // A5: a professor creates and renames his teams. Names are unique per professor, case ignored.
+  ["POST", /^\/groups$/, (_m, body) => {
+    const p = me();
+    if (!p.professor_id) fail(403, "Only professors create groups");
+    const name = String(body.name ?? "").trim();
+    if (!name) fail(422, "The name is empty");
+    if (GROUPS.some((g) => g.professor_id === p.professor_id && g.name.toLowerCase() === name.toLowerCase())) {
+      fail(409, "You already have a group with that name");
+    }
+    const group = {
+      id: `g0000000-0000-4000-8000-${String(GROUPS.length + 1).padStart(12, "0")}`,
+      name, professor_id: p.professor_id!, professor_name: p.name, created_at: new Date().toISOString(),
+    };
+    GROUPS.push(group);
+    MEMBERS[group.id] = [];
+    const { professor_name: _n, ...out } = group;
+    void _n;
+    return out;
+  }],
+
+  ["PATCH", /^\/groups\/([^/]+)$/, (m, body) => {
+    const p = requireManage(m[1]);
+    const name = String(body.name ?? "").trim();
+    if (!name) fail(422, "The name is empty");
+    const group = GROUPS.find((g) => g.id === m[1])!;
+    if (GROUPS.some((g) => g.id !== group.id && g.professor_id === p.professor_id && g.name.toLowerCase() === name.toLowerCase())) {
+      fail(409, "You already have a group with that name");
+    }
+    group.name = name;
+    const { professor_name: _n, ...out } = group;
+    void _n;
+    return out;
+  }],
+
   ["GET", /^\/groups\/([^/]+)\/budget$/, (m) => {
     const p = me();
     if (!seesGroup(p, m[1])) fail(404, "Group not found");

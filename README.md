@@ -21,7 +21,7 @@ Public sign-up is off: an account is made by inviting someone (see "First people
 | Role | Can |
 |---|---|
 | **Student** | Request access to a team; get an OpenRouter key (shown once) or launch a GPU pod; see what he and his team have left |
-| **Professor** | Make teams and add students; set each team's monthly budget (and a student's own limit inside it); approve access; revoke keys, stop pods, top up a team; decide the review's proposals; get a weekly email |
+| **Professor** | Make teams and add students; set each team's monthly budget (and a student's own limit inside it); approve access; revoke keys, stop pods, top up a team; add his own provider accounts and choose, for each platform, his own or a department account granted to him; decide the review's proposals; get a weekly email |
 | **Department admin** | Add professors and give each a ceiling or track only; add the department's provider accounts; see spend per professor, billable vs paid by the professor; download the monthly billing report; get a weekly email. Approves and issues nothing |
 | **Platform admin** | Enroll a department and invite its first admin. Sees no department's data |
 
@@ -102,7 +102,7 @@ are the seed's ([backend/scripts/seed.py](backend/scripts/seed.py)):
 |---|---|
 | Dana Haddad | The department: professors, accounts, billing, the weekly report |
 | Prof. Karim Nassar | A professor with a $400 ceiling: FYP Team 1 ($50, with last month's rollover) and FYP Team 2 (past 80%) |
-| Prof. Rania Khoury | A professor tracked only, using his own OpenRouter account |
+| Prof. Rania Khoury | A professor tracked only, using her own OpenRouter account and the department's RunPod |
 | Sara Mansour | A student in two professors' teams, with a separate budget in each |
 | Omar Itani · Lina Saleh · Jad Fares | A student with a running pod · in a team almost out · with a request waiting |
 | Nadim Saleh | The platform admin |

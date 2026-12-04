@@ -6,6 +6,7 @@ import { budgetLevel, usd } from "../../lib/money";
 import { EditBudgetModal } from "./modals/EditBudgetModal";
 import { TopUpModal } from "./modals/TopUpModal";
 import { CorrectionModal } from "./modals/CorrectionModal";
+import { TeamNameModal } from "./modals/TeamNameModal";
 import { RowMenu } from "./RowMenu";
 
 /** One team: what it has left (the big number), the meter, models vs GPU pods, and the
@@ -21,7 +22,7 @@ export function TeamCard({
   unallocated: Money | null;
   onChange: () => Promise<void>;
 }) {
-  const [open, setOpen] = useState<"topup" | "edit" | "members" | "correct" | null>(null);
+  const [open, setOpen] = useState<"topup" | "edit" | "members" | "correct" | "rename" | null>(null);
   const done = async () => {
     setOpen(null);
     await onChange();
@@ -77,6 +78,7 @@ export function TeamCard({
         <RowMenu label={`More for ${group.name}`} items={[
           { label: "Edit budget", onSelect: () => setOpen("edit") },
           { label: "Adjust balance", onSelect: () => setOpen("correct") },
+          { label: "Rename", onSelect: () => setOpen("rename") },
         ]} />
       </footer>
 
@@ -88,6 +90,7 @@ export function TeamCard({
         onClose={() => setOpen(null)} onChange={onChange} />
       <CorrectionModal open={open === "correct"} group={group} unallocated={unallocated}
         onClose={() => setOpen(null)} onDone={done} />
+      <TeamNameModal open={open === "rename"} group={group} onClose={() => setOpen(null)} onDone={done} />
     </article>
   );
 }

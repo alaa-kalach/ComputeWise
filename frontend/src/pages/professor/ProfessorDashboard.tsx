@@ -1,6 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { RequestsSection } from "./RequestsSection";
-import { Loading, Notice } from "../../components/ui";
+import { Button, Loading, Notice } from "../../components/ui";
+import { TeamNameModal } from "./modals/TeamNameModal";
 import { SyncStaleBanner } from "../../components/SyncStaleBanner";
 import { listPods, listMyKeys, listAccessRequests, getBudgetSummary, getGroupBudget, listGroups } from "../../lib/api/endpoints";
 import { useAuth } from "../../lib/auth";
@@ -18,6 +19,8 @@ import { AskAnalyst } from "../reports/AskAnalyst";
  *  what waits for his decision, his teams, his students' keys and pods, then last week. */
 export function ProfessorDashboard() {
   const { me } = useAuth();
+  const [creating, setCreating] = useState(false);
+  const [created, setCreated] = useState<string | null>(null);
 
   const { data, error, loading, reload } = useAsync(async () => {
     const [summary, groups, pending, keys, pods] = await Promise.all([
@@ -81,9 +84,13 @@ export function ProfessorDashboard() {
               {data.teams.length === 1 ? "1 team" : `${data.teams.length} teams`} this month
             </p>
           </div>
+          <Button onClick={() => (setCreated(null), setCreating(true))}>New team</Button>
         </div>
+        {created && (
+          <Notice kind="info">{created} was created. Give it a monthly budget (Edit budget, in its ⋯ menu), then add its students with Members.</Notice>
+        )}
         {data.teams.length === 0 ? (
-          <p className="panel-empty">You have no teams yet. Create one to start giving budgets.</p>
+          <p className="panel-empty">You have no teams yet. Create one with New team to start giving budgets.</p>
         ) : (
           <div className="team-grid">
             {data.teams.map((t) => (
@@ -93,6 +100,13 @@ export function ProfessorDashboard() {
           </div>
         )}
       </section>
+
+      <TeamNameModal open={creating} onClose={() => setCreating(false)}
+        onDone={async (team) => {
+          setCreating(false);
+          setCreated(team.name);
+          await reload();
+        }} />
 
       <ResourcesSection teams={data.groups} keys={data.keys} pods={data.pods} onChange={reload} />
 

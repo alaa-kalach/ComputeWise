@@ -48,18 +48,24 @@ export const USER_IDS: Record<string, string> = {
   nadim: "u0000000-0000-4000-8000-0000000000na",
 };
 
-export const GROUPS = [
+const SEED_GROUPS = [
   { id: FYP1, name: "FYP Team 1", professor_id: PROF_A, professor_name: "Prof. Karim Nassar", created_at: "2026-09-01T09:00:00Z" },
   { id: FYP2, name: "FYP Team 2", professor_id: PROF_A, professor_name: "Prof. Karim Nassar", created_at: "2026-09-01T09:00:00Z" },
   { id: LAB, name: "Research Lab", professor_id: PROF_B, professor_name: "Prof. Rania Khoury", created_at: "2026-09-01T09:00:00Z" },
 ];
-
-/** Who is in which group. */
-export const MEMBERS: Record<string, string[]> = {
+const SEED_MEMBERS: Record<string, string[]> = {
   [FYP1]: ["sara", "omar"],
   [FYP2]: ["lina", "jad"],
   [LAB]: ["sara", "maya"],
 };
+
+/** The groups. Creating or renaming a team changes this list; resetWorld() puts the seed back. */
+export const GROUPS = SEED_GROUPS.map((g) => ({ ...g }));
+
+/** Who is in which group. */
+export const MEMBERS: Record<string, string[]> = Object.fromEntries(
+  Object.entries(SEED_MEMBERS).map(([g, keys]) => [g, [...keys]]),
+);
 
 export const CEILINGS: Record<string, string | null> = {
   [PROF_A]: "400",
@@ -255,6 +261,9 @@ export let world: World = freshWorld();
 
 export function resetWorld(): void {
   world = freshWorld();
+  GROUPS.splice(0, GROUPS.length, ...SEED_GROUPS.map((g) => ({ ...g })));
+  for (const g of Object.keys(MEMBERS)) delete MEMBERS[g];
+  for (const [g, keys] of Object.entries(SEED_MEMBERS)) MEMBERS[g] = [...keys];
 }
 
 export function personaMe(p: Persona): Me {

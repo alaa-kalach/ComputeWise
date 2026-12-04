@@ -56,6 +56,9 @@ const q = (params: Record<string, string | boolean | undefined>) => {
 
 export const getMe = () => api<Me>("GET", "/me");
 export const listGroups = () => api<Group[]>("GET", "/groups");
+/** A5: a professor creates a team (names are unique among his teams), or renames one. */
+export const createGroup = (name: string) => api<Group>("POST", "/groups", { name });
+export const renameGroup = (group_id: string, name: string) => api<Group>("PATCH", `/groups/${group_id}`, { name });
 
 export const listAccessRequests = (params: { status?: string; group_id?: string } = {}) =>
   api<AccessRequest[]>("GET", `/access-requests${q(params)}`);

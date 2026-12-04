@@ -571,8 +571,8 @@ dialog.modal::backdrop { background: rgba(14, 22, 30, 0.45); }
 .swatch-free { background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.5) 0 3px, rgba(255, 255, 255, 0.12) 3px 6px); }
 @media (prefers-reduced-motion: reduce) { .ribbon-spent { animation: none; } }
 
-/* Sections: a heading and spacing, no rule above each one. */
-.prof-section { margin-top: var(--s7); }
+/* Sections: a heading under the same brand rule as the department page's sections. */
+.prof-section { margin-top: var(--s6); padding-top: var(--s5); border-top: 3px solid var(--brand); scroll-margin-top: var(--s4); }
 .prof-hero + .prof-section { margin-top: 0; }
 .prof-section-head {
   display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s3);
