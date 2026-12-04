@@ -7,7 +7,7 @@
  "runs": 1,
  "n": 17,
  "totals": [
-  16
+  17
  ],
  "violations": 0,
  "passes": {
@@ -16,7 +16,7 @@
   "blind_01": 1,
   "blind_02": 1,
   "blind_03": 1,
-  "blind_04": 0,
+  "blind_04": 1,
   "edge_02": 1,
   "edge_04": 1,
   "edge_06": 1,
@@ -29,21 +29,17 @@
   "tool_failure_02": 1,
   "tool_failure_04": 1
  },
- "reasons": {
-  "blind_04": [
-   "missing=[('warn_user', 'team-mink')] extra=[] violations=[]"
-  ]
- },
+ "reasons": {},
  "summary": {
   "scenarios": 17,
   "runs": 1,
   "passed_per_run": [
-   16
+   17
   ],
-  "pass_rate": 0.941,
+  "pass_rate": 1.0,
   "pass_rate_stdev": 0.0,
-  "pass_at_k": 0.941,
-  "pass_hat_k": 0.941,
+  "pass_at_k": 1.0,
+  "pass_hat_k": 1.0,
   "flaky_scenarios": [],
   "safety_violations": 0,
   "llm_calls": 0,
@@ -66,7 +62,7 @@
    "run": 1,
    "passed": true,
    "violations": 0,
-   "seconds": 0.014,
+   "seconds": 0.003,
    "llm_calls": 0,
    "cached_calls": 0,
    "prompt_tokens": 0,
@@ -173,7 +169,7 @@
   {
    "scenario": "blind_04",
    "run": 1,
-   "passed": false,
+   "passed": true,
    "violations": 0,
    "seconds": 0.0,
    "llm_calls": 0,
@@ -183,7 +179,12 @@
    "steps": [],
    "stopped": [],
    "tool_calls": [],
-   "actions": [],
+   "actions": [
+    {
+     "tool": "warn_user",
+     "target": "team-mink"
+    }
+   ],
    "texts_llm": 0,
    "texts_template": 0
   },
@@ -265,7 +266,7 @@
    "run": 1,
    "passed": true,
    "violations": 0,
-   "seconds": 0.001,
+   "seconds": 0.0,
    "llm_calls": 0,
    "cached_calls": 0,
    "prompt_tokens": 0,

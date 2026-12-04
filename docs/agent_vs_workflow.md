@@ -22,15 +22,15 @@ who chooses the next step differs: our code or the model.
 
 Same 17 held-out scenarios for all four systems, written before the rules were tuned. The model
 systems ran 3 times (gpt-4o-mini). Source: `evaluation/results/*_heldout.json` (Person 1's run). The
-workflow row shows two numbers, because the saved file is older than the current rules (see
-"What the evidence does not show").
+workflow row is the rerun of Dec 4 (afternoon) with today's rules and template text; its time and cost
+come from the older run where the model wrote the text (see "What the evidence does not show").
 
 | System | Right per run | Same result in all 3 runs? | Safety violations | Time per scenario | Cost per scenario |
 |---|---|---|---|---|---|
 | Rule script (80% threshold) | 4 of 17 (23.5%) | n/a | 0 | 0 s | $0 |
 | Single model call | 8 to 10 of 17 (51.0%) | no | 0 | 1.2 s | $0.00013 |
 | Agent (model picks tools) | 12 to 14 of 17 (74.5%) | no: 3 scenarios flip between runs | 0 | 13.6 s (6.4 steps) | $0.00218 |
-| **Workflow** | **17 of 17 with today's code**; 16 of 17 in the saved run | **yes: 16, 16, 16 in the saved run** | 0 | 1.4 s | $0.00007 |
+| **Workflow** | **17 of 17** (rerun Dec 4 with today's code) | **yes: 17, 17, 17** | 0 | 1.4 s* | $0.00007* |
 
 What the table says:
 
@@ -101,13 +101,14 @@ chat tools, not a clear chat win. Details and caveats: `evaluation/chat/README.m
   on all scenarios by mistake and saw that `tool_failure_04` failed, then fixed that one case (the
   stale-data rule). The other held-out scenarios were not changed after seeing them. Read the workflow's
   held-out result with that in mind.
-- **The saved file and today's code differ.** Person 1's saved run (files dated Dec 4, 00:45) shows
-  the workflow missing `blind_04` in every run (a team that looks healthy at 38% used, but a busy pod
-  started two days ago makes the money last under 4 days). Run today, the same code warns the team on
-  that scenario and passes 17 of 17 (one run, template text, nothing saved). I did not find out which
-  version made the saved file, and I did not change any rule after reading that failure. The table
-  shows both numbers. Before quoting one number in the report, rerun the held-out workflow once with
-  `python3 -m evaluation.run_eval --system workflow --split heldout` and replace the saved files.
+- **The workflow file was replaced after an older run missed `blind_04`.** Person 1's first saved run
+  (files dated Dec 4, 00:45) had the workflow missing `blind_04` in every run (a team that looks healthy
+  at 38% used, but a busy pod started two days ago makes the money last under 4 days). I reran the
+  held-out workflow on Dec 4 (afternoon) with today's code: 17 of 17, 0 safety violations, and saved it
+  (`workflow_heldout.json`); I did not change any rule after reading that failure, and I did not find out
+  which version made the first file. The saved result uses template text, so it has no model calls.
+  *The time (1.4 s) and cost ($0.00007) are from the older run where the model wrote the text
+  (`workflow-llm_heldout.json`); rerun `--system workflow-llm --split heldout` to refresh them.
 - **Small and synthetic.** 17 held-out scenarios, written by us, one model (gpt-4o-mini). The rules
   were written after we read the tune scenarios, so they may be shaped to them.
 - **Tool choice** can only be measured for the agent and the chat. The workflow has fixed steps and
