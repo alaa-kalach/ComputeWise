@@ -102,11 +102,12 @@ flowchart LR
    the department admin, who sees it on the department page.
 9. **Ask the analyst.** At any time the professor can ask the chat "why did FYP Team 2 spend so
    much?". The analyst calls read-only tools limited to his own teams and answers; it can explain
-   how to stop a pod but cannot do it. Its tools read one team at a time, which is enough for a
-   professor's few teams; on a department of 106 teams the scale test showed it runs out of steps
-   (`evaluation/chat/README.md`). The next step would be department-level summary tools that return
-   a short list ("teams that will run out", "spend by team", "billable per professor") instead of
-   one read per team. We did not build them.
+   how to stop a pod but cannot do it. Its per-team tools are enough for a professor's few teams; on
+   a department of 106 teams the scale test showed it ran out of steps (74.3% right). We then added
+   summary tools (`teams_at_risk`, `spend_by_team`, `spend_jumps`, `professor_budgets`, in
+   `backend/app/analyst/summary_tools.py`) that return one short list for all the teams the asker may
+   see, using the same rules and the same permission check; the same questions then scored 100%. That
+   result is not blind: we changed the chat after seeing the questions (`evaluation/chat/README.md`).
 
 ```mermaid
 sequenceDiagram

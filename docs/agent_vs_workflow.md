@@ -82,6 +82,19 @@ ones, but 7 of Dana's 11 hit its 8-step limit because its tools read one team at
 more (`dept_03`, `scale_08`). So the scale test shows a limit of "paste everything" and a limit of the current
 chat tools, not a clear chat win. Details and caveats: `evaluation/chat/README.md`.
 
+**We then fixed the chat tools (Dec 4, after seeing the test questions) and ran the same 35 questions again.**
+
+| Chat on the big seed (106 teams) | Before | After the summary tools |
+|---|---|---|
+| Correct | 74.3% | 100% |
+| Dana's department-wide questions | 3 of 11 | 11 of 11 |
+| Step-limit hits | 21 | 0 |
+| Data leaks, database changes | 0, 0 | 0, 0 |
+
+The new tools (`teams_at_risk`, `spend_by_team`, `spend_jumps`, `professor_budgets`) do the looping over all teams in
+code, with the same rules as the per-team tools, so the model reads one short list instead of 106 teams. This is not a
+blind result: we changed the chat after seeing these questions. Small seed: still 100%.
+
 ## How the boundary is kept in the code
 
 - The model never decides anything in the workflow. `decide_team` and `decide_professor` are pure
@@ -125,5 +138,5 @@ chat tools, not a clear chat win. Details and caveats: `evaluation/chat/README.m
 - If the chat's wrong answers or its reads grew with a bigger department, I would add tools that
   summarise before the model sees data, not more prompt rules (the prompt-only fixes were flaky in
   our own tests; code fixes held). **This happened in the scale test** (74.3% on 106 teams, 7 of Dana's 11
-  questions out of steps): the next step would be department-level tools such as "teams that will run out",
-  "spend by team" and "billable total", which we did not build.
+  questions out of steps): we then built department-level tools ("teams that will run out", "spend by team", "teams
+  with a jump", "all professors' budgets"); the same questions scored 100% (not blind, see above).

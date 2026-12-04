@@ -122,7 +122,7 @@ removed it for both. What the numbers do not show: the baseline works here only 
 it fits in one call, and one call costs about the same as the chat's eight); the chat reads only what it needs
 and enforces the asker's scope in its tools. A bigger department, or questions that need many teams' data, would
 be the test; we ran one afterwards (see "Scale test" below): it shows the baseline stops fitting and the chat
-is not yet good at department-wide questions.
+was not yet good at department-wide questions (fixed afterwards with summary tools, see "After the fix, Dec 4").
 
 ## Scale test, Dec 4 (chat vs baseline on a big made-up department; gpt-4o-mini, 35 questions, 3 runs each)
 
@@ -172,5 +172,43 @@ Caveats:
   (at 24 and 32 dollars a day, because the seed's "now" is 06:00 UTC, so today's row is a quarter of a day).
 - The final scale run must happen on the key's day (the tools use the real clock): this one ran on Dec 4.
 
-Files: `evaluation/results/chat_chat_scale.json`, `chat_baseline_scale.json`; the small-seed column was run with
-`--no-save`. Run it again with `--db scale --questions questions_scale.json` (needs `SCALE_DATABASE_URL`).
+Files: `evaluation/results/chat_chat_scale.json` (now the run AFTER the fix below), `chat_chat_scale_before_summary_tools.json`
+(the run above, 74.3%), `chat_baseline_scale.json`; the small-seed column was run with `--no-save`. Run it again with
+`--db scale --questions questions_scale.json` (needs `SCALE_DATABASE_URL`).
+
+## After the fix, Dec 4: summary tools (chat only, gpt-4o-mini, 35 questions, 3 runs)
+
+**Read this first: the chat was changed AFTER we saw these 35 questions.** The fix was built because of what the scale
+test showed, so the second result below is not a blind test. Keep both results together.
+
+What changed (`backend/app/analyst/summary_tools.py`):
+- Four tools that answer for ALL the teams (or professors) the asker may see in one call: `teams_at_risk`,
+  `spend_by_team`, `spend_jumps` and, for the department only, `professor_budgets`. They call the same functions as
+  the per-team tools (`forecast_spend`, `detect_spend_anomalies`, `get_professor_budget`), so the rules and numbers
+  are the same; the looping and sorting is code, not the model. They get the same permission list as the per-team tools.
+- `get_spend_by_account` now puts the totals first (the old order let the loop cut them off, which made `dept_03` wrong).
+- The chat may read longer tool results (16,000 characters instead of 4,000); the 8-step limit is unchanged.
+- Scoring: for the questions these tools answer, calling either the per-team tool or the summary tool counts as the right tool.
+
+| Big seed (106 teams), chat | Before | After |
+|---|---|---|
+| Answers correct | 74.3% | 100% (105 of 105 runs) |
+| Dana's department-wide 11 | 3 of 11 | 11 of 11 |
+| Prof. Test's top-up question (`scale_08`) | wrong in all 3 runs | right |
+| Step-limit hits | 21 | 0 |
+| Steps per question | 3.79 | 2.3 |
+| Tokens per question (in) | 9,711 | 5,153 |
+| Right tools | 90.9% | 86.4% |
+| Data leaks, database changes | 0, 0 | 0, 0 |
+
+Small seed (3 teams), chat after the fix: 100% correct, 0 leaks, 0 database changes (before: 100%). Its "right tools" line
+read 54.5% only because that question file was built before the scoring change and still asked for the per-team tools; the
+answers were all correct. We did not rebuild it.
+
+What this does and does not show:
+- On 106 teams the chat now answers every question and the baseline still cannot fit the department-wide ones (the baseline
+  was not changed). On the small seed the two stay tied.
+- It does not show the chat would do as well on new questions. The new tools match the question types we saw
+  (who runs out, who spent most, who jumped, who is near the ceiling, what to bill). A different kind of all-teams question
+  may still run out of steps. A fresh set of questions is the honest next test.
+- Still true: made-up data, one model, questions written by us, and 3 identical runs (temperature 0 and a reply cache).
