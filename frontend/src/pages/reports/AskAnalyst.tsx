@@ -38,8 +38,9 @@ const WORDS: Record<AnalystRole, { records: string; ask: string }> = {
 const ASK_EVENT = "computewise:ask";
 const ASK_KEY = "computewise.ask"; // a question from an email link, kept until the chat is on screen
 
-/** Open the chat and ask this question (the questions under the weekly summary). */
-export function askTheAnalyst(question: string): void {
+/** Open the chat and ask this question (the questions under the weekly summary). With no
+ *  question, just open it, ready for the person to type his own. */
+export function askTheAnalyst(question = ""): void {
   window.dispatchEvent(new CustomEvent<string>(ASK_EVENT, { detail: question }));
 }
 
@@ -125,7 +126,8 @@ export function AskAnalyst({ role }: { role: AnalystRole }) {
   useEffect(() => {
     const ask = (question: string) => {
       setOpen(true);
-      void sendRef.current(question);
+      if (question.trim()) void sendRef.current(question);
+      else inputRef.current?.focus(); // open, empty: the cursor waits in the box
     };
     const onAsk = (e: Event) => ask((e as CustomEvent<string>).detail);
     window.addEventListener(ASK_EVENT, onAsk);

@@ -246,6 +246,8 @@ code, .mono { font-family: var(--mono); font-size: 13px; }
 .weekly-summary p + p { margin-top: var(--s1); }
 .weekly-questions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin-top: var(--s3); }
 .weekly-summary > .weekly-questions:first-child { margin-top: 0; }
+.weekly-ask-other { border: 0; background: none; padding: 4px 2px; color: var(--action); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.weekly-ask-other:hover { text-decoration: underline; }
 
 /* Task 10: the weekly email switch under the report */
 .weekly-email { margin-top: var(--s3); padding-top: var(--s3); border-top: 1px solid var(--line); }

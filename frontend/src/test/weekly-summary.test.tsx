@@ -80,4 +80,13 @@ describe("Task 7: weekly summary", () => {
     const chat = await screen.findByRole("dialog", { name: "Ask the analyst" });
     expect(await within(chat).findByText(/You asked: "Which professors are close to their budget ceiling\?"/)).toBeInTheDocument();
   });
+
+  it("opens the chat empty to ask something else", async () => {
+    world.weeklyQuestions = ["Which of my teams is closest to running out of budget, and why?"];
+    const report = await openAs(/Karim Nassar/);
+    await userEvent.click(await within(report).findByRole("button", { name: "Ask something else →" }));
+    const chat = await screen.findByRole("dialog", { name: "Ask the analyst" });
+    expect(within(chat).getByLabelText("Your question")).toHaveFocus();
+    expect(within(chat).queryByText(/You asked/)).toBeNull(); // nothing asked for him
+  });
 });

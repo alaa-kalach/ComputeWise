@@ -53,6 +53,9 @@ function Summary() {
               {q}
             </button>
           ))}
+          <button type="button" className="weekly-ask-other" onClick={() => askTheAnalyst()}>
+            Ask something else →
+          </button>
         </div>
       )}
     </div>
