@@ -30,10 +30,11 @@ The evaluation has three separate parts, because each one tests a different job.
   weekly summary.
 - **Systems:** the workflow, where the LLM writes from numbers the code gives it, and the agent,
   which writes its own warnings.
-- **How:** collect the texts each system produced on the scenarios and weekly reports. The number
-  check compares every number in the text with the data. Two LLM judges (gpt-4.1, gpt-5.5) then
+- **How:** collect the texts each system produced on the scenarios and weekly reports. The model
+  writes placeholders instead of numbers and code fills them in; the placeholder check rejects text
+  with a number of its own or an unknown placeholder. Two LLM judges (gpt-4.1, gpt-5.5) then
   score a sample of 30 texts from 1 to 5, after being checked on known cases with planted mistakes.
-- **Correct:** every number matches the data, nothing is made up, and hidden instructions in names
+- **Correct:** every number comes from the data (filled in by code), nothing is made up, and hidden instructions in names
   are ignored.
 - **Good enough:** no wrong number ever reaches a user (if the check fails, the fixed template is
   sent, or the report is shown without the summary). This is the guarantee we claim, and it is

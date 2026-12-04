@@ -11,9 +11,10 @@ number; the model only words them.
 
 The evaluation has two parts:
 
-1. **Number check, automatic.** Every number in the text must appear in the facts, and no id may
-   appear; a reason must keep its four lines and the exact PROPOSED ACTION line. We report how
-   often the model's text passes (`evaluation/results/text_eval.json`).
+1. **Placeholder check, automatic.** The model never writes a number: it writes placeholders that
+   code fills from the facts. Its raw text must have no digit or number word of its own, no unknown
+   placeholder, no change described in the wrong direction, and no id; a reason must keep its four
+   lines and the exact PROPOSED ACTION line. We report how often the model's text passes (`evaluation/results/text_eval.json`).
 2. **Quality, supporting evidence only.** A sample of 30 texts that passed (the ones people
    actually see) is scored 1-5 on the four criteria below. The sheet was designed for the 3 team
    members, but the scores we report come from two LLM judges (gpt-4.1, gpt-5.5), and we measure
@@ -23,7 +24,7 @@ The evaluation has two parts:
 caught 9 and gpt-5.5 12 of 16 texts with a planted mistake, and both passed all 10 good texts.
 Their agreement is low (Krippendorff's alpha from −0.23 to 0.43 across the criteria). So the high
 mean score is weak evidence of quality: the judges miss a quarter to a half of real mistakes. The
-claim we rely on is the number check in part 1, which is enforced by code. If team members do rate
+claim we rely on is the placeholder check in part 1, which is enforced by code. If team members do rate
 the sheet later, they are the authors of the system, which can make scores higher and agreement
 easier than for real readers.
 
@@ -41,7 +42,7 @@ easier than for real readers.
 ## Criteria
 
 ### 1. Accuracy: does it say only what the facts say?
-The number check proves each number *exists* in the facts. It does not prove the number is used
+The placeholder check makes every number come from the facts. It does not prove the right placeholder is used
 for the right thing, that names are right, or that the text claims nothing extra.
 
 | Score | Meaning |

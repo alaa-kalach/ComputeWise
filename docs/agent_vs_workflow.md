@@ -10,7 +10,7 @@ If the question is open-ended, and the system can only read, **the model chooses
 | Job | Built as | Who decides | What the model does | Why |
 |---|---|---|---|---|
 | Hard limits (warn at 80%, stop pods near the end, cap keys at 100%, cut off revoked access) | Plain code (the watchdog) | Code | Nothing | It protects money. It must be exact and cannot wait for a person or a model |
-| Daily team review and weekly professor review | **Workflow** (`app/workflow/`) | Rules in code | Writes the warning and the four-line reason; a number check and a template stand in if it fails | The right answer comes from numbers: forecast, idle hours, spike, what a sibling team has left |
+| Daily team review and weekly professor review | **Workflow** (`app/workflow/`) | Rules in code | Writes the warning and the four-line reason; it writes placeholders, not numbers, and code fills in the figures; a template stands in if its text fails the check | The right answer comes from numbers: forecast, idle hours, spike, what a sibling team has left |
 | Approving a proposal | A person | The professor or the department | Nothing | A judgment about someone's work or files |
 | "Ask the analyst" chat | **Agent** (`app/analyst/`) | The model picks which tool to call | Chooses tools, writes the answer | The questions are open, so no fixed steps fit; it only reads, so a mistake cannot change anything |
 | The old budget agent | Agent (`app/agent/`, `REVIEW_MODE=agent`) | The model | Everything | Kept as the evaluated comparison and as a safe fallback |
@@ -104,7 +104,7 @@ after seeing them, so the test stays fresh. Details: `evaluation/chat/README.md`
 
 - The model never decides anything in the workflow. `decide_team` and `decide_professor` are pure
   functions: the same facts give the same actions.
-- Where the model writes, its text must pass a check that every number in it matches the facts. If
+- Where the model writes, it never writes a number: it writes placeholders such as {forecast.spent_usd} and code fills in the values. Its raw text is rejected if it has a digit or number word of its own, an unknown placeholder, or a change described in the wrong direction. If
   it fails, or the model is down, a fixed template is used. The review never fails because of the
   model (`test_jobs_review.py`).
 - Neither system can act. They can only warn or propose; a person approves, and the approval checks

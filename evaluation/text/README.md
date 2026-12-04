@@ -8,7 +8,7 @@ All commands from the repo root. The weekly summaries read the scale database, s
 ```bash
 export OPENAI_API_KEY=...
 
-# 1. Ask the model for every text, 3 runs; measure the number check
+# 1. Ask the model for every text, 3 runs; measure the placeholder check
 PYTHONPATH=.:backend python -m evaluation.text.collect_texts --runs 3
 #    -> evaluation/results/text_eval.json   (pass rates)
 #    -> evaluation/results/text_texts.json  (every text with its facts)

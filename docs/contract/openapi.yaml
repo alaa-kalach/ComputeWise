@@ -1333,7 +1333,7 @@ paths:
         One subject per call (a serverless function has a time limit). Give exactly one of
         team_id (the daily review, for the professor) or professor_id (the weekly review, for the
         department). By default it runs the review **workflow**: rules in code decide whether to
-        warn or what to propose, the LLM only writes the text (number-checked). REVIEW_MODE=agent
+        warn or what to propose, the LLM only writes the text (placeholders, numbers filled in by code). REVIEW_MODE=agent
         runs the old agent instead, kept for comparison. It warns and proposes; it never acts. A
         proposal already waiting or made in the last 24 hours is not made again. The name
         /jobs/agent is kept for the schedules.
@@ -1364,7 +1364,7 @@ paths:
                   actions: {type: array, items: {type: object}, description: "Each decided warning or proposal: kind, target"}
                   results: {type: array, items: {type: object}, description: "For each: created or not (already proposed), its escalation_id"}
                   problems: {type: array, items: {type: string}}
-                  text: {type: object, description: "LLM writer: calls, how many passed the number check, tokens"}
+                  text: {type: object, description: "LLM writer: calls,how many passed the placeholder check, tokens"}
                   summary: {type: string, examples: ["1 action(s) decided, 1 new."]}
         "401": {description: "Missing or wrong job secret"}
         "404": {description: No team or professor with that id}
