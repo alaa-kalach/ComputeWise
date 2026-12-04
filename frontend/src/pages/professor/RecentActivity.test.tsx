@@ -1,5 +1,9 @@
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
+import { App } from "../../App";
+import { installMocks, resetWorld, setMockPersona } from "../../mocks";
 import { ago } from "./RecentActivity";
 
 const now = new Date("2026-12-03T12:00:00Z");
@@ -11,5 +15,30 @@ describe("ago", () => {
     expect(ago(before(5), now)).toBe("5 min ago");
     expect(ago(before(180), now)).toBe("3 h ago");
     expect(ago(before(3 * 24 * 60), now)).toBe("3 days ago");
+  });
+});
+
+describe("Recent activity: how far back", () => {
+  it("shows the last 7 days first, and more or less on demand", async () => {
+    installMocks();
+    resetWorld();
+    setMockPersona(null);
+    window.history.pushState({}, "", "/");
+    render(<App />);
+    await userEvent.click(await screen.findByRole("button", { name: /Karim Nassar/ }));
+    const fold = (await screen.findByText("Recent activity")).closest("details") as HTMLElement;
+    const range = within(fold).getByRole("group", { name: "How far back" });
+    expect(within(range).getByRole("button", { name: "7 days" })).toHaveAttribute("aria-pressed", "true");
+
+    // 7 days: the revoked keys (3 and 4 days ago) are in, the budget changes (12 and 13 days ago) are not
+    expect(await within(fold).findAllByText("A key was revoked")).toHaveLength(2);
+    expect(within(fold).queryByText("The team's budget was changed")).toBeNull();
+
+    await userEvent.click(within(range).getByRole("button", { name: "30 days" }));
+    expect(await within(fold).findAllByText("The team's budget was changed")).toHaveLength(2);
+
+    await userEvent.click(within(range).getByRole("button", { name: "24 hours" }));
+    expect(await within(fold).findAllByText("A pod was stopped")).toHaveLength(2);
+    expect(within(fold).queryByText("A key was revoked")).toBeNull();
   });
 });

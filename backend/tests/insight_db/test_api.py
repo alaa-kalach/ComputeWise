@@ -337,6 +337,29 @@ def test_activity_leaves_out_noise_and_system_is_named(client, session):
     assert all(x["text"] in ACTIVITY_TEXT.values() for x in rows)
 
 
+def test_activity_keeps_to_the_chosen_range(client, session):
+    from datetime import datetime, timedelta, timezone
+
+    from app.models import AuditLog
+
+    now = datetime.now(timezone.utc)
+    for days_ago, action in [(0, "pod.stop"), (3, "key.revoke"), (20, "ledger.adjustment")]:
+        session.add(AuditLog(actor_id=seed_id("u_karim"), action=action, target_type="group",
+                             target_id=str(FYP1), details={}, at=now - timedelta(days=days_ago, minutes=5)))
+    session.flush()
+
+    def actions(days):
+        r = client.get(f"/activity?days={days}&limit=50", headers=auth("karim"))
+        assert r.status_code == 200
+        return [x["at"] for x in r.json()]
+
+    day, week, month = actions(1), actions(7), actions(30)
+    assert len(day) < len(week) < len(month)  # each range adds the older event
+    cutoff = (now - timedelta(days=1)).isoformat()
+    assert all(at >= cutoff[:19] for at in day)
+    assert client.get("/activity?days=3", headers=auth("karim")).status_code == 422  # only 1, 7 or 30
+
+
 def test_activity_is_for_professors_only(client, session):
     assert client.get("/activity", headers=auth("omar")).status_code == 403
     assert client.get("/activity", headers=auth("dana")).status_code == 403

@@ -937,16 +937,24 @@ const routes: [string, RegExp, Route][] = [
     return { kind: k, name: p!.name };
   }],
 
-  ["GET", /^\/activity$/, () => {
+  ["GET", /^\/activity$/, (_m, _b, query) => {
     const p = me();
     if (!p.professor_id) fail(403, "Only professors can see recent activity");
+    const days = Number(query.get("days") ?? 30);
+    if (![1, 7, 30].includes(days)) fail(422, "days must be one of (1, 7, 30)");
     const now = Date.now();
+    const limit = Number(query.get("limit") ?? 15);
     return GROUPS.filter((g) => ownsGroup(p, g.id)).flatMap((g, i) => [
       { id: `mock-act-${g.id}-1`, at: new Date(now - (i + 1) * 20 * 60_000).toISOString(),
         text: "A pod was stopped", group_id: g.id, team_name: g.name, by: "the system" },
       { id: `mock-act-${g.id}-2`, at: new Date(now - (i + 1) * 3 * 3_600_000).toISOString(),
         text: "A top-up or correction was added to the budget", group_id: g.id, team_name: g.name, by: p.name },
-    ]).sort((a, b) => b.at.localeCompare(a.at));
+      { id: `mock-act-${g.id}-3`, at: new Date(now - (i + 3) * 86_400_000).toISOString(),
+        text: "A key was revoked", group_id: g.id, team_name: g.name, by: p.name },
+      { id: `mock-act-${g.id}-4`, at: new Date(now - (i + 12) * 86_400_000).toISOString(),
+        text: "The team's budget was changed", group_id: g.id, team_name: g.name, by: p.name },
+    ]).filter((a) => now - new Date(a.at).getTime() <= days * 86_400_000)
+      .sort((a, b) => b.at.localeCompare(a.at)).slice(0, limit);
   }],
 
   ["GET", /^\/escalations$/, (_m, _b, query) => {

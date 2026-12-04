@@ -317,7 +317,8 @@ ACTIVITY_TEXT = {
     "escalation.reject": "A proposal was rejected",
     "notification.warn": "The team was warned about its budget",
 }
-ACTIVITY_DAYS = 30
+ACTIVITY_DAYS = 30  # the default range, and the longest one
+ACTIVITY_RANGES = (1, 7, 30)  # the choices on the professor's dashboard: 24 hours, 7 days, 30 days
 
 
 class ActivityOut(BaseModel):
@@ -330,9 +331,13 @@ class ActivityOut(BaseModel):
 
 
 @router.get("/activity", response_model=list[ActivityOut])
-def recent_activity(scope: ScopeDep, limit: int = Query(15, ge=1, le=50)) -> list[ActivityOut]:
-    """The latest things that happened to the professor's own teams, newest first.
-    Professors only: the department admin and students get 403."""
+def recent_activity(scope: ScopeDep, limit: int = Query(15, ge=1, le=50),
+                    days: int = Query(ACTIVITY_DAYS)) -> list[ActivityOut]:
+    """The latest things that happened to the professor's own teams in the last `days` days
+    (1, 7 or 30), newest first, at most `limit` of them. Professors only: the department admin
+    and students get 403."""
+    if days not in ACTIVITY_RANGES:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, f"days must be one of {ACTIVITY_RANGES}")
     me = scope.me
     if me.professor_id is None:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Only professors can see recent activity")
@@ -344,7 +349,7 @@ def recent_activity(scope: ScopeDep, limit: int = Query(15, ge=1, le=50)) -> lis
     gids = [str(g) for g in teams]
     resource_group = {str(r.id): r.group_id for r in session.exec(
         select(IssuedResource).where(IssuedResource.group_id.in_(list(teams)))).all()}
-    since = datetime.now(timezone.utc) - timedelta(days=ACTIVITY_DAYS)
+    since = datetime.now(timezone.utc) - timedelta(days=days)
     rows = session.exec(
         select(AuditLog).where(
             AuditLog.at >= since,

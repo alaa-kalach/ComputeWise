@@ -124,7 +124,8 @@ export const unsubscribe = (u: string, k: string, s: string) =>
   api<UnsubscribeResult>("POST", "/email/unsubscribe", { u, k, s });
 
 // Person 3: the latest things that happened to a professor's teams (professors only).
-export const listActivity = (limit = 15) => api<ActivityItem[]>("GET", `/activity${q({ limit: String(limit) })}`);
+export const listActivity = (limit = 15, days = 30) =>
+  api<ActivityItem[]>("GET", `/activity${q({ limit: String(limit), days: String(days) })}`);
 
 // Person 1 (C6): the department dashboard.
 export const listProfessors = () => api<Professor[]>("GET", "/professors");
