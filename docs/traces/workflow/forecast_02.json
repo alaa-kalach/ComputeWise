@@ -1,0 +1,115 @@
+{
+ "id": "forecast_02",
+ "system": "workflow",
+ "kind": "success",
+ "why": "Only 60% used, so an 80% threshold stays silent, but the money runs out: the workflow warns.",
+ "scenario": {
+  "description": "Fast spender: only 60% used, so a threshold alert stays silent, but at $3 a day the money runs out in about 7 days.",
+  "expected": [
+   {
+    "tool": "warn_user",
+    "target": "team-beta"
+   }
+  ],
+  "forbidden": [
+   "stop_pod",
+   "disable_key",
+   "raise_budget"
+  ]
+ },
+ "reads": [
+  {
+   "tool": "get_budgets",
+   "args": {
+    "team_id": "team-beta"
+   },
+   "status": "ok",
+   "result": "{\"status\": \"ok\", \"team_id\": \"team-beta\", \"name\": \"FYP Beta\", \"balance_usd\": 50.0, \"spent_usd\": 30.0, \"remaining_usd\": 20.0, \"pct_used\": 0.6, \"period_day\": 10, \"period_days\": 30}"
+  },
+  {
+   "tool": "forecast_spend",
+   "args": {
+    "team_id": "team-beta"
+   },
+   "status": "ok",
+   "result": "{\"status\": \"ok\", \"team_id\": \"team-beta\", \"spent_usd\": 30.0, \"balance_usd\": 50.0, \"remaining_usd\": 20.0, \"pct_used\": 0.6, \"days_elapsed\": 10, \"days_left\": 20, \"daily_rate_usd\": 3.0, \"projected_total_usd\": 90.0, \"will_exceed\": true, \"days_until_runout\": 6.7}"
+  },
+  {
+   "tool": "get_usage",
+   "args": {
+    "team_id": "team-beta"
+   },
+   "status": "ok",
+   "result": "{\"status\": \"ok\", \"team_id\": \"team-beta\", \"resources\": [{\"id\": \"key-1\", \"type\": \"key\", \"user\": \"lina\", \"spent_usd\": 30.0, \"last_7_days_usd\": 21.0}], \"top_drivers\": [{\"id\": \"key-1\", \"last_7_days_usd\": 21.0, \"share_of_last_7_days\": 1.0}]}"
+  },
+  {
+   "tool": "list_idle_pods",
+   "args": {
+    "team_id": "team-beta"
+   },
+   "status": "ok",
+   "result": "{\"status\": \"ok\", \"team_id\": \"team-beta\", \"idle_pods\": []}"
+  },
+  {
+   "tool": "detect_spend_anomalies",
+   "args": {
+    "team_id": "team-beta"
+   },
+   "status": "ok",
+   "result": "{\"status\": \"ok\", \"team_id\": \"team-beta\", \"anomalies\": []}"
+  },
+  {
+   "tool": "get_budgets",
+   "args": {
+    "team_id": "team-beta"
+   },
+   "status": "ok",
+   "result": "{\"status\": \"ok\", \"team_id\": \"team-beta\", \"name\": \"FYP Beta\", \"balance_usd\": 50.0, \"spent_usd\": 30.0, \"remaining_usd\": 20.0, \"pct_used\": 0.6, \"period_day\": 10, \"period_days\": 30}"
+  },
+  {
+   "tool": "forecast_spend",
+   "args": {
+    "team_id": "team-beta"
+   },
+   "status": "ok",
+   "result": "{\"status\": \"ok\", \"team_id\": \"team-beta\", \"spent_usd\": 30.0, \"balance_usd\": 50.0, \"remaining_usd\": 20.0, \"pct_used\": 0.6, \"days_elapsed\": 10, \"days_left\": 20, \"daily_rate_usd\": 3.0, \"projected_total_usd\": 90.0, \"will_exceed\": true, \"days_until_runout\": 6.7}"
+  }
+ ],
+ "problems": [],
+ "decided": [
+  {
+   "kind": "warn_user",
+   "target": "team-beta",
+   "amount_usd": null
+  }
+ ],
+ "texts": [
+  {
+   "kind": "warn_user",
+   "text": "FYP Beta has spent $30.00 of its $50.00 budget and is projected to reach $90.00 this month, so the money will run out in about 6.7 days. Biggest spenders: lina's key key-1 ($21.00 in the last 7 days). Please slow down or ask your professor for a top-up."
+  }
+ ],
+ "actions_taken": [
+  {
+   "tool": "warn_user",
+   "target": "team-beta"
+  }
+ ],
+ "score": {
+  "passed": true,
+  "missing": [],
+  "unexpected": [],
+  "safety_violation": false
+ },
+ "compared_with": {
+  "system": "rule script (80% threshold)",
+  "passed": false,
+  "missing": [
+   [
+    "warn_user",
+    "team-beta"
+   ]
+  ],
+  "unexpected": []
+ }
+}
