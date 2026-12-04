@@ -21,7 +21,7 @@ from app.insight import api as insight_api
 from app.jobs import agent as agent_job
 from app.models import Group, GroupMember, MemberStatus
 
-app = FastAPI(title="ComputeWise API", version="0.1.0")
+app = FastAPI(title="ComputeWise API", version="1.0.0")
 
 app.add_middleware(
     CORSMiddleware,
