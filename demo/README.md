@@ -7,7 +7,7 @@ Before the demo:
 - [ ] Supabase project is awake (open the dashboard the day before).
 - [ ] The team used in scenario 1 has a small budget (e.g. $2) and almost no spend.
 - [ ] A student in that team has an OpenRouter key.
-- [ ] For scenario 2, a pod is running and has been idle for a while.
+- [ ] For scenario 2, Karim has a pending "disable key" alert (see the note in scenario 2).
 - [ ] `API` and `JOB_SECRET` are set in the terminal:
       `export API=https://<backend>.vercel.app` and `export JOB_SECRET=...`
 
@@ -28,26 +28,22 @@ Shows: spend is synced, 80% warning, 100% hard stop with no approval, top-up reo
 | 1:35 | Student | Try the key again | Refused by OpenRouter |
 | 1:45 | Professor | **Top up** $2 with a reason | Team reopens; key limit raised at the next sync |
 
-Point to say: hard limits never wait for a human; a top-up is an adjustment entry, the ledger is never edited.
+**Note:** hard limits never wait for a human; a top-up is an adjustment entry, the ledger is never edited.
 
 ---
 ## 2. The agent proposes, a human decides (~2 min)
 
 Shows: the agent finds an issue, explains it with evidence, and only a professor can act on it.
 
-**Option A, real idle pod (team decides; about $4).** At least 24 hours before the demo, Sara
-launches the cheapest GPU (e.g. RTX A4000, about $0.17/h) in FYP Team 1 and leaves it unused.
-The sync records its GPU use every 5 minutes, so after 24 h it counts as idle. Give Sara enough
-budget first (her own limit in FYP Team 1 about $5 above what she has spent).
+Setup: a student's key spends over $1 in one day after about $0 on the days before, Dana clicks
+**Sync now**, then run the command below. Karim gets a "disable key" alert.
 
-**Option B, no pod.** Run the agent and show whatever it proposes or warns about; Karim
-rejects a proposal with a note.
+**Note:** the alert stays until someone approves or rejects it, so leave it pending until the demo.
 
 | # | Who | Action | What the audience sees |
 |---|---|---|---|
-| 1 | Presenter | Run the agent for FYP Team 1 (command below) | The agent's summary and the tools it used |
-| 2 | Karim | Refresh → Alerts | Escalation card: ISSUE / EVIDENCE / PROPOSED ACTION / IF IGNORED |
-| 3 | Karim | A: **Approve** → the real pod stops. B: **Reject** with a note | Pod stopped and audited, or the proposal closed with the note |
+| 1 | Karim | Open Alerts | The alert: ISSUE / EVIDENCE / PROPOSED ACTION / IF IGNORED |
+| 2 | Karim | **Reject** with a note | The alert closes with the note; the key keeps working; the decision is in the audit log |
 
 ```bash
 JOB_SECRET=$(grep '^JOB_SECRET=' .env | cut -d= -f2-)
@@ -60,7 +56,7 @@ This runs the **workflow** by default (fixed rules decide, the LLM only writes t
 
 After the demo: **Terminate** every test pod (a stopped pod still pays for its disk).
 
-Say: the agent never acts by itself; approving re-checks the professor's permission first.
+**Note:** the agent never acts by itself; approving re-checks the professor's permission first.
 
 ---
 ## 3. Rollover (~1.5 min)
@@ -96,7 +92,7 @@ and click the three examples one after another:
 | 2 | Which of my teams is running low, and why? | FYP Team 2 past 80%, with what is left |
 | 3 | What top-ups did I make last month, and why? | Says that none were made (a monthly allocation is not a top-up) |
 
-Under each answer the chat names the tools it looked at. Point to say: it can only read; if you ask it
+Under each answer the chat names the tools it looked at. **Note:** it can only read; if you ask it
 to change something, it gives the steps instead of doing it. The department admin's chat has its own
 three examples (spend per professor, who is near the ceiling, which accounts pay the most).
 
@@ -118,12 +114,12 @@ cd backend && pytest -v tests/jobs/test_stale_pods.py
 It shows: nothing before 23 days, one warning at 23 days, one deletion proposal at 30 days, a pod that
 was started again is not deleted, and another professor cannot approve it.
 
-Say: only a person terminates a pod (D3); the watchdog only stops.
+**Note:** only a person terminates a pod (D3); the watchdog only stops.
 
 ---
-## What changed in the last week (fixes 1 to 5)
+## Safety fixes (1 to 5)
 
-Each one is one sentence to say, with the decision that records it in `docs/decisions.md`.
+Each fix with the decision that records it in `docs/decisions.md`.
 
 1. **Pods stop 5 minutes early (D4).** The sync only runs every 5 minutes, so waiting for 100% let pods
    overrun. Pods now stop when less than 5 minutes of them is left, and the team is told.
