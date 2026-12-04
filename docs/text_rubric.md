@@ -14,13 +14,18 @@ The evaluation has two parts:
 1. **Number check, automatic.** Every number in the text must appear in the facts, and no id may
    appear; a reason must keep its four lines and the exact PROPOSED ACTION line. We report how
    often the model's text passes (`evaluation/results/text_eval.json`).
-2. **Quality, by hand.** The texts that passed (the ones people actually see) are scored 1-5 on
-   the four criteria below by all 3 team members, each alone, and we measure how much the raters
-   agree (`evaluation/results/text_ratings.json`).
+2. **Quality, supporting evidence only.** A sample of 30 texts that passed (the ones people
+   actually see) is scored 1-5 on the four criteria below. The sheet was designed for the 3 team
+   members, but the scores we report come from two LLM judges (gpt-4.1, gpt-5.5), and we measure
+   how much they agree (`evaluation/results/text_ratings.json`).
 
-**The raters are the authors of the system**, not independent users. They know what the text
-should say, which can make scores higher and agreement easier than for real readers. The report
-says so.
+**What the scores can and cannot show.** Each judge was first checked on known cases: gpt-4.1
+caught 9 and gpt-5.5 12 of 16 texts with a planted mistake, and both passed all 10 good texts.
+Their agreement is low (Krippendorff's alpha from −0.23 to 0.43 across the criteria). So the high
+mean score is weak evidence of quality: the judges miss a quarter to a half of real mistakes. The
+claim we rely on is the number check in part 1, which is enforced by code. If team members do rate
+the sheet later, they are the authors of the system, which can make scores higher and agreement
+easier than for real readers.
 
 ## How to rate
 

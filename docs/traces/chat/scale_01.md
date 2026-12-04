@@ -2,6 +2,8 @@
 
 **Why this trace:** 'Which teams will run out of money before the end of the month?' on 106 teams: the tools read one team at a time, so the 8-step limit is reached after a few teams and it says it could not finish.
 
+**Status:** fixed later. This trace is the run before the summary tools (`evaluation/results/chat_chat_scale_before_summary_tools.json`). After them, the same question passes in 3 of 3 runs with one call to `teams_at_risk` (`evaluation/results/chat_chat_scale.json`); that rerun is not blind.
+
 **Asked by:** dana. **Question:** Which teams will run out of money before the end of the month?
 
 ## Tool calls, in order

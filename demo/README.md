@@ -31,9 +31,9 @@ Shows: spend is synced, 80% warning, 100% hard stop with no approval, top-up reo
 **Note:** hard limits never wait for a human; a top-up is an adjustment entry, the ledger is never edited.
 
 ---
-## 2. The agent proposes, a human decides (~2 min)
+## 2. The review workflow proposes, a human decides (~2 min)
 
-Shows: the agent finds an issue, explains it with evidence, and only a professor can act on it.
+Shows: the review workflow finds an issue (rules in code decide), the LLM only words the reason with its numbers checked, and only a professor can act on it. The agent in ComputeWise is the read-only chat analyst; it is not part of this scenario.
 
 Setup: a student's key spends over $1 in one day after about $0 on the days before, Dana clicks
 **Sync now**, then run the command below. Karim gets a "disable key" alert.
@@ -52,11 +52,11 @@ curl -X POST https://compute-wise.vercel.app/jobs/agent \
   -d '{"team_id": "717c723b-dfc8-5efa-b218-61981b5d3519"}'
 ```
 
-This runs the **workflow** by default (fixed rules decide, the LLM only writes the text). To show the agent instead, set `REVIEW_MODE=agent` in the backend `.env` and restart it.
+The endpoint is still named `/jobs/agent` for historical reasons, but it runs the **workflow** (`REVIEW_MODE=workflow`, the default): fixed rules decide, the LLM only writes the text. `REVIEW_MODE=agent` switches to the old budget agent, kept only for the comparison in `docs/agent_vs_workflow.md`; do not use it in the demo.
 
 After the demo: **Terminate** every test pod (a stopped pod still pays for its disk).
 
-**Note:** the agent never acts by itself; approving re-checks the professor's permission first.
+**Note:** the review never acts by itself; approving re-checks the professor's permission first.
 
 ---
 ## 3. Rollover (~1.5 min)
