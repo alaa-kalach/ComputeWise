@@ -11,6 +11,8 @@ from typing import Optional, Sequence
 
 from sqlmodel import Session
 
+from app.models import Group
+
 from ._data import daily_spend, month_entries, period_info
 
 
@@ -73,6 +75,8 @@ def tool_forecast_spend(session: Session, team_id: str, now: datetime | None = N
     try:
         gid = uuid.UUID(str(team_id))
     except ValueError:
+        return {"status": "failed", "detail": f"unknown team: {team_id}"}
+    if session.get(Group, gid) is None:
         return {"status": "failed", "detail": f"unknown team: {team_id}"}
     now = now or datetime.now(timezone.utc)
     balance, days_in_period = period_info(session, gid, now)

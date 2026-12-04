@@ -99,7 +99,9 @@ def department_final_check(trace):
 
 def reason_missing(reason):
     """Return the required lines missing from a proposal's reason."""
-    text = (reason or "").upper()
+    if not isinstance(reason, str):  # a number, a list or nothing: every line is missing
+        return list(REASON_FIELDS)
+    text = reason.upper()
     return [f for f in REASON_FIELDS if f + ":" not in text]
 
 

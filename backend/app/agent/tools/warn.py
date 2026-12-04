@@ -31,7 +31,7 @@ def tool_warn_user(session: Session, team_id: str, message: str) -> dict:
     group = session.get(Group, gid) if gid else None
     if group is None:
         return {"status": "failed", "detail": f"unknown team: {team_id}"}
-    text = (message or "").strip()
+    text = message.strip() if isinstance(message, str) else ""
     if not text:
         return {"status": "failed", "detail": "the warning is empty. Write what drove the spend and the projected run-out."}
     text = text[:MAX_MESSAGE]

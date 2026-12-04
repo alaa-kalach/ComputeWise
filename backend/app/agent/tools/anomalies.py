@@ -11,6 +11,8 @@ from typing import Mapping, Sequence
 
 from sqlmodel import Session
 
+from app.models import Group
+
 from ._data import daily_spend, month_entries
 
 
@@ -79,6 +81,8 @@ def tool_detect_spend_anomalies(session: Session, team_id: str, now: datetime | 
     try:
         gid = uuid.UUID(str(team_id))
     except ValueError:
+        return {"status": "failed", "detail": f"unknown team: {team_id}"}
+    if session.get(Group, gid) is None:  # a team that does not exist must not look like "no anomalies"
         return {"status": "failed", "detail": f"unknown team: {team_id}"}
     now = now or datetime.now(timezone.utc)
     entries = month_entries(session, gid, now)
