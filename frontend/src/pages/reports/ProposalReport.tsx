@@ -24,7 +24,9 @@ function hours(h: number | null): string {
 
 export function ProposalReport() {
   const [days, setDays] = useState<number>(0);
-  const { data, error } = useAsync(() => getProposalReport(days || undefined), [days]);
+  // Refreshes in the background like the other sections: a professor deciding in his own tab
+  // shows up here when this tab gets focus again, or within 30 seconds.
+  const { data, error } = useAsync(() => getProposalReport(days || undefined), [days], { refreshEveryMs: 30_000 });
 
   return (
     <section className="group" aria-labelledby="h-proposals">

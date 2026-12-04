@@ -52,6 +52,16 @@ describe("Task 12: how proposals were received", () => {
     expect(within(section).getByText("That spike was a planned run")).toBeInTheDocument();
   });
 
+  it("picks up a professor's decision from another tab, without a reload", async () => {
+    const section = await openAsDana();
+    expect(await within(section).findByText("The one proposal hasn't been decided yet.")).toBeInTheDocument();
+    // Karim rejects a proposal in his own tab
+    decided("e9", "propose_pod_stop", "rejected", FYP1, 5, 1, "Decided elsewhere");
+    window.dispatchEvent(new Event("focus"));
+    expect(await within(section).findByText("Decided elsewhere")).toBeInTheDocument();
+    expect(within(section).getByText(/1 of 2 decided, 0% approved, 1 still waiting/)).toBeInTheDocument();
+  });
+
   it("can look at the last 30 days only", async () => {
     decided("old", "propose_pod_stop", "rejected", FYP1, 24 * 60, 1, "Old one");
     const section = await openAsDana();
