@@ -7,7 +7,16 @@ import pytest
 from sqlmodel import select
 
 from app.access import platform as platform_mod
-from app.models import AuditLog, Department, DepartmentAdmin, PlatformAdmin, User
+from app.models import (
+    AuditLog,
+    Department,
+    DepartmentAdmin,
+    PlatformAdmin,
+    Professor,
+    ProviderCredential,
+    User,
+)
+from app.models.base import OwnerType, Provider
 from scripts.platform_admin import make_platform_admin
 from tests.conftest import auth, make_token, seed_id
 
@@ -27,6 +36,13 @@ def as_new_admin():
 def invites(monkeypatch):
     sent: list[str] = []
     monkeypatch.setattr(platform_mod, "send_invite", lambda email: sent.append(email) or True)
+    return sent
+
+
+@pytest.fixture(autouse=True)
+def sign_in_links(monkeypatch):
+    sent: list[str] = []
+    monkeypatch.setattr(platform_mod, "send_sign_in_link", lambda email: sent.append(email) or True)
     return sent
 
 
@@ -63,6 +79,13 @@ def test_nobody_else_can_use_the_platform_endpoints(client, session, who):
     assert client.get("/platform/departments", headers=auth(who)).status_code == 403
     assert create(client, headers=auth(who)).status_code == 403
     assert client.post(f"/platform/departments/{dept}/admins", headers=auth(who), json=NEW_ADMIN).status_code == 403
+    assert client.patch(f"/platform/departments/{dept}", headers=auth(who), json={"name": "Hacked"}).status_code == 403
+    assert client.delete(f"/platform/departments/{dept}", headers=auth(who)).status_code == 403
+    assert client.delete(f"/platform/departments/{dept}/admins/{seed_id('u_dana')}",
+                         headers=auth(who)).status_code == 403
+    assert client.post(f"/platform/departments/{dept}/admins/{seed_id('u_dana')}/invite",
+                       headers=auth(who)).status_code == 403
+    assert session.get(Department, seed_id("dept")).name == "Computer Science"
     assert session.exec(select(Department).where(Department.name == "Electrical Engineering")).first() is None
 
 
@@ -146,6 +169,176 @@ def test_adding_the_same_admin_twice_is_409(client):
 def test_unknown_department_is_404(client):
     r = client.post("/platform/departments/00000000-0000-0000-0000-000000000000/admins",
                     headers=as_nadim(), json=NEW_ADMIN)
+    assert r.status_code == 404
+
+
+# ---------------------------------------------------------------- removing an admin
+def add_deputy(client):
+    r = client.post(f"/platform/departments/{seed_id('dept')}/admins", headers=as_nadim(),
+                    json={"email": "deputy@cs.example.edu", "name": "Deputy"})
+    assert r.status_code == 201
+    return r.json()["user_id"]
+
+
+def test_removing_an_admin_who_left(client, session):
+    add_deputy(client)
+    dept = seed_id("dept")
+    r = client.delete(f"/platform/departments/{dept}/admins/{seed_id('u_dana')}", headers=as_nadim())
+    assert r.status_code == 204, r.text
+    emails = [a["email"] for a in client.get("/platform/departments", headers=as_nadim()).json()[0]["admins"]]
+    assert emails == ["deputy@cs.example.edu"]
+    # Dana loses the role at once; her user account stays
+    me = client.get("/me", headers=auth("dana")).json()
+    assert "department_admin" not in me["roles"] and me["department_ids"] == []
+    assert client.get("/professors", headers=auth("dana")).json() == []  # sees no professors anymore
+    assert session.get(User, seed_id("u_dana")) is not None
+    log = session.exec(select(AuditLog).where(AuditLog.action == "department.remove_admin")).one()
+    assert log.details["email"] == "dana.haddad@cs.example.edu"
+
+
+def test_the_last_admin_cannot_be_removed(client, session):
+    r = client.delete(f"/platform/departments/{seed_id('dept')}/admins/{seed_id('u_dana')}", headers=as_nadim())
+    assert r.status_code == 409 and "only admin" in r.json()["detail"]
+    assert session.get(DepartmentAdmin, (seed_id("dept"), seed_id("u_dana"))) is not None
+
+
+def test_removing_someone_who_is_not_an_admin_is_404(client):
+    add_deputy(client)
+    r = client.delete(f"/platform/departments/{seed_id('dept')}/admins/{seed_id('u_karim')}", headers=as_nadim())
+    assert r.status_code == 404
+
+
+def test_removing_an_admin_of_an_unknown_department_is_404(client):
+    r = client.delete(f"/platform/departments/00000000-0000-0000-0000-000000000000/admins/{seed_id('u_dana')}",
+                      headers=as_nadim())
+    assert r.status_code == 404
+
+
+# ---------------------------------------------------------------- resending an invite
+def resend(client, user_id, dept=None):
+    return client.post(f"/platform/departments/{dept or seed_id('dept')}/admins/{user_id}/invite", headers=as_nadim())
+
+
+def test_resending_the_invite_to_an_admin_who_never_signed_in(client, session, invites):
+    deputy = add_deputy(client)
+    invites.clear()
+    r = resend(client, deputy)
+    assert r.status_code == 200 and r.json()["email"] == "deputy@cs.example.edu"
+    assert invites == ["deputy@cs.example.edu"]
+    log = session.exec(select(AuditLog).where(AuditLog.action == "department.resend_invite")).one()
+    assert log.details["sent"] is True
+
+
+def test_when_supabase_refuses_a_second_invite_a_sign_in_link_goes_out(client, monkeypatch, sign_in_links):
+    deputy = add_deputy(client)
+    monkeypatch.setattr(platform_mod, "send_invite", lambda email: False)  # 422: account exists
+    assert resend(client, deputy).status_code == 200
+    assert sign_in_links == ["deputy@cs.example.edu"]
+
+
+def test_when_no_email_can_be_sent_it_says_so(client, session, monkeypatch):
+    deputy = add_deputy(client)
+    monkeypatch.setattr(platform_mod, "send_invite", lambda email: False)
+    monkeypatch.setattr(platform_mod, "send_sign_in_link", lambda email: False)
+    r = resend(client, deputy)
+    assert r.status_code == 502 and "couldn't be sent" in r.json()["detail"]
+    log = session.exec(select(AuditLog).where(AuditLog.action == "department.resend_invite")).one()
+    assert log.details["sent"] is False
+
+
+def test_no_resend_for_an_admin_who_already_signed_in(client, invites):
+    client.get("/me", headers=auth("dana"))  # links her login
+    invites.clear()
+    r = resend(client, seed_id("u_dana"))
+    assert r.status_code == 409 and invites == []
+
+
+def test_no_resend_for_someone_who_is_not_an_admin_there(client):
+    assert resend(client, seed_id("u_karim")).status_code == 404
+    assert resend(client, seed_id("u_dana"), dept="00000000-0000-0000-0000-000000000000").status_code == 404
+
+
+# ---------------------------------------------------------------- renaming
+def test_renaming_a_department(client, session):
+    dept = str(seed_id("dept"))
+    r = client.patch(f"/platform/departments/{dept}", headers=as_nadim(), json={"name": "  Computer   Engineering "})
+    assert r.status_code == 200, r.text
+    assert r.json()["name"] == "Computer Engineering" and r.json()["professor_count"] == 2
+    log = session.exec(select(AuditLog).where(AuditLog.action == "department.rename")).one()
+    assert log.details["from"] == "Computer Science" and log.details["to"] == "Computer Engineering"
+    # Dana still runs it: the id did not change, only the name
+    assert client.get("/me", headers=auth("dana")).json()["department_ids"] == [dept]
+
+
+def test_renaming_to_the_same_name_changes_nothing(client, session):
+    dept = str(seed_id("dept"))
+    r = client.patch(f"/platform/departments/{dept}", headers=as_nadim(), json={"name": "Computer Science"})
+    assert r.status_code == 200
+    assert session.exec(select(AuditLog).where(AuditLog.action == "department.rename")).first() is None
+
+
+def test_changing_only_the_case_is_allowed(client):
+    dept = str(seed_id("dept"))
+    r = client.patch(f"/platform/departments/{dept}", headers=as_nadim(), json={"name": "computer science"})
+    assert r.status_code == 200 and r.json()["name"] == "computer science"
+
+
+def test_renaming_to_another_departments_name_is_409(client):
+    other = create(client).json()["id"]
+    r = client.patch(f"/platform/departments/{other}", headers=as_nadim(), json={"name": "COMPUTER SCIENCE"})
+    assert r.status_code == 409
+
+
+@pytest.mark.parametrize("body", [{"name": ""}, {"name": "   "}, {}, {"name": "EE", "admin": NEW_ADMIN}])
+def test_bad_rename_is_422(client, body):
+    assert client.patch(f"/platform/departments/{seed_id('dept')}", headers=as_nadim(), json=body).status_code == 422
+
+
+# ---------------------------------------------------------------- deleting
+def test_an_empty_department_can_be_deleted(client, session):
+    dept = create(client).json()
+    assert dept["deletable"] is True
+    r = client.delete(f"/platform/departments/{dept['id']}", headers=as_nadim())
+    assert r.status_code == 204, r.text
+    assert [d["name"] for d in client.get("/platform/departments", headers=as_nadim()).json()] == ["Computer Science"]
+    # the admin's user account stays; he just isn't an admin of anything anymore
+    user = session.exec(select(User).where(User.email == NEW_ADMIN["email"])).one()
+    assert session.exec(select(DepartmentAdmin).where(DepartmentAdmin.user_id == user.id)).first() is None
+    me = client.get("/me", headers=as_new_admin()).json()
+    assert "department_admin" not in me["roles"] and me["department_ids"] == []
+    log = session.exec(select(AuditLog).where(AuditLog.action == "department.delete")).one()
+    assert log.details["name"] == "Electrical Engineering"
+
+
+def test_a_department_with_professors_cannot_be_deleted(client, session):
+    depts = client.get("/platform/departments", headers=as_nadim()).json()
+    assert depts[0]["deletable"] is False
+    r = client.delete(f"/platform/departments/{seed_id('dept')}", headers=as_nadim())
+    assert r.status_code == 409 and "professors" in r.json()["detail"]
+    assert session.get(Department, seed_id("dept")) is not None
+
+
+def test_a_removed_professor_still_blocks_deleting(client, session):
+    dept = create(client).json()["id"]
+    r = client.post("/professors", headers=as_new_admin(), json={"email": "prof@ee.example.edu", "name": "Prof. EE"})
+    assert r.status_code == 201
+    assert client.delete(f"/professors/{r.json()['id']}", headers=as_new_admin()).status_code in (200, 204)
+    listed = {d["id"]: d for d in client.get("/platform/departments", headers=as_nadim()).json()}
+    assert listed[dept]["professor_count"] == 0 and listed[dept]["deletable"] is False
+    assert client.delete(f"/platform/departments/{dept}", headers=as_nadim()).status_code == 409
+
+
+def test_a_department_with_its_own_account_cannot_be_deleted(client, session):
+    dept = create(client).json()["id"]
+    session.add(ProviderCredential(owner_type=OwnerType.department, owner_id=dept, provider=Provider.openrouter,
+                                   secret_encrypted="x", label="EE OpenRouter"))
+    session.commit()
+    r = client.delete(f"/platform/departments/{dept}", headers=as_nadim())
+    assert r.status_code == 409 and "accounts" in r.json()["detail"]
+
+
+def test_deleting_an_unknown_department_is_404(client):
+    r = client.delete("/platform/departments/00000000-0000-0000-0000-000000000000", headers=as_nadim())
     assert r.status_code == 404
 
 

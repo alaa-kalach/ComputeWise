@@ -172,7 +172,7 @@ function freshWorld(): World {
     ],
     departments: [
       {
-        id: DEPT, name: "Computer Science", created_at: lastMonth, professor_count: 2,
+        id: DEPT, name: "Computer Science", created_at: lastMonth, professor_count: 2, deletable: false,
         admins: [{ user_id: USER_IDS.dana, name: "Dana Haddad", email: "dana.haddad@cs.example.edu", signed_in: true }],
       },
     ],

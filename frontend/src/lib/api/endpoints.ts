@@ -182,3 +182,15 @@ export const createDepartment = (name: string, admin: { email: string; name: str
   api<DepartmentCreated>("POST", "/platform/departments", { name, admin });
 export const addDepartmentAdmin = (department_id: string, email: string, name: string) =>
   api<DepartmentAdminAdded>("POST", `/platform/departments/${department_id}/admins`, { email, name });
+/** For an admin still marked Invited: a fresh invite, or a set-your-password link if Supabase
+ *  already has his account. 409 if he has signed in, 502 if no email could be sent. */
+export const resendAdminInvite = (department_id: string, user_id: string) =>
+  api<{ email: string }>("POST", `/platform/departments/${department_id}/admins/${user_id}/invite`);
+/** Never the last admin of a department: that is a 409. */
+export const removeDepartmentAdmin = (department_id: string, user_id: string) =>
+  api<void>("DELETE", `/platform/departments/${department_id}/admins/${user_id}`);
+export const renameDepartment = (department_id: string, name: string) =>
+  api<PlatformDepartment>("PATCH", `/platform/departments/${department_id}`, { name });
+/** Only an empty department (no professors ever, no accounts of its own); anything else is a 409. */
+export const deleteDepartment = (department_id: string) =>
+  api<void>("DELETE", `/platform/departments/${department_id}`);

@@ -422,6 +422,8 @@ export interface PlatformDepartment {
   created_at: string;
   admins: DepartmentAdminPerson[];
   professor_count: number;
+  /** True while the department is empty (no professors ever, no accounts of its own), so it can be deleted. */
+  deletable: boolean;
 }
 
 export interface DepartmentCreated extends PlatformDepartment {

@@ -6,6 +6,7 @@ import { ApiError } from "../lib/api/client";
 import type {
   DepartmentAdminAdded,
   DepartmentCreated,
+  PlatformDepartment,
   AccessRequest,
   GpuOption,
   GroupBudget,
@@ -778,7 +779,7 @@ const routes: [string, RegExp, Route][] = [
     }
     const admin = newAdmin(body.admin ?? {});
     const dept = { id: `d-added-${world.departments.length + 1}`, name, created_at: new Date().toISOString(),
-      professor_count: 0, admins: [admin.person] };
+      professor_count: 0, deletable: true, admins: [admin.person] };
     world.departments.push(dept);
     return { ...dept, invited: admin.invited };
   }],
@@ -790,6 +791,50 @@ const routes: [string, RegExp, Route][] = [
     if (dept.admins.some((a) => a.email === admin.person.email)) fail(409, "Already an admin of this department");
     dept.admins.push(admin.person);
     return { ...admin.person, invited: admin.invited };
+  }],
+
+  ["POST", /^\/platform\/departments\/([^/]+)\/admins\/([^/]+)\/invite$/, (m) => {
+    requirePlatform();
+    const dept = world.departments.find((d) => d.id === m[1]) ?? fail(404, "Department not found");
+    const admin = dept.admins.find((a) => a.user_id === m[2]) ?? fail(404, "Not an admin of this department");
+    if (admin.signed_in) {
+      fail(409, `${admin.name} has already signed in. If he forgot his password, he can reset it from the sign-in page.`);
+    }
+    return { email: admin.email };
+  }],
+
+  ["DELETE", /^\/platform\/departments\/([^/]+)\/admins\/([^/]+)$/, (m) => {
+    requirePlatform();
+    const dept = world.departments.find((d) => d.id === m[1]) ?? fail(404, "Department not found");
+    const i = dept.admins.findIndex((a) => a.user_id === m[2]);
+    if (i < 0) fail(404, "Not an admin of this department");
+    if (dept.admins.length <= 1) {
+      fail(409, "This is the department's only admin. Add another admin first, then remove this one.");
+    }
+    dept.admins.splice(i, 1);
+    return null;
+  }],
+
+  ["PATCH", /^\/platform\/departments\/([^/]+)$/, (m, body): PlatformDepartment => {
+    requirePlatform();
+    const dept = world.departments.find((d) => d.id === m[1]) ?? fail(404, "Department not found");
+    const name = String(body.name ?? "").split(/\s+/).filter(Boolean).join(" ");
+    if (!name) fail(422, "name is empty");
+    if (world.departments.some((d) => d.id !== dept.id && d.name.toLowerCase() === name.toLowerCase())) {
+      fail(409, "A department with this name already exists");
+    }
+    dept.name = name;
+    return dept;
+  }],
+
+  ["DELETE", /^\/platform\/departments\/([^/]+)$/, (m) => {
+    requirePlatform();
+    const dept = world.departments.find((d) => d.id === m[1]) ?? fail(404, "Department not found");
+    if (!dept.deletable) {
+      fail(409, `${dept.name} can't be deleted. It has (or had) professors, so its budgets and billing history depend on it.`);
+    }
+    world.departments.splice(world.departments.indexOf(dept), 1);
+    return null;
   }],
 
   // ---------------------------------------------------------------- C6 (Person 1): the department

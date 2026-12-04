@@ -424,7 +424,12 @@ dialog.modal::backdrop { background: rgba(14, 22, 30, 0.45); }
 .table tfoot th, .table tfoot td { border-top: 2px solid var(--line-strong); font-weight: 700; }
 .table .num { text-align: right; white-space: nowrap; }
 .table .actions { text-align: right; white-space: nowrap; }
-.table .actions .btn + .btn { margin-left: var(--s1); }
+/* Same as .res-actions: a button and a "⋯" menu (which sits in a wrapper div) line up and keep a gap. */
+.table .actions > * { vertical-align: middle; }
+.table .actions > * + * { margin-left: var(--s2); }
+/* One department admin per line on the platform page, with Remove at the end. */
+.admin-line { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 var(--s2); }
+.admin-line .btn-sm { min-height: 22px; padding: 0 6px; }
 
 .chart { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--s4); }
 .chart-head { display: flex; align-items: flex-start; gap: var(--s3); flex-wrap: wrap; margin-bottom: var(--s3); }

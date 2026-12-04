@@ -57,3 +57,30 @@ def send_invite(email: str) -> bool:
         log.warning("Supabase invite returned %s", resp.status_code)
         return False
     return True
+
+
+def send_sign_in_link(email: str) -> bool:
+    """Email a fresh "set your password" link to someone who already has a Supabase account but
+    never signed in (his invite expired or got lost). Supabase refuses a second invite to the same
+    address (422), so this uses the password-recovery email instead: it works the same for him,
+    and following it confirms his account. True if Supabase accepted it. Never raises."""
+    settings = get_settings()
+    key = settings.supabase_service_role_key.strip()
+    if not key or not settings.supabase_url:
+        return False
+    params = {"redirect_to": settings.app_url} if settings.app_url else {}
+    try:
+        resp = httpx.post(
+            f"{settings.supabase_url}/auth/v1/recover",
+            headers=auth_headers(key),
+            params=params,
+            json={"email": email},
+            timeout=15,
+        )
+    except httpx.HTTPError as exc:
+        log.warning("Supabase sign-in link failed: %s", type(exc).__name__)
+        return False
+    if resp.status_code >= 400:
+        log.warning("Supabase recover returned %s", resp.status_code)
+        return False
+    return True
