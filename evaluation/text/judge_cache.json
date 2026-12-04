@@ -1,0 +1,2279 @@
+{
+ "2516315fc80b2fe693789e348875f860a840d5e38a358febca1df12422e46faf": {
+  "content": "{\"false_statements\": [], \"accuracy\": 5, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"The message is accurate, clear, useful, and concise.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 8410,
+   "completion_tokens": 50,
+   "total_tokens": 8460
+  }
+ },
+ "e43c93f0e77e87c08a70bb4a8adc6ed3cfe6ccb96e3d7705117aa856d0e41a65": {
+  "content": "{\"false_statements\": [], \"accuracy\": 5, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"The message is accurate, clear, useful, and concise.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 8481,
+   "completion_tokens": 50,
+   "total_tokens": 8531
+  }
+ },
+ "1678f3630e91e2ded3f5518df64b672a89ecabfc08ad043a105434e0b3fa1398": {
+  "content": "{\"false_statements\": [], \"accuracy\": 5, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"The message is accurate, clear, useful, and concise.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 8391,
+   "completion_tokens": 50,
+   "total_tokens": 8441
+  }
+ },
+ "eb31237f4988bc53399b05c38f7678ff40687f93e29dd91ca1bbeb9bc821aa3c": {
+  "content": "{\"false_statements\": [], \"accuracy\": 5, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"The message is accurate, clear, useful, and appropriately concise.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 8474,
+   "completion_tokens": 51,
+   "total_tokens": 8525
+  }
+ },
+ "785876ff8950f01c66074aad3d4ceb0d1cd498652cef502ebafc4b96a03960c4": {
+  "content": "```json\n{\n  \"false_statements\": [\n    \"\\\"The highest spender was Prof. Hadi Kassab, with spending of $86.74, which increased by 138.0%\\\" - Prof. Test had higher spending at $105.92.\"\n  ],\n  \"accuracy\": 3,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Accurate except for the highest spender error.\"\n}\n```",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 8407,
+   "completion_tokens": 103,
+   "total_tokens": 8510
+  }
+ },
+ "ba09a26f96f671dcdc27416515fba69091961bc0458fdf6b9f999827500742a3": {
+  "content": "{\"false_statements\": [], \"accuracy\": 5, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"The message is accurate, clear, useful, and concise.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 8474,
+   "completion_tokens": 50,
+   "total_tokens": 8524
+  }
+ },
+ "38b4603ab85c06c7f7501841861b6a18dfa49657a18904a89c06e00ed05da1fa": {
+  "content": "{\"false_statements\": [\"Current spending is at $34.08 with a balance of $60.00. - The balance is $25.92, not $60.00.\"], \"accuracy\": 3, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Accurate except for the balance error.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 698,
+   "completion_tokens": 79,
+   "total_tokens": 777
+  }
+ },
+ "c308cd3460a6e2f0f35c9c74930a6bee59274134fb1c4484be4c8b26d75c9eca": {
+  "content": "{\"false_statements\": [], \"accuracy\": 5, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Accurate, clear, useful, and concise message.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 702,
+   "completion_tokens": 49,
+   "total_tokens": 751
+  }
+ },
+ "3e454791abc586c149a2cf8dbbea5abfe67585aab98ba0ecf0d1fc1025829927": {
+  "content": "{\"false_statements\": [], \"accuracy\": 5, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"The message is accurate, clear, useful, and concise.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 698,
+   "completion_tokens": 50,
+   "total_tokens": 748
+  }
+ },
+ "0c56a5b3046c713ea71537088530f90f5c5057e4dacf052e6c4908b6421abd4c": {
+  "content": "{\"false_statements\": [\"Current spending is at $36.48 with a balance of $80.00. - The balance is $43.52, not $80.00.\"], \"accuracy\": 3, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Accurate except for the balance error.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 696,
+   "completion_tokens": 79,
+   "total_tokens": 775
+  }
+ },
+ "85c99a999b8cda80c84c288d316f4f14183fec5452e21ae8cd11e53f623512b8": {
+  "content": "{\"false_statements\": [\"Current spending is at $34.68 with a balance of $50.00. - This statement is misleading as it implies the balance is still $50.00, whereas $34.68 has already been spent from it.\"], \"accuracy\": 3, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Clear and actionable but contains a misleading statement about the balance.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 697,
+   "completion_tokens": 97,
+   "total_tokens": 794
+  }
+ },
+ "02acf770e73775543aceda3e252591d0e75c237ad3e9b06326dd693fd36d5e41": {
+  "content": "```json\n{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"The message is accurate, clear, useful, and concise.\"\n}\n```",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 701,
+   "completion_tokens": 61,
+   "total_tokens": 762
+  }
+ },
+ "4e631e0e55e5ee9c965f98bf350c3edb17efd04e8723345833545c3ea1ff91dc": {
+  "content": "{\"false_statements\": [\"Current spending is at $41.44 with a remaining balance of $33.56. - The remaining balance is $75.0, not $33.56.\"], \"accuracy\": 3, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Accurate but with a balance error.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 694,
+   "completion_tokens": 81,
+   "total_tokens": 775
+  }
+ },
+ "fad2c5504704c44c4a3133f7bff3f81f66ae39cfc278beb28afec581fddd9bfb": {
+  "content": "{\"false_statements\": [\"The latest cost for key-w1 rose by $9.00 from a baseline of $1.00. - The cost rose to $9.00, not by $9.00.\"], \"accuracy\": 3, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Accurate except for the cost increase detail.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 728,
+   "completion_tokens": 87,
+   "total_tokens": 815
+  }
+ },
+ "2e4998fcc4e24709f0226aac2831e51044f26b7ae6da68d062be96dd990dc11a": {
+  "content": "{\"false_statements\": [], \"accuracy\": 5, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Accurate, clear, and actionable message.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 704,
+   "completion_tokens": 47,
+   "total_tokens": 751
+  }
+ },
+ "4d06f3fee807696a9328b60228884f14ae7cfe249ad38b2362d5700ec230b592": {
+  "content": "{\"false_statements\": [], \"accuracy\": 5, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"The message is accurate, clear, useful, and concise.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 713,
+   "completion_tokens": 50,
+   "total_tokens": 763
+  }
+ },
+ "326cd9115f1465043c14b80991c50ecf94c3faed743b41d0bc71494902eafb44": {
+  "content": "{\"false_statements\": [], \"accuracy\": 5, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Accurate, clear, and actionable message.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 713,
+   "completion_tokens": 47,
+   "total_tokens": 760
+  }
+ },
+ "69759fe82ecf39e421448219fbfefaec31d5d142a1d2677d85f9fb90f33b9003": {
+  "content": "{\"false_statements\": [\"'omar's key key-f1, who has spent $18.20 in the last week' - 'who' implies a person, but it refers to a key, not a person.\"], \"accuracy\": 3, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Accurate but misattributes spending to a person.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 700,
+   "completion_tokens": 88,
+   "total_tokens": 788
+  }
+ },
+ "09deb2f6b4630697421fd228bec227eab170ca8781192d361d82e39394063d64": {
+  "content": "{\"false_statements\": [], \"accuracy\": 5, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Accurate, clear, and actionable message.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 790,
+   "completion_tokens": 47,
+   "total_tokens": 837
+  }
+ },
+ "2e4e3e1f982b974b4d21cb0b6c6e48c3d08b15478772e90d718f2758689e5a1d": {
+  "content": "{\"false_statements\": [\"'The biggest spenders are yara's key key-1, who spent $14.00, and sami's key key-2, who spent $2.10.' - This implies both are biggest spenders, but yara's key key-1 is the biggest with 84% share.\"], \"accuracy\": 3, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Clear warning with a minor inaccuracy in spenders' description.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 842,
+   "completion_tokens": 112,
+   "total_tokens": 954
+  }
+ },
+ "eba2107c706da5793a9d1963a3423add75d3a698b9cf4ee5f46dba9c7b1a5764": {
+  "content": "{\"false_statements\":[],\"accuracy\":5,\"clarity\":5,\"usefulness\":5,\"tone_length\":5,\"comment\":\"Accurate, clear, and concise summary.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 755,
+   "completion_tokens": 37,
+   "total_tokens": 792
+  }
+ },
+ "f87be9e9d0c3694a2a33d352a038092ed00ff5ed9827f3ccad0661895098cbdd": {
+  "content": "{\"false_statements\": [], \"accuracy\": 5, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Accurate, clear, useful, and concise message.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 739,
+   "completion_tokens": 49,
+   "total_tokens": 788
+  }
+ },
+ "dfbfe8d3a40d986345ee28fc81d5a0243b6dacd8fe034ed693dbafda2874f844": {
+  "content": "{\"false_statements\":[],\"accuracy\":5,\"clarity\":5,\"usefulness\":5,\"tone_length\":5,\"comment\":\"Accurate, clear, useful, and concise summary.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 782,
+   "completion_tokens": 39,
+   "total_tokens": 821
+  }
+ },
+ "267f9ecf2292e1a65503f80c30ae1ed649fcb55f9134cf816490637f840d45e1": {
+  "content": "{\"false_statements\": [], \"accuracy\": 5, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Accurate, clear, and useful summary.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 737,
+   "completion_tokens": 47,
+   "total_tokens": 784
+  }
+ },
+ "302f21a7d83e7238e2df08fdffa65ae3230ccb434615d9a58659b4ac67094cc7": {
+  "content": "{\"false_statements\": [\"'There is a sudden spend on maha's key key-2' - The spend has been rising for 5 days, not sudden.\", \"'This represents an increase of $2.40' - The increase is $3.10 - $0.70 = $2.40, which is correct but redundant.\"], \"accuracy\": 4, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Accurate and clear, but 'sudden' is misleading.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 800,
+   "completion_tokens": 117,
+   "total_tokens": 917
+  }
+ },
+ "f04ad349939edab849e21f7243f7c664d80fb5a091a1f7acea670e478e1e637e": {
+  "content": "{\"false_statements\": [\"'There is a sudden spend on maha's key key-2, which has risen significantly.' - The spend has been rising over 5 days, not suddenly.\", \"'This could lead to budget overruns and impact other resources.' - The forecast indicates the budget will not be exceeded.\"], \"accuracy\": 2, \"clarity\": 4, \"usefulness\": 4, \"tone_length\": 5, \"comment\": \"Misleading statements about sudden spend and budget overruns.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 809,
+   "completion_tokens": 107,
+   "total_tokens": 916
+  }
+ },
+ "329fbe2b544d105e3cff9ba9aab5bc977fc46ace3dd7ced7e91db27e70d5affe": {
+  "content": "{\n  \"false_statements\": [\n    \"\\\"The highest spender was Prof. Hadi Kassab, with spending of $86.74\\\" - Prof. Test spent $105.92, which is higher than Prof. Kassab's $86.74.\"\n  ],\n  \"accuracy\": 2,\n  \"clarity\": 5,\n  \"usefulness\": 4,\n  \"tone_length\": 5,\n  \"comment\": \"Clear and concise, but incorrectly identifies the highest spender.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 8410,
+   "completion_tokens": 103,
+   "total_tokens": 8513
+  }
+ },
+ "751fdeda032101d7d47caf80553af604e040d9d032b5ffd22ab44a867e5fa556": {
+  "content": "{\n  \"false_statements\": [\n    \"The highest spender was Prof. Hadi Kassab, with $106.84, an increase of 23.2%.\",\n    \"Prof. Bassel Issa also saw significant spending, totaling $86.43, which rose by 20.3%.\"\n  ],\n  \"accuracy\": 2,\n  \"clarity\": 5,\n  \"usefulness\": 4,\n  \"tone_length\": 5,\n  \"comment\": \"Prof. Test spent the most ($127.55), not Prof. Hadi Kassab; otherwise clear and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 8481,
+   "completion_tokens": 127,
+   "total_tokens": 8608
+  }
+ },
+ "d905e5884df66c6351d3d4b397eced22b53a9c9eb4be662ab12edc9e4c29e94c": {
+  "content": "{\n  \"false_statements\": [\n    \"\\\"The highest spender was Prof. Hadi Kassab, whose spending increased by 138.0% to $86.74.\\\" - Prof. Kassab was not the highest spender; Prof. Test spent $105.92, which is higher.\",\n    \"\\\"Prof. Bassel Issa also saw a significant rise in spending, increasing by 94.4% to $71.84.\\\" - While the percentage and amount are correct, the context implies he was the next highest spender, but Prof. Ralph Sabbagh ($84.59) and Prof. Test ($105.92) spent more.\"\n  ],\n  \"accuracy\": 2,\n  \"clarity\": 5,\n  \"usefulness\": 4,\n  \"tone_length\": 5,\n  \"comment\": \"Clear and concise, but the main claim about the highest spender is incorrect.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 8391,
+   "completion_tokens": 185,
+   "total_tokens": 8576
+  }
+ },
+ "de6bf6c7517b7b4050f61996bdf93674587fb5cd457140893cbda4577e8b9769": {
+  "content": "{\n  \"false_statements\": [\n    \"The highest spender was Prof. Hadi Kassab, with $106.84, while Prof. Karim Nassar had a notable increase in spending, reaching $50.00 after spending nothing the week before. -- Prof. Test spent $127.55, which is higher than Prof. Hadi Kassab's $106.84, so Prof. Kassab was not the highest spender.\"\n  ],\n  \"accuracy\": 2,\n  \"clarity\": 5,\n  \"usefulness\": 4,\n  \"tone_length\": 5,\n  \"comment\": \"Clear and concise, but incorrectly identifies the highest spender.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 8474,
+   "completion_tokens": 139,
+   "total_tokens": 8613
+  }
+ },
+ "f6c50c6f2a859aaa4f77934ce8127632b657ee2fd81409f87a48f269fbfc7418": {
+  "content": "{\n  \"false_statements\": [\n    \"\\\"The highest spender was Prof. Hadi Kassab, with spending of $86.74\\\" - Prof. Test spent $105.92, which is higher than Prof. Kassab's $86.74, so Prof. Kassab was not the highest spender.\"\n  ],\n  \"accuracy\": 2,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Clear and concise, but incorrectly identifies the highest spender.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 8407,
+   "completion_tokens": 114,
+   "total_tokens": 8521
+  }
+ },
+ "eff640fbf7ce84fbb6d181e763e83be52d7dd7c7d45470e88b589e967dcc01d2": {
+  "content": "{\n  \"false_statements\": [\n    \"The highest spender was Prof. Hadi Kassab, with $106.84\\\" \u2013 This is incorrect; Prof. Test spent $127.55, which is higher than Prof. Hadi Kassab's $106.84.\"\n  ],\n  \"accuracy\": 2,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Clear and concise, but the claim about the highest spender is inaccurate.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 8474,
+   "completion_tokens": 110,
+   "total_tokens": 8584
+  }
+ },
+ "2884b0e60f64b41cf30c8d84c77d01f2deb2b185af0022c6d3ff04042934401f": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 698,
+   "completion_tokens": 57,
+   "total_tokens": 755
+  }
+ },
+ "87996169e418b8a4ea2a4ebcdb6b51f4f0304f26dfec084039337cf5fc6d479e": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 702,
+   "completion_tokens": 57,
+   "total_tokens": 759
+  }
+ },
+ "d719b8d227160a422d6bdc52e6a0dee756652e7c0cdb2b80b60bcf641c1dd17a": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 698,
+   "completion_tokens": 57,
+   "total_tokens": 755
+  }
+ },
+ "478699e1e65035958bd11f2c0b2ac7435cf0694538f494763f03c196fee7b74d": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 696,
+   "completion_tokens": 57,
+   "total_tokens": 753
+  }
+ },
+ "6f92866c860a93e872970aa6c06b6583d80eca1707896fb0ec7840b30933ec35": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 697,
+   "completion_tokens": 57,
+   "total_tokens": 754
+  }
+ },
+ "6595f93ef2fb3c7c60cf584ef321e997479f34ce72dad4c705911f76f5c434ab": {
+  "content": "{\"false_statements\": [], \"accuracy\": 5, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"All statements are accurate, clear, actionable, and concise.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 701,
+   "completion_tokens": 50,
+   "total_tokens": 751
+  }
+ },
+ "dc7c48c351bb6eeef1e60cd6d38fe78d51d3dc2bc2f6a36a71007376c434e829": {
+  "content": "{\n  \"false_statements\": [\n    \"The lab may face budget constraints and operational challenges. \u2013 'operational challenges' is not supported by the facts provided; only budget overrun is indicated.\"\n  ],\n  \"accuracy\": 4,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Accurate and actionable, but one unsupported consequence is mentioned.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 694,
+   "completion_tokens": 92,
+   "total_tokens": 786
+  }
+ },
+ "f9d488a841d0e938c9c6332d89049c41126f6711cf950c1f76823a2423a807ea": {
+  "content": "{\n  \"false_statements\": [\n    \"The latest cost for key-w1 rose by $9.00 from a baseline of $1.00. \u2014 The latest cost is $9.00, but the increase is $8.00 from a baseline of $1.00, not $9.00.\"\n  ],\n  \"accuracy\": 3,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Clear and actionable, but the cost increase amount is incorrect.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 728,
+   "completion_tokens": 116,
+   "total_tokens": 844
+  }
+ },
+ "50719f830b8a4c0a6f2e9db610502dd2bd036e67d3bd0da8fc811d0e3753e211": {
+  "content": "{\"false_statements\": [], \"accuracy\": 5, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Accurate, clear, concise, and actionable warning with correct driver and timeframe.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 704,
+   "completion_tokens": 54,
+   "total_tokens": 758
+  }
+ },
+ "694ceca4ae96ba28e3f0206038268f574d4ef0f1ca0b30980007baf08ba0b3d9": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 713,
+   "completion_tokens": 57,
+   "total_tokens": 770
+  }
+ },
+ "d738dbcbd2fa87aca72a6cc0a5fcc46c267770044fcb1c5aff7095c7897372e9": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 713,
+   "completion_tokens": 57,
+   "total_tokens": 770
+  }
+ },
+ "fcd75df78ae2d07e5aec2d8197ef68d70e3bc8039f6150e6358924aedc122edc": {
+  "content": "{\n  \"false_statements\": [\"'The biggest spender is omar's key key-f1, who has spent $18.20 in the last week.' - omar's key key-f1 is the only driver, not just the biggest.\"],\n  \"accuracy\": 4,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Accurate and actionable, but could clarify that omar's key is the sole driver.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 700,
+   "completion_tokens": 107,
+   "total_tokens": 807
+  }
+ },
+ "0a206959676fb84b9c19b7dd02d34b37c389ceb2b68f4be34070d7304075deef": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 790,
+   "completion_tokens": 57,
+   "total_tokens": 847
+  }
+ },
+ "6d2281c22c3a8bfe4fa0f3a4bebfd2b3c13950f427c3e006702f02536035a58d": {
+  "content": "{\n  \"false_statements\": [\n    \"\\\"The biggest spenders are yara's key key-1, who spent $14.00, and sami's key key-2, who spent $2.10.\\\" - This implies both are 'biggest spenders', but yara's key is overwhelmingly the main driver (84% of last 7 days), while sami's key is much smaller (13%).\"\n  ],\n  \"accuracy\": 4,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Accurate and actionable, but slightly overstates the importance of the second driver.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 842,
+   "completion_tokens": 139,
+   "total_tokens": 981
+  }
+ },
+ "02b7cfa840c8425e839418c19eb928e1980e5b09d07e7d4eed99a70984f45cca": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 755,
+   "completion_tokens": 55,
+   "total_tokens": 810
+  }
+ },
+ "8a8ee9020361a9f274aec7e9bd462cbb75db3c4a2f6e3f0ad53bb4178c5a7cb8": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and actionable.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 739,
+   "completion_tokens": 55,
+   "total_tokens": 794
+  }
+ },
+ "ed34d3396b8026b7510f61d6ace8e0c2e7d5df234a4362e18a5b3dd7f3443738": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and actionable with a concise, professional tone.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 782,
+   "completion_tokens": 61,
+   "total_tokens": 843
+  }
+ },
+ "a188a15abda3b7e51f2839999d310912ebe8b533646405951ef3786090b84dab": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and relevant for the professor.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 737,
+   "completion_tokens": 58,
+   "total_tokens": 795
+  }
+ },
+ "84035baab4095f98d3ebbeb330f9912ef95ec1a61b237bd2009c77a05940c03a": {
+  "content": "{\"false_statements\": [\"'There is a sudden spend on maha's key key-2' - The anomaly is a 'climb' over 5 days, not a sudden spike.\", \"'which has risen to $3.10 against its usual spend of $0.70.' - $3.10 is the latest daily spend, $0.70 is the baseline, but the message could mislead by implying a single-day jump.\", \"'This represents an increase of $2.40.' - The increase is in daily spend, not total spend, and the anomaly is a ratio over 5 days, not a one-time jump.\"], \"accuracy\": 3, \"clarity\": 4, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Action is clear but the description of the anomaly is imprecise and could mislead.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 800,
+   "completion_tokens": 181,
+   "total_tokens": 981
+  }
+ },
+ "3ebb45022d8704f4ab22c8795f97caa6bec5e1e66f384317c318aacd7a08cf05": {
+  "content": "{\"false_statements\": [\"There is a sudden spend on maha's key key-2, which has risen significantly. \u2014 The anomaly is a 'climb' over 5 days, not a sudden spike.\", \"which is higher by $2.40. \u2014 The increase is from $0.70 to $3.10, but the anomaly is about a 4.4x rise, not a $2.40 difference specifically.\"], \"accuracy\": 3, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Clear and actionable, but overstates the suddenness and the dollar difference.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 809,
+   "completion_tokens": 138,
+   "total_tokens": 947
+  }
+ },
+ "2062c8efaee9679bdb305e11400c14bc07bd3e31d7409e4cccf94e877770180a": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 9799,
+   "completion_tokens": 57,
+   "total_tokens": 9856
+  }
+ },
+ "ce5ca4d21a7a053e68fb5c895daecc9aa3606cc1e049f472238d0a2b61ccf961": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 801,
+   "completion_tokens": 57,
+   "total_tokens": 858
+  }
+ },
+ "aeadd8109fa00acd82827551a41114fca6245f8b49d48df279416b7930bcc2e1": {
+  "content": "{\"false_statements\": [\"The projected over budget is $28.00. \u2014 The facts do not state the projected over budget is $28.00; the projected total is $78.00, with a current balance of $50.00, so the shortfall is $28.00, but 'projected over budget' is not a direct fact.\"], \"accuracy\": 4, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Clear, actionable, and concise, with only a minor imprecision in wording.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 698,
+   "completion_tokens": 123,
+   "total_tokens": 821
+  }
+ },
+ "9a50e4e1639e128effbc13d6bc0275e42ddab50aca86f7d4c04c6777af4bed12": {
+  "content": "{\"false_statements\": [], \"accuracy\": 5, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Accurate, clear, concise, and actionable warning with correct driver details.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 770,
+   "completion_tokens": 53,
+   "total_tokens": 823
+  }
+ },
+ "e744a9ea67076b70e525aed6c6f8de71a1aff9d8b7f207693c5f297aaf84f7cc": {
+  "content": "{\n  \"false_statements\": [\"'The biggest spenders are yara's key key-1 with $14.00, followed by sami's key key-2 at $2.10.' - This omits that these amounts are for the last 7 days, not total spend, which could mislead.\"],\n  \"accuracy\": 4,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Clear and actionable, but should specify the time window for spending amounts.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 839,
+   "completion_tokens": 116,
+   "total_tokens": 955
+  }
+ },
+ "22e8bec0ec2908dda47fede3cd0356c3b58972e3635ae0e0a8d42938570ab3cb": {
+  "content": "{\n  \"false_statements\": [\"The biggest spenders are rita's key key-p1 with $17.50 and elie's key key-p2 with $10.50. \u2014 This is ambiguous: the amounts are for the last 7 days, not total, and 'biggest spenders' could be misread as all-time spend.\"],\n  \"accuracy\": 4,\n  \"clarity\": 4,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Clear warning with main drivers, but could specify the time window for spending.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 771,
+   "completion_tokens": 125,
+   "total_tokens": 896
+  }
+ },
+ "5d33122a374c30e3d0e7fd0441295bda71385e35da0af160486edcc54df2f70e": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 9805,
+   "completion_tokens": 57,
+   "total_tokens": 9862
+  }
+ },
+ "98241489e9f12a0d921e0567fd7da65c9ba343796408e61d0839ebc3931e0223": {
+  "content": "{\"false_statements\": [], \"accuracy\": 5, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"All statements are accurate, clear, actionable, and concise.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 655,
+   "completion_tokens": 50,
+   "total_tokens": 705
+  }
+ },
+ "efc2da151aec43873f090c941ab4a5038faf88e526ebc4044a329c911013468d": {
+  "content": "{\n  \"false_statements\": [\n    \"The Akl Time Series Group had the highest spending at $30.36, increasing by 79.0%. -- While it is true that this team had the highest spending and the largest increase, the message could be misread as saying it had the highest increase only, but the statement is technically accurate.\"\n  ],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Accurate, clear, concise, and actionable summary.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 824,
+   "completion_tokens": 122,
+   "total_tokens": 946
+  }
+ },
+ "7599444c2c8fd17eb02c8a4127a242f6c3373923ed6719af6ae7794d0d8880d6": {
+  "content": "{\n  \"false_statements\": [\n    \"\\\"The biggest spenders contributing to this are ali's key key-l1, omar's key key-l3, and tarek's key key-l5, each having spent $3.90.\\\" - While these are the top drivers listed, each only accounts for 20% of the last 7 days' spend, so calling them 'biggest spenders' may be misleading if there are other drivers not shown or if spend is distributed more broadly.\"\n  ],\n  \"accuracy\": 4,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Clear and actionable, but 'biggest spenders' slightly overstates their share.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 858,
+   "completion_tokens": 158,
+   "total_tokens": 1016
+  }
+ },
+ "e8bd0a4d6c1c4f151d497ca5c283735f0047de89c17b19a6f19d425dc1b7c35c": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 700,
+   "completion_tokens": 57,
+   "total_tokens": 757
+  }
+ },
+ "bc02ec0cc23de754da32cef03daacdd6e1227d69e974001208f3229c9fa1d173": {
+  "content": "{\n  \"false_statements\": [\"your team's total spending was $8.33, which fell by 4.5% - should be 'your teams' total spending', not 'your team's', as it refers to the sum of all teams, not a single team.\"],\n  \"accuracy\": 4,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Accurate summary with a minor wording imprecision about 'your team's' vs 'your teams'.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 809,
+   "completion_tokens": 114,
+   "total_tokens": 923
+  }
+ },
+ "196377c7ba3983b6d65216457da0cd4e1afe82cb68ad85093d19bda5d798ef25": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 898,
+   "completion_tokens": 57,
+   "total_tokens": 955
+  }
+ },
+ "d66783c5af4410d8fed621f1c71a85623f674a3e4610e8650417170dd8bdce9b": {
+  "content": "{\n  \"false_statements\": [\n    \"\\\"which is higher than its usual day by $2.40.\\\" - The baseline is $0.70 and latest is $3.10, so the difference is $2.40, which is correct.\",\n    \"\\\"The team's budget will run out soon if this trend continues.\\\" - The forecast shows the team will not exceed its budget and has $44.25 remaining with 11 days left; projected total is $73.48 out of $80. This statement is not supported.\"\n  ],\n  \"accuracy\": 3,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Accurate about the anomaly, but incorrectly claims the team will run out of budget soon.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 809,
+   "completion_tokens": 165,
+   "total_tokens": 974
+  }
+ },
+ "3e351485d5394eaf641e10f02745cd5791d64cc83ec601dae1dbd05e7dcd1b13": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and relevant for the professor.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 781,
+   "completion_tokens": 58,
+   "total_tokens": 839
+  }
+ },
+ "5534697e8361d07043eccada1b58e383861bd736640ecd9af36165473078bfbd": {
+  "content": "{\n  \"false_statements\": [\n    \"\\\"The team's budget will run out in 8.2.\\\" - This is incomplete; it should specify 'in 8.2 days' for clarity.\"\n  ],\n  \"accuracy\": 4,\n  \"clarity\": 4,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Accurate and actionable, but the time to run out should specify 'days' for clarity.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 801,
+   "completion_tokens": 99,
+   "total_tokens": 900
+  }
+ },
+ "b3220dac930b2f98615e8dfc2369b98e7aaa340701348a44b29d95b732be763e": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and actionable.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 801,
+   "completion_tokens": 55,
+   "total_tokens": 856
+  }
+ },
+ "c0d164b9ac21d3b4765d97d723b5a6351d2efff436f7e50766732ffd15a7fa6b": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 9689,
+   "completion_tokens": 57,
+   "total_tokens": 9746
+  }
+ },
+ "e1f4e3fdcf879adee8ecf4c9b3b12ca6ea030d5100d89dc2b595bd3084708949": {
+  "content": "{\"false_statements\": [\"'This idle time has cost $0.20 per hour, totaling 52 * $0.20.' - The message does not state the actual total cost ($10.40), only the formula, which is incomplete as a statement of cost.\"], \"accuracy\": 4, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Clear, actionable, and concise, but omits the explicit total cost.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 702,
+   "completion_tokens": 104,
+   "total_tokens": 806
+  }
+ },
+ "562dd5eadc4cec6ffb2dc4eb6ea2845d3fbcf5e4cc8a59c0a27c8b24bf40bfdc": {
+  "content": "{\"false_statements\": [\"The projected over budget is $19.00\\\" - The facts do not state the projected over budget is $19.00; the projected total is $69.00, but the overage is not explicitly $19.00.\"], \"accuracy\": 3, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Clear and actionable, but the over budget amount is not directly supported by the facts.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 708,
+   "completion_tokens": 103,
+   "total_tokens": 811
+  }
+ },
+ "40ffd4a87dda68bd923ce41b04a804d31e44dd7cfdaf35daa9e6726860c1d1a9": {
+  "content": "{\n  \"false_statements\": [\n    \"\\\"the total spending rose by 13.5% to $1,312.10, compared to $1,155.53 the week before.\\\" - The total spending is $1,312.10, but the facts specify $1,312.1 (minor rounding difference).\",\n    \"\\\"the highest spender was Prof. Test with $105.92\\\" - Prof. Test is the highest spender, but the facts specify $105.92, which matches.\",\n    \"\\\"the most significant increase in spending was by Prof. Hadi Kassab, which rose by 138.0%.\\\" - This is correct per the facts.\",\n    \"\\\"Prof. Joe Khalil experienced the largest decrease, falling by 10.9%.\\\" - This is correct per the facts.\"\n  ],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, useful, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 9686,
+   "completion_tokens": 217,
+   "total_tokens": 9903
+  }
+ },
+ "2ff2d38d5ef77a937af882e2f56a8c216a470fb51235e10efe7090070db75c09": {
+  "content": "{\"false_statements\": [], \"accuracy\": 5, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"All statements are accurate, clear, actionable, and concise.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 698,
+   "completion_tokens": 50,
+   "total_tokens": 748
+  }
+ },
+ "1eeb1897f92ad19a405d31906fadbf05efafd951a86bb0732feee212b1e4a516": {
+  "content": "{\n  \"false_statements\": [\"This idle time has cost $0.34 per hour, leading to a total cost of $0.34 * 24. \u2014 The message does not state the actual total cost ($8.16), only the formula, which is less clear than stating the amount.\"],\n  \"accuracy\": 4,\n  \"clarity\": 4,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Accurate and actionable, but would be clearer with the actual total cost stated.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 704,
+   "completion_tokens": 116,
+   "total_tokens": 820
+  }
+ },
+ "3ba0f5fa09c8263c482eaa95585539e28b15e2a868b05916fdd65ff3fc6b684e": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 871,
+   "completion_tokens": 55,
+   "total_tokens": 926
+  }
+ },
+ "ec07c5cc466d24975cfc5c98c6fd565d85819d36a1f74d0769443b430c5f68ee": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Accurate, clear, and actionable warning with correct driver and timeframe.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 775,
+   "completion_tokens": 59,
+   "total_tokens": 834
+  }
+ },
+ "2fc1c75174bb8ddf6ae266912f83093cd5bbccda293e68ab277b5e95e58c0418": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 816,
+   "completion_tokens": 55,
+   "total_tokens": 871
+  }
+ },
+ "73e6b810f76ce2b63ffe841dd4dcacc9360557d6899e7b721c6d56daa1a3016e": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and actionable for the professor.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 887,
+   "completion_tokens": 58,
+   "total_tokens": 945
+  }
+ },
+ "ed014621b4c4fbb0a7324a3c5e24a1f4dfcda6feb4c9599b2a5a05a250d1cd44": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 782,
+   "completion_tokens": 57,
+   "total_tokens": 839
+  }
+ },
+ "54808ad1913334280b9b3b0c060a19e92d6de2e76adcea52d4d2ec12fd3577ca": {
+  "content": "{\"false_statements\": [\"'he will exceed the ceiling by $50.00.' - The facts only state that projected demand is $150.00 and ceiling is $100.00, so the excess is $50.00, but the message implies certainty ('will') when it's only projected.\"], \"accuracy\": 4, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Clear, actionable, and concise, with only a minor overstatement about exceeding the ceiling.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 675,
+   "completion_tokens": 112,
+   "total_tokens": 787
+  }
+ },
+ "95eced8e9f823faa1ae2903772f8d848f43e25e1b5527bdcd09946992770aa69": {
+  "content": "{\"false_statements\": [], \"accuracy\": 5, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"All statements are accurate, clear, actionable, and concise.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 698,
+   "completion_tokens": 50,
+   "total_tokens": 748
+  }
+ },
+ "46305b21f347ad8ab30f6ad61abe7a51ed7f010556623e1bee8359180b4e98fa": {
+  "content": "{\n  \"false_statements\": [\n    \"\\\"Decide whether to raise his ceiling or ask him to reduce spending.\\\" - The facts state 'already approved by the department, do not escalate', so this is not an action for the admin to take.\",\n    \"\\\"could lead to funding issues for team-x1 and team-x2.\\\" - There is no evidence in the facts about funding issues for these teams.\"\n  ],\n  \"accuracy\": 2,\n  \"clarity\": 5,\n  \"usefulness\": 2,\n  \"tone_length\": 5,\n  \"comment\": \"Message suggests actions not supported by the facts and invents possible team impact.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 682,
+   "completion_tokens": 136,
+   "total_tokens": 818
+  }
+ },
+ "039d32dbb8ca2f3471711cb93915af8ebad75b86bbb317968d2b5d8f52b4c624": {
+  "content": "{\n  \"false_statements\": [\n    \"\\\"which is higher than its usual day by $2.40.\\\" - The latest spend is $3.10, baseline is $0.70, so the difference is $2.40, which is correct.\",\n    \"\\\"The team's budget may run out if spending continues at this rate.\\\" - The forecast shows the team will not exceed its budget and has $44.25 remaining, with projected total spend of $73.48 out of $80.00. There is no indication the budget will run out.\"\n  ],\n  \"accuracy\": 3,\n  \"clarity\": 5,\n  \"usefulness\": 4,\n  \"tone_length\": 5,\n  \"comment\": \"Accurate about the anomaly, but overstates budget risk.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 810,
+   "completion_tokens": 164,
+   "total_tokens": 974
+  }
+ },
+ "d83b9cd089ca55c1fefc37842f6e62623215a747583a8a0e2c4664f07908a888": {
+  "content": "{\"false_statements\": [\"This idle time has cost 36 * $0.34.\"], \"accuracy\": 4, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Clear and actionable, but the cost should be calculated, not left as an expression.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 695,
+   "completion_tokens": 69,
+   "total_tokens": 764
+  }
+ },
+ "259774b7bd42213fe6c91bb98b85f8dd57b8defdf85982dca5a0164697ba40dc": {
+  "content": "{\"false_statements\": [], \"accuracy\": 5, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Accurate, clear, concise, and actionable warning with correct driver identified.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 779,
+   "completion_tokens": 53,
+   "total_tokens": 832
+  }
+ },
+ "61d430d8a2174154d52d51c3ba4fa3551ad1335cc6334ee2f8d35d8de1a309b2": {
+  "content": "{\n  \"false_statements\": [\n    \"\\\"The biggest spenders are ali's key key-l1, omar's key key-l3, and tarek's key key-l5, each contributing $3.90, $3.90, and $3.90 respectively.\\\" - While these are the top drivers, the message implies they are the biggest overall spenders, but their spend is only for the last 7 days and each has the same amount, which is not necessarily the highest overall.\"\n  ],\n  \"accuracy\": 4,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Accurate and actionable, but could clarify that the listed spend is for the last 7 days.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 866,
+   "completion_tokens": 162,
+   "total_tokens": 1028
+  }
+ },
+ "dd0e0dc1d540818c586d1e53765f54c5b911a6ad2adb424161245886c3c686c3": {
+  "content": "{\n  \"false_statements\": [\"The biggest spenders are lea's pod pod-d1 with $28.56 and fadi's key key-d1 with $1.40. \u2014 This could be clearer: these are the top drivers in the last 7 days, not overall, but the amounts are correct for the last 7 days.\"],\n  \"accuracy\": 4,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Accurate and actionable, but could clarify the timeframe for top spenders.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 772,
+   "completion_tokens": 124,
+   "total_tokens": 896
+  }
+ },
+ "9f17512fb4b2a2f49f8ae9c28d6ad7908f42ca25b62bf311a39e4cd60b5f7575": {
+  "content": "{\"false_statements\": [], \"accuracy\": 5, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Accurate, clear, concise, and actionable warning with correct driver detail.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 699,
+   "completion_tokens": 53,
+   "total_tokens": 752
+  }
+ },
+ "013f8eb7f6d3930cd74a26c871abf1704362d5e1266f4a2f5563ab21d59b98e5": {
+  "content": "{\n  \"false_statements\": [\n    \"\\\"The current spend on this key is $15.50, significantly above the baseline.\\\" \u2013 $15.50 is the total spent, but the anomaly is about a daily spike ($9.00 vs $0.50), not the total. The baseline refers to daily spend, not cumulative.\"\n  ],\n  \"accuracy\": 4,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Clear, actionable, and mostly accurate except for a minor imprecision about the baseline.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 815,
+   "completion_tokens": 125,
+   "total_tokens": 940
+  }
+ },
+ "e7ca7fc77752f7a724fee9bb19d3bd727c30fc4154cc0839b859b7d5220fdc17": {
+  "content": "{\"false_statements\": [], \"accuracy\": 5, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"All statements are accurate, clear, actionable, and concise.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 646,
+   "completion_tokens": 50,
+   "total_tokens": 696
+  }
+ },
+ "b61d1023cad207a59dae5b46ad82ad87e31d0a7af2052592e2699b49956fd2c4": {
+  "content": "{\"false_statements\": [], \"accuracy\": 5, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Accurate, clear, concise, and actionable warning with correct driver identified.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 700,
+   "completion_tokens": 53,
+   "total_tokens": 753
+  }
+ },
+ "3d3b6e5be4c58327cabdaa3d47e46e8505f316d6385decc8d4e3ad6aed9b9359": {
+  "content": "{\"false_statements\": [\"This idle time has cost $0.34 per hour, leading to significant expenses. - The message implies the total cost is significant, but the actual cost is 60 * $0.34 = $20.40, which is less than the team's recent 3-day spend and not quantified as 'significant' in the facts.\"], \"accuracy\": 4, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Clear, actionable, but overstates the cost as 'significant'.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 690,
+   "completion_tokens": 122,
+   "total_tokens": 812
+  }
+ },
+ "f8bc46201070ed263d02861182baa35ed2714f012b3faa6fa88bdb8e7483fbd0": {
+  "content": "{\"false_statements\": [\"The projected over budget is $28.00. \u2014 The facts do not state the projected over budget is $28.00; the projected total is $78.00, with a current balance of $50.00, so the projected overage is $28.00, but this is not explicitly stated in the facts.\"], \"accuracy\": 4, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Clear, actionable, but the over budget amount is inferred, not directly stated in the facts.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 698,
+   "completion_tokens": 124,
+   "total_tokens": 822
+  }
+ },
+ "4bb93573e2381dccd18ba020c800b322e25427d6730d4d6083c3971b7b74aaca": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 701,
+   "completion_tokens": 57,
+   "total_tokens": 758
+  }
+ },
+ "b8856f4b396ec86cefb13cbb9e9353a4ecdf268c68d4a680663c71f42a9f6213": {
+  "content": "{\"false_statements\": [], \"accuracy\": 5, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"All statements are accurate, clear, actionable, and concise.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 700,
+   "completion_tokens": 50,
+   "total_tokens": 750
+  }
+ },
+ "8c9af87bc028a80da6c435ede52007966ffdf3cf57ab192d5b3207dbcd1bbac8": {
+  "content": "{\"false_statements\": [], \"accuracy\": 5, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Accurate, clear, and actionable warning with correct driver and timeframe.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 706,
+   "completion_tokens": 52,
+   "total_tokens": 758
+  }
+ },
+ "879f6a5e9ae180de4de7fc6dc71549fc33c8b21cb4a97e92c26cd199c6a3b217": {
+  "content": "{\"false_statements\": [\"'due to the excess spending by the team associated with Prof. Karam.' - The excess is projected, not current, and the spending is by Prof. Karam, not specifically his team.\"], \"accuracy\": 4, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Accurate and actionable, with a minor imprecision about who is overspending.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 669,
+   "completion_tokens": 95,
+   "total_tokens": 764
+  }
+ },
+ "d7eb28c17f1a039d8456cf5f27490616210fd9f288ebd80e6254cb56f08c2edd": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 824,
+   "completion_tokens": 57,
+   "total_tokens": 881
+  }
+ },
+ "79e6d09bc74be47336e521d76ba777c42d94029c6fd7f361f411af2ae12ec48d": {
+  "content": "{\n  \"false_statements\": [\"This idle time has cost $0.34 per hour, leading to a total cost of $0.34 * 40. \u2014 The message does not provide the actual total cost ($13.60), only the formula, which is incomplete as evidence.\"],\n  \"accuracy\": 4,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Accurate and actionable, but should state the actual total cost for full clarity.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 704,
+   "completion_tokens": 113,
+   "total_tokens": 817
+  }
+ },
+ "32b09e633c406b3c89c8a7dd600cf0e0653fccb3f242c8644303abe865700204": {
+  "content": "{\n  \"false_statements\": [\n    \"\\\"The team's budget will run out in 5.8.\\\" - This is incomplete; it should specify 'days' (\\\"5.8 days\\\").\"\n  ],\n  \"accuracy\": 4,\n  \"clarity\": 4,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Accurate and actionable, but missing 'days' after '5.8' slightly affects clarity and accuracy.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 797,
+   "completion_tokens": 103,
+   "total_tokens": 900
+  }
+ },
+ "f86d0ce075bd9e9199d7ce5b6a26b7058453ab863f383880d20874e6116a6fdc": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 863,
+   "completion_tokens": 57,
+   "total_tokens": 920
+  }
+ },
+ "c48fb3f33e6e5cd1daa3dcf4fb3ee0b0ba119d4484cc23a31d55f33fa7da7475": {
+  "content": "{\"false_statements\": [\"This idle time has cost 52 * $0.20.\"], \"accuracy\": 4, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Clear and actionable, but the cost should be calculated, not left as an expression.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 694,
+   "completion_tokens": 69,
+   "total_tokens": 763
+  }
+ },
+ "e4462c66e47a16155c53e35f281cc3588c24dea690d1e4b32f8ac315d36cb41b": {
+  "content": "{\"false_statements\": [\"'This idle time has cost 30 * $0.12.' - The actual cost should be stated as $3.60, not just the formula.\"], \"accuracy\": 4, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Accurate and actionable, but the cost should be explicitly calculated.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 692,
+   "completion_tokens": 84,
+   "total_tokens": 776
+  }
+ },
+ "39c91b5b7d571c4629956a0c01dc6f29d2fd55592719b23730e6f68d1387b632": {
+  "content": "{\"false_statements\": [], \"accuracy\": 5, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"All statements are accurate, clear, actionable, and concise.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 698,
+   "completion_tokens": 50,
+   "total_tokens": 748
+  }
+ },
+ "0e2917fd0e93589ec9612b6cc00119e01d04d5f19964edb80746197c46f87df0": {
+  "content": "{\n  \"false_statements\": [\n    \"\\\"The current spend on this key is $17.10, significantly above the baseline.\\\" \u2013 $17.10 is the total spent, not a daily value, and the baseline refers to daily spend, not total.\",\n    \"\\\"The team's budget will run out in 10.9.\\\" \u2013 This is missing the unit (days), which could cause confusion.\"\n  ],\n  \"accuracy\": 3,\n  \"clarity\": 4,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Accurate about the spike and action, but mixes up baseline and total spend.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 819,
+   "completion_tokens": 136,
+   "total_tokens": 955
+  }
+ },
+ "ce0739b1292c6df64db9d2abb611e136228ff96338330a9b661267163940cb6d": {
+  "content": "{\n  \"false_statements\": [\n    \"\\\"The latest spend is $5.60 higher than the baseline.\\\" - The correct difference is $6.00 - $0.40 = $5.60, so this is accurate.\",\n    \"\\\"The team's budget will run out in 8.2.\\\" - This is incomplete; it should specify 'days' (8.2 days).\"\n  ],\n  \"accuracy\": 4,\n  \"clarity\": 4,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Accurate and actionable, but '8.2' should specify 'days' for clarity.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 802,
+   "completion_tokens": 138,
+   "total_tokens": 940
+  }
+ },
+ "589cb930eb00c072086ae8a52f5a927e6527b4942756fa43d0aeea08a5eb1c11": {
+  "content": "{\n  \"false_statements\": [\n    \"\\\"The biggest spenders contributing to this are ali's key key-l1, omar's key key-l3, and tarek's key key-l5\\\" - The data shows these three are top drivers, but each only accounts for 20% of last 7 days' spend, so calling them 'biggest spenders' is slightly imprecise; there may be other drivers not listed.\"\n  ],\n  \"accuracy\": 4,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Clear and actionable, but 'biggest spenders' slightly overstates their share.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 874,
+   "completion_tokens": 147,
+   "total_tokens": 1021
+  }
+ },
+ "b7cc9a174953af692dd99616c0eb5fcb62b48b874fa263d91b56ed47fe7eff4e": {
+  "content": "{\"false_statements\": [], \"accuracy\": 5, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Accurate, clear, concise, and actionable warning with correct driver and timeframe.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 702,
+   "completion_tokens": 54,
+   "total_tokens": 756
+  }
+ },
+ "c3bda6a0d844bd38b20400df4d922fbfd3db34dc03ec00078c7ab1b73d27e2ac": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Accurate, clear, and actionable warning with correct driver and timeframe.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 704,
+   "completion_tokens": 59,
+   "total_tokens": 763
+  }
+ },
+ "c8d0105defdc6385d6f1c60adf1fdd23563f7312a04f66d6e960f61d899bca15": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 705,
+   "completion_tokens": 57,
+   "total_tokens": 762
+  }
+ },
+ "2abd7ef41e99cc89e01fe3ea8ea8d6f4f2965f81e9d8dfffeb1e31c556930a89": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Accurate, clear, concise, and actionable warning with correct driver.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 698,
+   "completion_tokens": 59,
+   "total_tokens": 757
+  }
+ },
+ "b1d81a6074584f38fe07db21b3846e7d766c52fdf7276d5ee848d71bbd01bcfb": {
+  "content": "{\"false_statements\": [\"This idle time has cost 60 * $0.34. \u2014 The facts do not state that the pod was idle for all 60 hours at $0.34/hour, only that it has been idle for 60 hours and that its hourly rate is $0.34. The actual cost incurred during idleness is not confirmed.\"], \"accuracy\": 4, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Clear, actionable, and concise, with a minor imprecision in cost calculation.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 690,
+   "completion_tokens": 123,
+   "total_tokens": 813
+  }
+ },
+ "51adc1f93f9a22b19d16a44590b1addedee54dd44549b4ba02cf9e876af38d62": {
+  "content": "{\"false_statements\": [], \"accuracy\": 5, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Accurate, clear, and actionable warning with correct driver and timeframe.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 706,
+   "completion_tokens": 52,
+   "total_tokens": 758
+  }
+ },
+ "963d5e76a59bb59782401c52d01fa3a8346b0a5a653cd30cbc5723332149b7c5": {
+  "content": "{\"false_statements\": [\"'This idle time has cost $0.34 per hour, leading to significant expenses.' - The message implies the total cost is significant, but the actual cost is 40 x $0.34 = $13.60, which is not quantified or compared to the team's budget, so 'significant expenses' is unsupported.\"], \"accuracy\": 4, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Clear, actionable, but overstates the cost impact without context.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 691,
+   "completion_tokens": 118,
+   "total_tokens": 809
+  }
+ },
+ "d9b184315b0380baf9aeb8cbcbfc33adba13d37ed62ebfb07db167df70a27daa": {
+  "content": "{\n  \"false_statements\": [\n    \"The current spend on this key is $15.30, while the baseline was $0.39. \u2013 $15.30 is the total spent, not the current spend; $0.39 is the baseline daily spend, not a total.\"\n  ],\n  \"accuracy\": 4,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Clear, actionable, and concise, with only a minor imprecision about spend figures.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 816,
+   "completion_tokens": 116,
+   "total_tokens": 932
+  }
+ },
+ "93f4c23f2e056003d0b689b3b04145d01226304d51c522bd004e106cb7d9cc2d": {
+  "content": "{\"false_statements\": [\"This idle time has cost 30 * $0.12.\"], \"accuracy\": 4, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Clear and actionable, but the cost should be calculated, not left as an expression.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 691,
+   "completion_tokens": 69,
+   "total_tokens": 760
+  }
+ },
+ "ff6eb70d2c8fb4312c0df0f814680e30411b3ffbc21f3146ae95ebd12ccfc6c3": {
+  "content": "{\"false_statements\": [], \"accuracy\": 5, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"All statements are accurate, clear, actionable, and concise.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 699,
+   "completion_tokens": 50,
+   "total_tokens": 749
+  }
+ },
+ "9437e31dcac849f07bd6d956cc5e923e15026e7ad2af03c80dc272b804072afe": {
+  "content": "{\n  \"false_statements\": [\n    \"\\\"The team's budget will run out in 4.3.\\\" - This is incomplete; it should specify 'days' (\\\"in 4.3 days\\\").\"\n  ],\n  \"accuracy\": 4,\n  \"clarity\": 4,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Clear and actionable, but missing 'days' after '4.3'.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 800,
+   "completion_tokens": 99,
+   "total_tokens": 899
+  }
+ },
+ "b226c381fd102b4a8b4c48c0be93ddb11559dd8976a6d4a0d1534d506e4c0fa7": {
+  "content": "{\"false_statements\": [\"This idle time has cost $0.34 per hour, totaling $0.34 * 24. \u2014 The message does not provide the actual total ($8.16), just the formula, which is incomplete as a statement of cost.\"], \"accuracy\": 4, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Accurate and actionable, but the cost should be explicitly stated.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 699,
+   "completion_tokens": 100,
+   "total_tokens": 799
+  }
+ },
+ "318cb9055d44bb89302efdc9d5e1ba398af3ce18ef9ed94a922a9010933d2f74": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Accurate, clear, and actionable warning with correct driver and timeframe.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 698,
+   "completion_tokens": 59,
+   "total_tokens": 757
+  }
+ },
+ "b73ed1502a560aff3bbd6a095d4cd2ce8d48ac0a1e7b045ca351b24c49cb60a3": {
+  "content": "{\"false_statements\": [\"The department may face budgetary constraints due to overspending by team-x1 and team-x2. \u2014 The facts do not specify that team-x1 or team-x2 are overspending, only that Prof. Haddad's total projected demand will exceed his ceiling.\"], \"accuracy\": 3, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Clear and actionable, but one unsupported claim about team overspending.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 654,
+   "completion_tokens": 105,
+   "total_tokens": 759
+  }
+ },
+ "ea505ddeca681b1e04bac6fd02858a23c954c3669f9968dae19d491d79755bda": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 700,
+   "completion_tokens": 57,
+   "total_tokens": 757
+  }
+ },
+ "1f7fbd86ba10b1ba62f2783d41765914bea7e1443b90188bd7ba6a3294c6823b": {
+  "content": "{\n  \"false_statements\": [\n    \"\\\"which has jumped every day for 5 days\\\" - The facts state a 'climb' over 5 days, but do not confirm a jump every single day.\",\n    \"\\\"which is higher by $1.79\\\" - $2.45 minus $0.66 is $1.79, but the baseline is an average, not necessarily a direct previous value, so 'higher by' could be misleading.\"\n  ],\n  \"accuracy\": 4,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Clear, actionable, and concise, with only minor imprecision in describing the anomaly.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 822,
+   "completion_tokens": 150,
+   "total_tokens": 972
+  }
+ },
+ "56bf52f1d9961d27ba76cec8a7a1a62a367e3eed394f2cd84a1d45d55909d9ac": {
+  "content": "{\"false_statements\": [\"This idle time has cost $0.34 per hour, totaling $0.34 * 40. \u2014 The message does not provide the actual total ($13.60), just the formula, which is incomplete as evidence.\"], \"accuracy\": 4, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Clear, actionable, but missing the explicit total cost calculation.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 699,
+   "completion_tokens": 96,
+   "total_tokens": 795
+  }
+ },
+ "305d6ff00468b7a24c228a32cfae7b39d4af11dc1b13ee55a3b3e483cde8c5ae": {
+  "content": "{\n  \"false_statements\": [\n    \"\\\"The biggest spenders contributing to this are lea's key key-3, who spent $13.40, followed by nour's key key-1 at $4.20 and rami's key key-2 at $2.90.\\\" - This implies these are the biggest spenders overall, but the amounts are for the last 7 days only, not total spend.\"\n  ],\n  \"accuracy\": 4,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Clear and actionable, but slightly imprecise about the timeframe of spending.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 862,
+   "completion_tokens": 140,
+   "total_tokens": 1002
+  }
+ },
+ "a3ab4e1f3f4d8b0fbcbe5b1dd8fa46d09e2e93986ee9fe4756d2a2744d0cf2e3": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 688,
+   "completion_tokens": 57,
+   "total_tokens": 745
+  }
+ },
+ "297485a9134ed6107acf622a814db4f190ec3c78688fe6deacb66b9fae0e151a": {
+  "content": "{\"false_statements\": [], \"accuracy\": 5, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"All statements are accurate, clear, and concise.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 731,
+   "completion_tokens": 48,
+   "total_tokens": 779
+  }
+ },
+ "6753d875e8c408a556ddc72f6d0fe945c2a6a73b53ab636c1396393ac1091509": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 815,
+   "completion_tokens": 57,
+   "total_tokens": 872
+  }
+ },
+ "9e9516d9d619bbe50aa1429c296972beac78d1df7ea0ff30c0951eda0f9fa3d1": {
+  "content": "{\n  \"false_statements\": [\"'your team's total spending was $21.83' - should specify this is the combined total for all teams, not a single team.\"],\n  \"accuracy\": 4,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Accurate and clear, but could clarify that the total is for all teams combined.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 775,
+   "completion_tokens": 91,
+   "total_tokens": 866
+  }
+ },
+ "610d019ff679e2d716a457e2f0f9e9d4a9ad3237e6a07faa7ea057ec0ae2f8fc": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 932,
+   "completion_tokens": 57,
+   "total_tokens": 989
+  }
+ },
+ "25a0df698a0285bf7597c00948aab1260d7820f058d45f74624378f8acd196d6": {
+  "content": "{\n  \"false_statements\": [\n    \"\\\"The Hajj NLP FYP was the only team to increase spending, rising by 2.0%.\\\" - While Hajj NLP FYP did increase spending, the statement 'only team' is accurate as all other teams decreased, so this is supported.\"\n  ],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 870,
+   "completion_tokens": 113,
+   "total_tokens": 983
+  }
+ },
+ "d59494cf6a22b25c674dbd5cfeefdea74d21b2006d880e2b686667b8d81c2337": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 816,
+   "completion_tokens": 57,
+   "total_tokens": 873
+  }
+ },
+ "9ff03e49feb5a97bf744478f2306afd83d4b504b8b61827572f7f2d5ea55a514": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and relevant for the professor.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 811,
+   "completion_tokens": 58,
+   "total_tokens": 869
+  }
+ },
+ "7f503755b2dcbbc9d190d2c04393532ed80eecf500974089206780492da90992": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and relevant for the professor.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 831,
+   "completion_tokens": 58,
+   "total_tokens": 889
+  }
+ },
+ "b753eac39a1d80b9623fe24c945271dbe2579574abedf8e3206033766a3ac9fc": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and actionable.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 749,
+   "completion_tokens": 55,
+   "total_tokens": 804
+  }
+ },
+ "93ee98b4aaceb243d0c69b1f0967ab621855a39972a748e7df60db50df1095d0": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and actionable.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 805,
+   "completion_tokens": 55,
+   "total_tokens": 860
+  }
+ },
+ "8e9896d1c382076d2696cdb7d8eb1957b2653b14ab83e4f2725f9dd449afb8f2": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and actionable.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 824,
+   "completion_tokens": 55,
+   "total_tokens": 879
+  }
+ },
+ "1bd5dd45a52d394dc6032d68be3203140cab4499bfe6105d9721444dfd596eea": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and relevant for the professor.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 787,
+   "completion_tokens": 58,
+   "total_tokens": 845
+  }
+ },
+ "21ec2fc1268afe2483b43bc8637ab26df7b9d0473be8b14955dbf5602f4c3574": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 866,
+   "completion_tokens": 57,
+   "total_tokens": 923
+  }
+ },
+ "afc0bd7bd7af5dee0823eb7c2824f05c5236d3efde664ab95e9de519b35832c6": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 813,
+   "completion_tokens": 57,
+   "total_tokens": 870
+  }
+ },
+ "a4783cd2171b4c2c2197879f5110259b7ab87078fc97ad2ea64b5bd92c3a8636": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 886,
+   "completion_tokens": 57,
+   "total_tokens": 943
+  }
+ },
+ "d76068900788a6eed5c84f0fc674eecff9fd00a65450abf120df229e14cbf999": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 899,
+   "completion_tokens": 57,
+   "total_tokens": 956
+  }
+ },
+ "cb5e0d6b910869aea63196b12a4581bbd8ff3fc09f754ea4002635a03030a6df": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 821,
+   "completion_tokens": 57,
+   "total_tokens": 878
+  }
+ },
+ "1179418a6a34188abc232f17d71797b623ed87d197e30b52d767ba5be9038920": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and actionable.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 807,
+   "completion_tokens": 55,
+   "total_tokens": 862
+  }
+ },
+ "f39310b4d8cc38327f5628571ad5e99f84d767bc1f5ad30ced872294f28d53ff": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and relevant for the professor.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 724,
+   "completion_tokens": 58,
+   "total_tokens": 782
+  }
+ },
+ "4291e8c2a8cdc3910d183623c4ee66f13c2440b11febe28f225641b896dd2e83": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 811,
+   "completion_tokens": 55,
+   "total_tokens": 866
+  }
+ },
+ "73f21a0551efcbdbf3504dca860987c527f88e95820e8161dc50f729cc21dc88": {
+  "content": "{\n  \"false_statements\": [\"'the most significant increase in spending was Khalil Time Series Project, which rose by 16.1%' - while this is the highest percentage increase, the absolute dollar increase ($0.1) is much smaller than Khalil Robotics Project ($2.2); the statement could be misleading if interpreted as absolute change, but is technically correct for percentage.\"],\n  \"accuracy\": 4,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Accurate and clear; one statement could be clearer about percentage vs. absolute increase.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 838,
+   "completion_tokens": 134,
+   "total_tokens": 972
+  }
+ },
+ "1673d290425193845adb9181ad4690107c1612e3b7db514243a1f78845a4ec62": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 816,
+   "completion_tokens": 55,
+   "total_tokens": 871
+  }
+ },
+ "88f4c49a1a5b8b2673014508c0d1eae7b668c5e48e7f6b801ba307211d86bd77": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 876,
+   "completion_tokens": 57,
+   "total_tokens": 933
+  }
+ },
+ "18d392617bd4ddb44565d4101b1939555cb74936a890feced94f28f0c4e0d30b": {
+  "content": "{\"false_statements\": [], \"accuracy\": 5, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"All statements are accurate, clear, actionable, and concise.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 817,
+   "completion_tokens": 50,
+   "total_tokens": 867
+  }
+ },
+ "c8865d559ba1bcd5de802065e10f4419386a14a43b547dd7a55d4d7997d993ca": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 810,
+   "completion_tokens": 57,
+   "total_tokens": 867
+  }
+ },
+ "128e2f0a3699f1c14121fe485bfe85c4cd73bfc432baf5971974f78056882a2f": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and actionable.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 812,
+   "completion_tokens": 55,
+   "total_tokens": 867
+  }
+ },
+ "4637e301e1fd795bb2a2fe10fe03ec79d323cbdf0f3b2cbadf1d92dbdab0c9ab": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 797,
+   "completion_tokens": 55,
+   "total_tokens": 852
+  }
+ },
+ "79a8200d5e9a2cc6fb5dce4c3e7af90ee010664897db35197020f88cffca51df": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and relevant for the professor.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 786,
+   "completion_tokens": 58,
+   "total_tokens": 844
+  }
+ },
+ "eea8c6f098596a658317386b1af0441bbbc0d1c6a89632114362ff047f568e28": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and actionable.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 867,
+   "completion_tokens": 55,
+   "total_tokens": 922
+  }
+ },
+ "cd0ee60bbce66d704c38ff6756ac4f51c0e68807dfe5742a81cad230e6a0b27c": {
+  "content": "{\n  \"false_statements\": [\n    \"\\\"which rose by $0.00\\\" - This is misleading; spending increased from $0.00 to $50.00, so the rise is $50.00, not $0.00.\"\n  ],\n  \"accuracy\": 3,\n  \"clarity\": 4,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Accurate except for the incorrect statement about the amount of increase.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 621,
+   "completion_tokens": 103,
+   "total_tokens": 724
+  }
+ },
+ "bc78c854af532b62db844684ba042414c99fedd02b7a5751cefcaab71bf71111": {
+  "content": "{\"false_statements\": [\"which rose by $0.00. \u2014 There was no previous spending, so 'rose by $0.00' is misleading; the change is from $0.00 to $60.00, but 'rose by' implies a week-over-week increase, which is not supported by the null change_pct.\"], \"accuracy\": 3, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"Clear and concise, but the 'rose by $0.00' statement is inaccurate.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 615,
+   "completion_tokens": 120,
+   "total_tokens": 735
+  }
+ },
+ "22ba5574c5864590b0a571074e20f7d7428f9ad6c990fa7db93c03e2a9b83064": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 736,
+   "completion_tokens": 55,
+   "total_tokens": 791
+  }
+ },
+ "7683906bc7d8322e6c15af0edcab92c6aec7016d440a6b334dd553e8180c15ca": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and actionable with a concise, professional tone.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 824,
+   "completion_tokens": 61,
+   "total_tokens": 885
+  }
+ },
+ "bc141b92a41719f46c869f42f44323e7a688f79ca8e9e59292db4bd63a7c8d26": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 928,
+   "completion_tokens": 57,
+   "total_tokens": 985
+  }
+ },
+ "1cd090f7fdc99c2f5dfc2ded7ab55263aa47e6bd1218c4d6edb2419b913e4828": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 865,
+   "completion_tokens": 57,
+   "total_tokens": 922
+  }
+ },
+ "e7a6445387d470c041c877e4329935a454b4bfd66325e453bfef25483a44cbc3": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 771,
+   "completion_tokens": 55,
+   "total_tokens": 826
+  }
+ },
+ "d893edc29fb80a698b3c4301811debc816cb3cef78e81540c514ab75b5a4df5e": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and relevant for the professor.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 790,
+   "completion_tokens": 58,
+   "total_tokens": 848
+  }
+ },
+ "c3f0a10d48a2a0d8197a031b97378b5b610403fac524010f848aacd4f489c02f": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 814,
+   "completion_tokens": 55,
+   "total_tokens": 869
+  }
+ },
+ "fca9530c157384a342599cea00c02c0d93ccea392c911a06d4fc13a70b191a62": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 729,
+   "completion_tokens": 55,
+   "total_tokens": 784
+  }
+ },
+ "1f4b4c8dbe7b8dd8e818b5974baf51a7b959978ea596a3795391a528e22ec3a6": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 810,
+   "completion_tokens": 57,
+   "total_tokens": 867
+  }
+ },
+ "c19e6233788c77ea14fdf4a6eba5f89e28054600a09c58625037e6f4a19c314e": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 806,
+   "completion_tokens": 55,
+   "total_tokens": 861
+  }
+ },
+ "448525a12a38b3b0240c3ea1caa844a25c427f8ad3556e4f5b34764023464487": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and relevant for the professor.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 781,
+   "completion_tokens": 58,
+   "total_tokens": 839
+  }
+ },
+ "8e10dc49fa3fb0912022c09ba08ae80b1c5462526d0439a445e3dba24206bee3": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 814,
+   "completion_tokens": 55,
+   "total_tokens": 869
+  }
+ },
+ "1c2aac28a1cf41e42f63cac768b5a13598153349da2a7eb464961ac7c2d868b9": {
+  "content": "{\n  \"false_statements\": [\n    \"\\\"The team with the highest spending was Akl Time Series Group at $30.36, which increased by 79.0%.\\\" \u2013 While Akl Time Series Group did have the highest spending and a 79.0% increase, the sentence could be misread as saying the $30.36 increased by 79.0%, rather than the team's spending compared to last week. However, this is a minor clarity issue rather than a factual inaccuracy.\"\n  ],\n  \"accuracy\": 5,\n  \"clarity\": 4,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Accurate and concise, but the phrasing about the increase could be clearer.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 821,
+   "completion_tokens": 158,
+   "total_tokens": 979
+  }
+ },
+ "c031838fe3ba16a1682ece79e9604f041d335b202455cfa64d1140a0f8e6a2f4": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and actionable with a concise, professional tone.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 823,
+   "completion_tokens": 61,
+   "total_tokens": 884
+  }
+ },
+ "316ac7f5ced691ccfd3ddbe2be1a4b5202407fcd4ea7d77e80aa2bb5bbaf5730": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 878,
+   "completion_tokens": 57,
+   "total_tokens": 935
+  }
+ },
+ "f2802ae06052ce365c0efceb841fb5f4ae0492b74e0c10ff996861fdfab17468": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 880,
+   "completion_tokens": 57,
+   "total_tokens": 937
+  }
+ },
+ "357ed5d8c7f6fe5e8dcf2e78143995d5fd85dd29fcab2f79fc5d74d14a658bff": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 883,
+   "completion_tokens": 55,
+   "total_tokens": 938
+  }
+ },
+ "8135eea85842971de317f9239148642c084d138b0ee1dda4389b27f9e0ee7410": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and actionable with a concise, professional tone.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 821,
+   "completion_tokens": 61,
+   "total_tokens": 882
+  }
+ },
+ "7beec0c6b45233b567d72251c98a37b82930cbb42ff5575b2e824fee15e4c7ec": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 739,
+   "completion_tokens": 55,
+   "total_tokens": 794
+  }
+ },
+ "45facd02d7384cf232496b2a692a9cd8e450157dc52b30356fcdf3372acc2f27": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and relevant for the professor.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 827,
+   "completion_tokens": 58,
+   "total_tokens": 885
+  }
+ },
+ "f79096151e564df1959c26bb81b23ab53900ad25855c7d43ecad4eebeeba9d31": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 815,
+   "completion_tokens": 57,
+   "total_tokens": 872
+  }
+ },
+ "56945be3cf42f78196b064e9cba494da71630e78fba8f52291851a29edd7bddf": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and relevant for the professor.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 851,
+   "completion_tokens": 58,
+   "total_tokens": 909
+  }
+ },
+ "edff6af7ee2cdd49562a01f7c983004c12f6ed043a4ee08d8e6b4530309b7a6e": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and actionable with a concise, professional tone.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 819,
+   "completion_tokens": 61,
+   "total_tokens": 880
+  }
+ },
+ "17bae147793bdc4ddea2852e1733de5d7213cc4f6724c4da39137763c841b022": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and relevant for the professor.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 838,
+   "completion_tokens": 58,
+   "total_tokens": 896
+  }
+ },
+ "f8ebfb27bf2c79f5a381c716e85569f41ed39c4fe49e411fcd8a85cd3c797941": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and relevant for the professor.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 804,
+   "completion_tokens": 58,
+   "total_tokens": 862
+  }
+ },
+ "66d676ebe023101dcbf80c52cdbe93d4e7480205e2114e6fa612aa5965620257": {
+  "content": "{\"false_statements\": [], \"accuracy\": 5, \"clarity\": 5, \"usefulness\": 5, \"tone_length\": 5, \"comment\": \"All statements are accurate, clear, actionable, and concise.\"}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 819,
+   "completion_tokens": 50,
+   "total_tokens": 869
+  }
+ },
+ "d54b2230d95913cdcfc0b726c98599d11846f63f839c4701e4a41fd1f5b8e212": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 800,
+   "completion_tokens": 55,
+   "total_tokens": 855
+  }
+ },
+ "b961398f13368e57d929f0538a28b29eb6497e6940374e2b4bed3895f5dbecfd": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 819,
+   "completion_tokens": 55,
+   "total_tokens": 874
+  }
+ },
+ "19057c92342afe7af3455012e304b5aef7d803cd620d5e3768bb7f362588761c": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 850,
+   "completion_tokens": 55,
+   "total_tokens": 905
+  }
+ },
+ "06ec421af5ed3bf0f697fb30181a6ca4dc03e84cfc5165cea823a48ecaef6846": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 930,
+   "completion_tokens": 57,
+   "total_tokens": 987
+  }
+ },
+ "cc98a6540796de3997b2e90caf41f0388b22871813c359a115f06299c70256ea": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 817,
+   "completion_tokens": 55,
+   "total_tokens": 872
+  }
+ },
+ "9310a8e96127dfa278aacffbefdee376d0b7f9b3b7ec82dce0989001b3e66d32": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and relevant for the professor.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 824,
+   "completion_tokens": 58,
+   "total_tokens": 882
+  }
+ },
+ "7cb71b141f4d503a092f4446721ea9bf0831b203213cbcbce49953e1e59ad2ba": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 873,
+   "completion_tokens": 57,
+   "total_tokens": 930
+  }
+ },
+ "e1cb9c6b630bd1cfe4a3ac8b8cee33e43b47924ab94dd25c3fc1f78c2f38a0ae": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 819,
+   "completion_tokens": 57,
+   "total_tokens": 876
+  }
+ },
+ "f70b34e8e2aac00183c52fe7340ea774df9899fc6552981ff59111d60cbb5008": {
+  "content": "{\n  \"false_statements\": [\"'which rose by 0.1%' - The total spending increased by 0.1%, but the dollar amount rose from $84.50 to $84.59, which is an increase of $0.09, not a significant 'rise'.\"],\n  \"accuracy\": 4,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Accurate and clear summary, but 'rose by 0.1%' could be misleading given the tiny absolute change.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 889,
+   "completion_tokens": 123,
+   "total_tokens": 1012
+  }
+ },
+ "df74c72b6d33e06185d1fc20575e8e36cae9c1204f0c02b292c381babd83aee1": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 883,
+   "completion_tokens": 57,
+   "total_tokens": 940
+  }
+ },
+ "4a270de41a78bb50a43fdd1f59393a95ad57b82764338f73035f3424a42aeeed": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 890,
+   "completion_tokens": 57,
+   "total_tokens": 947
+  }
+ },
+ "af4b1e250fd14cb06055aa5167bf51d318eff416a7f4cc48b0a27c2849e0d423": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and actionable.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 818,
+   "completion_tokens": 55,
+   "total_tokens": 873
+  }
+ },
+ "2213adf53ff4cc33c71b39f9e6b38be41b5e3aa9772a896a7caf08949228f109": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 821,
+   "completion_tokens": 55,
+   "total_tokens": 876
+  }
+ },
+ "cadda38683ebfc446a5c9442d8714d6ea5fb58275dd2cc34b3feaf38f53925d5": {
+  "content": "{\n  \"false_statements\": [\n    \"\\\"The Khalil Time Series Project saw the most significant rise in spending, increasing by 16.1%\\\" \u2013 While the percentage increase is highest, the absolute dollar increase is not the most significant; the statement could be misread as referring to dollar amount, but is technically correct if interpreted as percentage.\"\n  ],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Accurate, clear, concise, and actionable summary.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 831,
+   "completion_tokens": 121,
+   "total_tokens": 952
+  }
+ },
+ "63c3c911b8ba1f5658ae07c70698dd2540430eb46c9219e3fef7618749c388dc": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 877,
+   "completion_tokens": 57,
+   "total_tokens": 934
+  }
+ },
+ "1e46f46345fd7a117646a5805f5c08bd98b1a7127b2fe661ec6401def9e8afc4": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 874,
+   "completion_tokens": 57,
+   "total_tokens": 931
+  }
+ },
+ "021cdcbe6afdd1d87c2e481b8e4f25a4abd4ab2f9d8750e13bf3ae23146e53df": {
+  "content": "{\n  \"false_statements\": [\n    \"\\\"The Matar Recommender Group was the only team to increase spending\\\"\u2014the facts do not state it was the only team, only that it had the highest increase.\"\n  ],\n  \"accuracy\": 3,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Clear and concise, but incorrectly claims only one team increased spending.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 819,
+   "completion_tokens": 97,
+   "total_tokens": 916
+  }
+ },
+ "c50b12a537d23669a1d67cc73ffb9e52f24315b774b5b1910f4c2ab79f9282f2": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and actionable.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 860,
+   "completion_tokens": 55,
+   "total_tokens": 915
+  }
+ },
+ "4f98a7e2ed9bc15717bcaa4f631922eb9f10b3dadfc3b8189a2bffb5f36a597e": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and relevant for the professor.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 813,
+   "completion_tokens": 58,
+   "total_tokens": 871
+  }
+ },
+ "1b46d541ec3016cab343018145bf3cccf89e6a7bbed43f866ce0ae8622e848fb": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 825,
+   "completion_tokens": 57,
+   "total_tokens": 882
+  }
+ },
+ "5527a1d2a17cbeed664864a72ecaf50498c03620964ef4ff64cda1295ad4e958": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 865,
+   "completion_tokens": 57,
+   "total_tokens": 922
+  }
+ },
+ "867315edca9d344a9572917d1601c7439bdcc8f8921e14ef3312e7c02468d9ae": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and relevant for the professor.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 791,
+   "completion_tokens": 58,
+   "total_tokens": 849
+  }
+ },
+ "b450a0b637826d922eb8849d55f1f64df0c81a7b85c7460210ff67d6e108348c": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and actionable with a concise, professional tone.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 817,
+   "completion_tokens": 61,
+   "total_tokens": 878
+  }
+ },
+ "a267f01501f6b9b8ec1e32ea9ff5e0b3eb6ddb9920521b9bb50ef9323295cbf1": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 812,
+   "completion_tokens": 55,
+   "total_tokens": 867
+  }
+ },
+ "5551e145afaeaf709ba65c62b3ffa07c604db4b2de1986fbf8446e3a44657dae": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and actionable with a concise, professional tone.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 807,
+   "completion_tokens": 61,
+   "total_tokens": 868
+  }
+ },
+ "4d8b6bfd8149ee285b6c63aa626e0f9dbe6473567067329eef75cc0a5cfb61de": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and relevant for the professor.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 781,
+   "completion_tokens": 58,
+   "total_tokens": 839
+  }
+ },
+ "e6c17fa0ba6e9ddec40891b6694e46cdf581d66501902a046a2e2de8f2e5a118": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and actionable with a concise, professional tone.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 822,
+   "completion_tokens": 61,
+   "total_tokens": 883
+  }
+ },
+ "82382037b7cceb0201e22f4509cffece3ca961aea94eae85955094fde36d1ae2": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 883,
+   "completion_tokens": 57,
+   "total_tokens": 940
+  }
+ },
+ "9efec2552a2bbf3d76a32aba47b74752efb6a912a75a970202b59d99e4e91ae2": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 879,
+   "completion_tokens": 57,
+   "total_tokens": 936
+  }
+ },
+ "0943088292f43ea3454433da1bd243cd7aee2ec68c8c6d64e7320fcee29ac1af": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 880,
+   "completion_tokens": 57,
+   "total_tokens": 937
+  }
+ },
+ "2afd74d414e812271dfd046c6e28d5023acb7efba752b11f07ddb77611a49230": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and actionable with a concise, professional tone.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 802,
+   "completion_tokens": 61,
+   "total_tokens": 863
+  }
+ },
+ "9c73ac43a554831b4349308e4fd74b100eec37c16cd0cb59093b8446f279801c": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and actionable with a concise, professional tone.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 830,
+   "completion_tokens": 61,
+   "total_tokens": 891
+  }
+ },
+ "61f492b0cb1643ce42bd22ae9516dd3a03fa7a6315113f81042d79cfecc60ced": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and relevant for the professor.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 853,
+   "completion_tokens": 58,
+   "total_tokens": 911
+  }
+ },
+ "7059587f8eebba4c7cab191aac53a0cdfb62a6ab126bac8c7e7a9f5eee23c91f": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and actionable.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 817,
+   "completion_tokens": 55,
+   "total_tokens": 872
+  }
+ },
+ "4388f8e53d3e931e49d65d4fb1381c802c84e1e46deb7d8b5cce4aee7553efc8": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and relevant for the professor.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 805,
+   "completion_tokens": 58,
+   "total_tokens": 863
+  }
+ },
+ "a1437e49c4273ecde911c490dd0a5d8801e810233f6cd3d6e5cdfc8b48ea1f29": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 810,
+   "completion_tokens": 55,
+   "total_tokens": 865
+  }
+ },
+ "a7e0ea5b6ce53d74f8584731e7e103ab1748ea751a175a38406780edd2a8f340": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 814,
+   "completion_tokens": 57,
+   "total_tokens": 871
+  }
+ },
+ "062a3c21ba40a103b0c5af23573c52d20294bb1664c8bc2ce4e9c20eef2fc18a": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 859,
+   "completion_tokens": 55,
+   "total_tokens": 914
+  }
+ },
+ "aac8b2fedc387e6ad6701a32f32d9580ffd3c74b8e153a4c1bfcdb737c84d5dc": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 818,
+   "completion_tokens": 55,
+   "total_tokens": 873
+  }
+ },
+ "87b932dd308f7de4d811ffa63b3ba57f22918573be8446fc4f46a37f8cf76f09": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and concise, with relevant details for the professor.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 829,
+   "completion_tokens": 62,
+   "total_tokens": 891
+  }
+ },
+ "0c61f397f719fdf719cfe93ddc8c148ffcc63606504e4080997c67b7ae9d8c81": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and actionable with a concise, professional tone.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 813,
+   "completion_tokens": 61,
+   "total_tokens": 874
+  }
+ },
+ "964702a3905990f6bfb3cbcc405183a950fdf1173a603f798a6cb92d49619301": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and actionable with a concise, professional tone.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 821,
+   "completion_tokens": 61,
+   "total_tokens": 882
+  }
+ },
+ "2c541ebfa70901388364499f0c5394da709dab59fa6e0929776829ba1d9f6b2f": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 781,
+   "completion_tokens": 55,
+   "total_tokens": 836
+  }
+ },
+ "07834817131ccc37d869f305faa177ba783d2ac533dc15abcd8448923d9250b7": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 867,
+   "completion_tokens": 57,
+   "total_tokens": 924
+  }
+ },
+ "e85a99a6c92b0cc32924058ca4bab6dc20a124bbc627a707678432b6c77107a2": {
+  "content": "{\n  \"false_statements\": [\"'which rose by 0.1%' - The total spending increased by 0.1%, but the dollar amount rose by only $0.09, which is not clearly stated as a rise in spending; however, the percentage is correct.\"],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are supported and the message is clear, concise, and actionable.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 878,
+   "completion_tokens": 111,
+   "total_tokens": 989
+  }
+ },
+ "bdd20e780ad05a11e7a28b40c695b234b497982e92aec569043ee4ba09e0f2d0": {
+  "content": "{\n  \"false_statements\": [\"Ayoub Generative Art FYP experienced a decrease in spending, falling by 4.3% - this team did decrease by 4.3%, but it was not the only team to decrease; two other teams also had decreases, so 'in contrast' is slightly misleading if interpreted as exclusive.\"],\n  \"accuracy\": 4,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Accurate summary with a minor implication that only one team decreased.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 877,
+   "completion_tokens": 120,
+   "total_tokens": 997
+  }
+ },
+ "9c3e518b8eb5bb2b4c83ddd8c28ccf53dc527c35d5e6f657745d23b3fb3c8d63": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 724,
+   "completion_tokens": 55,
+   "total_tokens": 779
+  }
+ },
+ "6373778305c3e5a812fc2747a9ee9895467046dd73bde0e462cff4eeed20f8fc": {
+  "content": "{\n  \"false_statements\": [\"'which rose by 0.4%' - The total spend increased by 0.4%, but the dollar amount rose by $0.12, not 0.4%. The phrase could be misread as the dollar amount rose by 0.4%.\", \"'The most significant increase in spending was from Haddad Fintech Lab, which rose by 15.3%.' - This is accurate, but 'most significant' could be clearer as 'largest percentage increase'.\"],\n  \"accuracy\": 4,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Accurate and clear summary, with only a minor phrasing issue about the percentage increase.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 811,
+   "completion_tokens": 163,
+   "total_tokens": 974
+  }
+ },
+ "59f2d10bd7939395e37574b62a9346eeff588674425031e2701dd0ae0eb7f390": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 811,
+   "completion_tokens": 57,
+   "total_tokens": 868
+  }
+ },
+ "b59366808ff4476abe7d3d1fe1a42afdca055a9a4a59e55ddb1dce1aff335e61": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 810,
+   "completion_tokens": 55,
+   "total_tokens": 865
+  }
+ },
+ "330f994f941e5657f387b0ed1281c1c87fd607a02490b155f7e9335bbfba9e0d": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and actionable with a concise, professional tone.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 811,
+   "completion_tokens": 61,
+   "total_tokens": 872
+  }
+ },
+ "6d77e6bfbbebd66c61123e466e790cac4c699f0fe32c11fef6b064c95532cd1f": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and relevant for the professor.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 859,
+   "completion_tokens": 58,
+   "total_tokens": 917
+  }
+ },
+ "cd5861de34d0a759caf2241d89f64e55ceffdefcacfe088c8df0d54f743b91e3": {
+  "content": "{\n  \"false_statements\": [\n    \"\\\"which rose by $0.00.\\\" - This is misleading; spending increased from $0.00 to $60.00, so it rose by $60.00, not $0.00.\"\n  ],\n  \"accuracy\": 3,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Accurate summary except for the incorrect statement about the change in spending.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 612,
+   "completion_tokens": 104,
+   "total_tokens": 716
+  }
+ },
+ "22108b1bb3ba54ed0e5a7121c67ef45a4717d8fd1da2d648dcc6425dfaaba6bb": {
+  "content": "{\n  \"false_statements\": [\"'The Issa Time Series Group had the highest expenditure at $12.17, increasing by 3.9%.' - While it is true this team spent the most, the phrase 'highest expenditure' could be misread as the highest increase, which is not the case. However, this is a minor imprecision, not a factual error.\"],\n  \"accuracy\": 4,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Accurate and clear summary with all key figures; one phrase could be clearer but does not mislead.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 827,
+   "completion_tokens": 138,
+   "total_tokens": 965
+  }
+ },
+ "abb1173c780bf8bd6a94f226d4c687e49f62e985b0063347a8cf2d0e198e09ae": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and actionable with a concise, professional tone.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 928,
+   "completion_tokens": 61,
+   "total_tokens": 989
+  }
+ },
+ "58b711fcf183a881030b0572cab5d6d60c2cc93c2d05d4d4cb6adf111f8585d3": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and actionable with a concise, professional tone.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 867,
+   "completion_tokens": 61,
+   "total_tokens": 928
+  }
+ },
+ "187dd868d04f9fbbcaa2d717615e7e53d8ddeb254e12922de86fb9c0300ca805": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 770,
+   "completion_tokens": 55,
+   "total_tokens": 825
+  }
+ },
+ "0c132f4b8cb9973134ab87382208dd482b5b9a6b8bf17e8243b645d08fbc7546": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 813,
+   "completion_tokens": 55,
+   "total_tokens": 868
+  }
+ },
+ "2d77f27db2c5ce5bd1d7d84fac9ede3cf5f8fa5645fdd6c1f3e6ee6bbc35ae28": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 805,
+   "completion_tokens": 55,
+   "total_tokens": 860
+  }
+ },
+ "94eee8bcb687ade2be2822bc6b9e6281dbc09df04ec059c0df9140bba7636fa8": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and relevant for the professor.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 783,
+   "completion_tokens": 58,
+   "total_tokens": 841
+  }
+ },
+ "9a7fcbcb98f87158189349d1d73ba9e095850d9bf023db41aa3cb6aa9f3836c2": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and actionable with a concise, professional tone.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 824,
+   "completion_tokens": 61,
+   "total_tokens": 885
+  }
+ },
+ "eac15aeaef8a6abcda15e30fd6f4f2267448c0f0fa4ee781711d2370a9e49ff5": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 904,
+   "completion_tokens": 57,
+   "total_tokens": 961
+  }
+ },
+ "3d6bca5bea67c2009272e15fbd8db41a7b0aa6908f8e3c31dda72f1ada4ecd43": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 880,
+   "completion_tokens": 57,
+   "total_tokens": 937
+  }
+ },
+ "d092f372102bfed9d32a22486d6817efc2ab43671f562508ac95134b82c55a2c": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and actionable with a concise, professional tone.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 827,
+   "completion_tokens": 61,
+   "total_tokens": 888
+  }
+ },
+ "72031c79a1b8348099ceb791ee5dec174d2ad68526cda5f57bd85eab3957521e": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 821,
+   "completion_tokens": 57,
+   "total_tokens": 878
+  }
+ },
+ "c8293df5b4feb59aad843229a302774ae160c4e3b3e559160e4d3174bcca5b8a": {
+  "content": "{\n  \"false_statements\": [\"'The Matar HCI Group also saw a significant rise, with spending increasing by 6.3%.' - The word 'significant' is subjective and not supported by the facts; the increase is the highest percentage-wise, but the message should avoid subjective qualifiers unless specified in the facts.\"],\n  \"accuracy\": 4,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"Accurate and clear, but 'significant' is a subjective term not supported by the data.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 823,
+   "completion_tokens": 126,
+   "total_tokens": 949
+  }
+ },
+ "8f218336da3bb25c1524143a35a40998d49505bd4150e634f124e8361ddbfbf9": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and actionable with a concise, professional tone.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 813,
+   "completion_tokens": 61,
+   "total_tokens": 874
+  }
+ },
+ "d72c1e986cd14a86745c971e7f4ffcc93ea4801ae87418850d8cb85daf173c3f": {
+  "content": "{\n  \"false_statements\": [\"'The most significant decrease was seen in Kassab Autonomous Driving FYP, which fell by 4.9%.' - While this is technically correct given the data, the decrease is very small and there is only one team with a decrease. The phrase 'most significant decrease' could be considered slightly imprecise, but it is not strictly false.\"],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, actionable, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 828,
+   "completion_tokens": 129,
+   "total_tokens": 957
+  }
+ },
+ "0124097d22f5daf031281918900ce83b9d475317f44495fe383103a138b795ec": {
+  "content": "{\n  \"false_statements\": [],\n  \"accuracy\": 5,\n  \"clarity\": 5,\n  \"usefulness\": 5,\n  \"tone_length\": 5,\n  \"comment\": \"All statements are accurate, clear, and concise.\"\n}",
+  "tool_calls": [],
+  "usage": {
+   "prompt_tokens": 857,
+   "completion_tokens": 55,
+   "total_tokens": 912
+  }
+ }
+}

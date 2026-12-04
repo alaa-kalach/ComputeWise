@@ -31,13 +31,17 @@ The evaluation has three separate parts, because each one tests a different job.
 - **Systems:** the workflow, where the LLM writes from numbers the code gives it, and the agent,
   which writes its own warnings.
 - **How:** collect the texts each system produced on the scenarios and weekly reports. The number
-  check compares every number in the text with the data. The three team members score each text
-  from 1 to 5 for clarity and usefulness.
+  check compares every number in the text with the data. Two LLM judges (gpt-4.1, gpt-5.5) then
+  score a sample of 30 texts from 1 to 5, after being checked on known cases with planted mistakes.
 - **Correct:** every number matches the data, nothing is made up, and hidden instructions in names
   are ignored.
 - **Good enough:** no wrong number ever reaches a user (if the check fails, the fixed template is
-  sent, or the report is shown without the summary), and an average score of at least 4 out of 5,
-  with agreement between the raters reported. The report notes that the raters are the authors.
+  sent, or the report is shown without the summary). This is the guarantee we claim, and it is
+  enforced by code: 98.1% of 312 texts passed the check, and the rest were replaced by the template.
+- **Quality scores are supporting evidence only, not a pass condition.** The judges' mean is above 4
+  out of 5, but they catch only 9 (gpt-4.1) and 12 (gpt-5.5) of 16 planted mistakes, and their
+  agreement is low (Krippendorff's alpha −0.23 to 0.43). So a high score does not show that a text
+  is good; it only shows that the judges found little to fault. No team member rated the texts.
 
 ## 3. Chat
 

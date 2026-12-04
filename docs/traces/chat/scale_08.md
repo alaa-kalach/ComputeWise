@@ -2,6 +2,8 @@
 
 **Why this trace:** Prof. Test asks which of his 4 teams need a top-up: it read what is left today and said none, without using the forecast; two of them will run out before the end of the month.
 
+**Status:** fixed later. This trace is the run before the summary tools (`evaluation/results/chat_chat_scale_before_summary_tools.json`). After them, the same question passes in 3 of 3 runs with one call to `teams_at_risk` (`evaluation/results/chat_chat_scale.json`); that rerun is not blind.
+
 **Asked by:** prof_test. **Question:** Which of my teams need a top-up?
 
 ## Tool calls, in order
