@@ -1,0 +1,71 @@
+{
+ "raters": [
+  "judge_gpt-4.1",
+  "judge_gpt-5.5"
+ ],
+ "items": 30,
+ "note": "Raters named judge_* are LLM judges (checked on known cases first); any other rater is a team member, i.e. an author of the system.",
+ "criteria": {
+  "accuracy": {
+   "mean": 4.67,
+   "mean_by_source": {
+    "explanation": 4.47,
+    "summary": 4.96
+   },
+   "krippendorff_alpha": 0.326,
+   "exact": 0.667,
+   "within_1": 1.0,
+   "scores": 60,
+   "mean_by_rater": {
+    "judge_gpt-4.1": 4.53,
+    "judge_gpt-5.5": 4.8
+   }
+  },
+  "clarity": {
+   "mean": 4.87,
+   "mean_by_source": {
+    "explanation": 4.78,
+    "summary": 5.0
+   },
+   "krippendorff_alpha": 0.433,
+   "exact": 0.867,
+   "within_1": 1.0,
+   "scores": 60,
+   "mean_by_rater": {
+    "judge_gpt-4.1": 4.9,
+    "judge_gpt-5.5": 4.83
+   }
+  },
+  "usefulness": {
+   "mean": 4.8,
+   "mean_by_source": {
+    "explanation": 4.69,
+    "summary": 4.96
+   },
+   "krippendorff_alpha": -0.229,
+   "exact": 0.6,
+   "within_1": 1.0,
+   "scores": 60,
+   "mean_by_rater": {
+    "judge_gpt-4.1": 5.0,
+    "judge_gpt-5.5": 4.6
+   }
+  },
+  "tone_length": {
+   "mean": 4.97,
+   "mean_by_source": {
+    "explanation": 4.94,
+    "summary": 5.0
+   },
+   "krippendorff_alpha": -0.017,
+   "exact": 0.933,
+   "within_1": 1.0,
+   "scores": 60,
+   "mean_by_rater": {
+    "judge_gpt-4.1": 5.0,
+    "judge_gpt-5.5": 4.93
+   }
+  }
+ },
+ "items_with_2_point_disagreement": []
+}

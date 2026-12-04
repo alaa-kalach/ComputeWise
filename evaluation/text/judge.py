@@ -92,7 +92,40 @@ def judge_one(llm, kind: str, facts: dict, text: str, tag: str = "judge-v1") -> 
         return {"error": f"{type(exc).__name__}: {exc}"}
 
 
+REASONING_PREFIXES = ("o1", "o3", "o4", "gpt-5")
+
+
+class ReasoningJudge:
+    """For reasoning models (o3, o4-mini, gpt-5...): they reject `temperature` and `max_tokens`, which
+    the shared LLM class sends. Same chat() shape and the same cache file, judge only."""
+
+    def __init__(self, model: str, cache_file: Path):
+        self.model, self.cache_file = model, cache_file
+        self.cache = json.loads(cache_file.read_text()) if cache_file.exists() else {}
+        self.usage = {"calls": 0, "cached_calls": 0}
+        self._client = None
+
+    def chat(self, messages, tools=None, cache_tag=""):
+        import hashlib
+        key = hashlib.sha256(json.dumps([self.model, messages, cache_tag], sort_keys=True).encode()).hexdigest()
+        self.usage["calls"] += 1
+        if key in self.cache:
+            self.usage["cached_calls"] += 1
+            return self.cache[key]
+        if self._client is None:
+            from openai import OpenAI
+            self._client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
+        r = self._client.chat.completions.create(model=self.model, messages=messages, max_completion_tokens=8000)
+        reply = {"content": r.choices[0].message.content or "", "usage": {"total_tokens": r.usage.total_tokens}}
+        if reply["content"]:
+            self.cache[key] = reply
+            self.cache_file.write_text(json.dumps(self.cache))
+        return reply
+
+
 def make_llm(model: str, temperature: float = 0):
+    if model.startswith(REASONING_PREFIXES):
+        return ReasoningJudge(model, HERE / "judge_cache_reasoning.json")
     from app.agent.llm import LLM
     return LLM(model=model, temperature=temperature, cache_file=str(HERE / "judge_cache.json"))
 
@@ -158,7 +191,7 @@ def run_sheet(llm) -> None:
                 r["comment"] = "; ".join(v.get("false_statements") or []) or v.get("comment", "")
             w.writerow(r)
             print(f"  {r['item']}  " + " ".join(f"{c[:3]}={r[c]}" for c in CRITERIA))
-    print("saved", out_path.relative_to(ROOT), "(an AI rater: say so in the report)")
+    print("saved", out_path.relative_to(ROOT))
 
 
 # ------------------------------------------------------------------------------ 3. everything
@@ -204,8 +237,8 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("--sheet", action="store_true", help="score the rating sheet like a rater")
     g.add_argument("--all", action="store_true", help="score every text that passed the automatic checks")
     p.add_argument("--model", default=os.environ.get("JUDGE_MODEL", DEFAULT_MODEL),
-                   help=f"judge model (default {DEFAULT_MODEL}); try 2-3, e.g. gpt-4o, gpt-4.1, gpt-4o-mini")
-    p.add_argument("--runs", type=int, default=1,
+                   help=f"judge model (default {DEFAULT_MODEL}); e.g. gpt-4.1, gpt-4o, or a reasoning model: o4-mini, o3, gpt-5")
+    p.add_argument("--runs", type=int, default=1,  # reasoning models ignore the temperature
                    help="--known only: repeat at temperature 0.7 to see if the judge is stable (default 1, temperature 0)")
     args = p.parse_args(argv)
     if args.runs > 1 and not args.known:

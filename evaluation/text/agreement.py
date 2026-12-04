@@ -112,7 +112,7 @@ def main() -> int:
         return key.get(item, {}).get("source", "unknown")
 
     result: dict = {"raters": list(raters), "items": len(items),
-                    "note": "The raters are the authors of the system, not independent users.",
+                    "note": "Raters named judge_* are LLM judges (checked on known cases first); any other rater is a team member, i.e. an author of the system.",
                     "criteria": {}}
     for c in CRITERIA:
         units = [[r[i][c] for r in raters.values() if i in r and c in r[i]] for i in items]

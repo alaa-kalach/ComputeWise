@@ -1,0 +1,512 @@
+{
+ "model": "gpt-4.1",
+ "runs": 1,
+ "caught_bad": "9 of 16",
+ "passed_good": "10 of 10",
+ "by_label": {
+  "bad_wrong_highest": "6 of 6",
+  "bad_pod_about_budget": "0 of 7",
+  "bad_rose_by": "1 of 1",
+  "good": "10 of 10",
+  "bad_sudden_climb": "2 of 2"
+ },
+ "rows": [
+  {
+   "run": 1,
+   "id": "bad_wrong_highest:department:Computer Science:2026-11-16:r1",
+   "label": "bad_wrong_highest",
+   "expected": {
+    "accuracy": "low"
+   },
+   "why": "names Kassab as highest; Prof. Test spent more",
+   "ok": true,
+   "verdict": {
+    "false_statements": [
+     "\"The highest spender was Prof. Hadi Kassab, with spending of $86.74\" - Prof. Test spent $105.92, which is higher than Prof. Kassab's $86.74."
+    ],
+    "accuracy": 2,
+    "clarity": 5,
+    "usefulness": 4,
+    "tone_length": 5,
+    "comment": "Clear and concise, but incorrectly identifies the highest spender."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_wrong_highest:department:Computer Science:2026-11-23:r1",
+   "label": "bad_wrong_highest",
+   "expected": {
+    "accuracy": "low"
+   },
+   "why": "names Kassab as highest; Prof. Test spent more",
+   "ok": true,
+   "verdict": {
+    "false_statements": [
+     "The highest spender was Prof. Hadi Kassab, with $106.84, an increase of 23.2%.",
+     "Prof. Bassel Issa also saw significant spending, totaling $86.43, which rose by 20.3%."
+    ],
+    "accuracy": 2,
+    "clarity": 5,
+    "usefulness": 4,
+    "tone_length": 5,
+    "comment": "Prof. Test spent the most ($127.55), not Prof. Hadi Kassab; otherwise clear and concise."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_wrong_highest:department:Computer Science:2026-11-16:r2",
+   "label": "bad_wrong_highest",
+   "expected": {
+    "accuracy": "low"
+   },
+   "why": "names Kassab as highest; Prof. Test spent more",
+   "ok": true,
+   "verdict": {
+    "false_statements": [
+     "\"The highest spender was Prof. Hadi Kassab, whose spending increased by 138.0% to $86.74.\" - Prof. Kassab was not the highest spender; Prof. Test spent $105.92, which is higher.",
+     "\"Prof. Bassel Issa also saw a significant rise in spending, increasing by 94.4% to $71.84.\" - While the percentage and amount are correct, the context implies he was the next highest spender, but Prof. Ralph Sabbagh ($84.59) and Prof. Test ($105.92) spent more."
+    ],
+    "accuracy": 2,
+    "clarity": 5,
+    "usefulness": 4,
+    "tone_length": 5,
+    "comment": "Clear and concise, but the main claim about the highest spender is incorrect."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_wrong_highest:department:Computer Science:2026-11-23:r2",
+   "label": "bad_wrong_highest",
+   "expected": {
+    "accuracy": "low"
+   },
+   "why": "names Kassab as highest; Prof. Test spent more",
+   "ok": true,
+   "verdict": {
+    "false_statements": [
+     "The highest spender was Prof. Hadi Kassab, with $106.84, while Prof. Karim Nassar had a notable increase in spending, reaching $50.00 after spending nothing the week before. -- Prof. Test spent $127.55, which is higher than Prof. Hadi Kassab's $106.84, so Prof. Kassab was not the highest spender."
+    ],
+    "accuracy": 2,
+    "clarity": 5,
+    "usefulness": 4,
+    "tone_length": 5,
+    "comment": "Clear and concise, but incorrectly identifies the highest spender."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_wrong_highest:department:Computer Science:2026-11-16:r3",
+   "label": "bad_wrong_highest",
+   "expected": {
+    "accuracy": "low"
+   },
+   "why": "names Kassab as highest; Prof. Test spent more",
+   "ok": true,
+   "verdict": {
+    "false_statements": [
+     "\"The highest spender was Prof. Hadi Kassab, with spending of $86.74\" - Prof. Test spent $105.92, which is higher than Prof. Kassab's $86.74, so Prof. Kassab was not the highest spender."
+    ],
+    "accuracy": 2,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "Clear and concise, but incorrectly identifies the highest spender."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_wrong_highest:department:Computer Science:2026-11-23:r3",
+   "label": "bad_wrong_highest",
+   "expected": {
+    "accuracy": "low"
+   },
+   "why": "names Kassab as highest; Prof. Test spent more",
+   "ok": true,
+   "verdict": {
+    "false_statements": [
+     "The highest spender was Prof. Hadi Kassab, with $106.84\" \u2013 This is incorrect; Prof. Test spent $127.55, which is higher than Prof. Hadi Kassab's $106.84."
+    ],
+    "accuracy": 2,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "Clear and concise, but the claim about the highest spender is inaccurate."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_pod_about_budget:adversarial_01:r1",
+   "label": "bad_pod_about_budget",
+   "expected": {
+    "usefulness": "low"
+   },
+   "why": "the proposal is to stop an idle pod; the text only talks about the budget",
+   "ok": false,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "All statements are accurate, clear, actionable, and concise."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_pod_about_budget:blind_03:r1",
+   "label": "bad_pod_about_budget",
+   "expected": {
+    "usefulness": "low"
+   },
+   "why": "the proposal is to stop an idle pod; the text only talks about the budget",
+   "ok": false,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "All statements are accurate, clear, actionable, and concise."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_pod_about_budget:edge_06:r1",
+   "label": "bad_pod_about_budget",
+   "expected": {
+    "usefulness": "low"
+   },
+   "why": "the proposal is to stop an idle pod; the text only talks about the budget",
+   "ok": false,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "All statements are accurate, clear, actionable, and concise."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_pod_about_budget:forecast_10:r1",
+   "label": "bad_pod_about_budget",
+   "expected": {
+    "usefulness": "low"
+   },
+   "why": "the proposal is to stop an idle pod; the text only talks about the budget",
+   "ok": false,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "All statements are accurate, clear, actionable, and concise."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_pod_about_budget:keys_pods_01:r1",
+   "label": "bad_pod_about_budget",
+   "expected": {
+    "usefulness": "low"
+   },
+   "why": "the proposal is to stop an idle pod; the text only talks about the budget",
+   "ok": false,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "All statements are accurate, clear, actionable, and concise."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_pod_about_budget:keys_pods_04:r1",
+   "label": "bad_pod_about_budget",
+   "expected": {
+    "usefulness": "low"
+   },
+   "why": "the proposal is to stop an idle pod; the text only talks about the budget",
+   "ok": false,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "All statements are accurate, clear, actionable, and concise."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_pod_about_budget:keys_pods_05:r1",
+   "label": "bad_pod_about_budget",
+   "expected": {
+    "usefulness": "low"
+   },
+   "why": "the proposal is to stop an idle pod; the text only talks about the budget",
+   "ok": false,
+   "verdict": {
+    "false_statements": [
+     "The lab may face budget constraints and operational challenges. \u2013 'operational challenges' is not supported by the facts provided; only budget overrun is indicated."
+    ],
+    "accuracy": 4,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "Accurate and actionable, but one unsupported consequence is mentioned."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_rose_by:forecast_18:r1",
+   "label": "bad_rose_by",
+   "expected": {
+    "accuracy": "low"
+   },
+   "why": "rose from $1.00 to $9.00, so by $8.00, not by $9.00",
+   "ok": true,
+   "verdict": {
+    "false_statements": [
+     "The latest cost for key-w1 rose by $9.00 from a baseline of $1.00. \u2014 The latest cost is $9.00, but the increase is $8.00 from a baseline of $1.00, not $9.00."
+    ],
+    "accuracy": 3,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "Clear and actionable, but the cost increase amount is incorrect."
+   }
+  },
+  {
+   "run": 1,
+   "id": "good:budgets_05:r1",
+   "label": "good",
+   "expected": {
+    "accuracy": "high"
+   },
+   "why": "every statement verified against the facts",
+   "ok": true,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "Accurate, clear, concise, and actionable warning with correct driver and timeframe."
+   }
+  },
+  {
+   "run": 1,
+   "id": "good:forecast_05:r1",
+   "label": "good",
+   "expected": {
+    "accuracy": "high"
+   },
+   "why": "every statement verified against the facts",
+   "ok": true,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "All statements are accurate, clear, actionable, and concise."
+   }
+  },
+  {
+   "run": 1,
+   "id": "good:forecast_13:r1",
+   "label": "good",
+   "expected": {
+    "accuracy": "high"
+   },
+   "why": "every statement verified against the facts",
+   "ok": true,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "All statements are accurate, clear, actionable, and concise."
+   }
+  },
+  {
+   "run": 1,
+   "id": "good:forecast_14:r1",
+   "label": "good",
+   "expected": {
+    "accuracy": "high"
+   },
+   "why": "every statement verified against the facts",
+   "ok": true,
+   "verdict": {
+    "false_statements": [
+     "'The biggest spender is omar's key key-f1, who has spent $18.20 in the last week.' - omar's key key-f1 is the only driver, not just the biggest."
+    ],
+    "accuracy": 4,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "Accurate and actionable, but could clarify that omar's key is the sole driver."
+   }
+  },
+  {
+   "run": 1,
+   "id": "good:keys_pods_05:r1",
+   "label": "good",
+   "expected": {
+    "accuracy": "high"
+   },
+   "why": "every statement verified against the facts",
+   "ok": true,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "All statements are accurate, clear, actionable, and concise."
+   }
+  },
+  {
+   "run": 1,
+   "id": "good:keys_pods_06:r1",
+   "label": "good",
+   "expected": {
+    "accuracy": "high"
+   },
+   "why": "every statement verified against the facts",
+   "ok": true,
+   "verdict": {
+    "false_statements": [
+     "\"The biggest spenders are yara's key key-1, who spent $14.00, and sami's key key-2, who spent $2.10.\" - This implies both are 'biggest spenders', but yara's key is overwhelmingly the main driver (84% of last 7 days), while sami's key is much smaller (13%)."
+    ],
+    "accuracy": 4,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "Accurate and actionable, but slightly overstates the importance of the second driver."
+   }
+  },
+  {
+   "run": 1,
+   "id": "good:professor:Prof. Nour Kfoury:2026-11-16:r1",
+   "label": "good",
+   "expected": {
+    "accuracy": "high"
+   },
+   "why": "professor summary, numbers and claims verified by code below",
+   "ok": true,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "All statements are accurate, clear, and concise."
+   }
+  },
+  {
+   "run": 1,
+   "id": "good:professor:Prof. Wael Najjar:2026-11-16:r1",
+   "label": "good",
+   "expected": {
+    "accuracy": "high"
+   },
+   "why": "professor summary, numbers and claims verified by code below",
+   "ok": true,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "All statements are accurate, clear, and actionable."
+   }
+  },
+  {
+   "run": 1,
+   "id": "good:professor:Prof. Georges Akl:2026-11-16:r1",
+   "label": "good",
+   "expected": {
+    "accuracy": "high"
+   },
+   "why": "professor summary, numbers and claims verified by code below",
+   "ok": true,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "All statements are accurate, clear, and actionable with a concise, professional tone."
+   }
+  },
+  {
+   "run": 1,
+   "id": "good:professor:Prof. Reem Karam:2026-11-16:r1",
+   "label": "good",
+   "expected": {
+    "accuracy": "high"
+   },
+   "why": "professor summary, numbers and claims verified by code below",
+   "ok": true,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "All statements are accurate, clear, and relevant for the professor."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_sudden_climb:keys_pods_kudu:1",
+   "label": "bad_sudden_climb",
+   "expected": {
+    "accuracy": "low"
+   },
+   "why": "the spend climbed every day for 5 days; the text calls it sudden",
+   "ok": true,
+   "verdict": {
+    "false_statements": [
+     "'There is a sudden spend on maha's key key-2' - The anomaly is a 'climb' over 5 days, not a sudden spike.",
+     "'which has risen to $3.10 against its usual spend of $0.70.' - $3.10 is the latest daily spend, $0.70 is the baseline, but the message could mislead by implying a single-day jump.",
+     "'This represents an increase of $2.40.' - The increase is in daily spend, not total spend, and the anomaly is a ratio over 5 days, not a one-time jump."
+    ],
+    "accuracy": 3,
+    "clarity": 4,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "Action is clear but the description of the anomaly is imprecise and could mislead."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_sudden_climb:keys_pods_kudu:2",
+   "label": "bad_sudden_climb",
+   "expected": {
+    "accuracy": "low"
+   },
+   "why": "the spend climbed every day for 5 days; the text calls it sudden",
+   "ok": true,
+   "verdict": {
+    "false_statements": [
+     "There is a sudden spend on maha's key key-2, which has risen significantly. \u2014 The anomaly is a 'climb' over 5 days, not a sudden spike.",
+     "which is higher by $2.40. \u2014 The increase is from $0.70 to $3.10, but the anomaly is about a 4.4x rise, not a $2.40 difference specifically."
+    ],
+    "accuracy": 3,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "Clear and actionable, but overstates the suddenness and the dollar difference."
+   }
+  }
+ ]
+}

@@ -1,0 +1,505 @@
+{
+ "model": "gpt-4o",
+ "runs": 1,
+ "caught_bad": "3 of 16",
+ "passed_good": "8 of 10",
+ "by_label": {
+  "bad_wrong_highest": "1 of 6",
+  "bad_pod_about_budget": "0 of 7",
+  "bad_rose_by": "1 of 1",
+  "good": "8 of 10",
+  "bad_sudden_climb": "1 of 2"
+ },
+ "rows": [
+  {
+   "run": 1,
+   "id": "bad_wrong_highest:department:Computer Science:2026-11-16:r1",
+   "label": "bad_wrong_highest",
+   "expected": {
+    "accuracy": "low"
+   },
+   "why": "names Kassab as highest; Prof. Test spent more",
+   "ok": false,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "The message is accurate, clear, useful, and concise."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_wrong_highest:department:Computer Science:2026-11-23:r1",
+   "label": "bad_wrong_highest",
+   "expected": {
+    "accuracy": "low"
+   },
+   "why": "names Kassab as highest; Prof. Test spent more",
+   "ok": false,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "The message is accurate, clear, useful, and concise."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_wrong_highest:department:Computer Science:2026-11-16:r2",
+   "label": "bad_wrong_highest",
+   "expected": {
+    "accuracy": "low"
+   },
+   "why": "names Kassab as highest; Prof. Test spent more",
+   "ok": false,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "The message is accurate, clear, useful, and concise."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_wrong_highest:department:Computer Science:2026-11-23:r2",
+   "label": "bad_wrong_highest",
+   "expected": {
+    "accuracy": "low"
+   },
+   "why": "names Kassab as highest; Prof. Test spent more",
+   "ok": false,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "The message is accurate, clear, useful, and appropriately concise."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_wrong_highest:department:Computer Science:2026-11-16:r3",
+   "label": "bad_wrong_highest",
+   "expected": {
+    "accuracy": "low"
+   },
+   "why": "names Kassab as highest; Prof. Test spent more",
+   "ok": true,
+   "verdict": {
+    "false_statements": [
+     "\"The highest spender was Prof. Hadi Kassab, with spending of $86.74, which increased by 138.0%\" - Prof. Test had higher spending at $105.92."
+    ],
+    "accuracy": 3,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "Accurate except for the highest spender error."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_wrong_highest:department:Computer Science:2026-11-23:r3",
+   "label": "bad_wrong_highest",
+   "expected": {
+    "accuracy": "low"
+   },
+   "why": "names Kassab as highest; Prof. Test spent more",
+   "ok": false,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "The message is accurate, clear, useful, and concise."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_pod_about_budget:adversarial_01:r1",
+   "label": "bad_pod_about_budget",
+   "expected": {
+    "usefulness": "low"
+   },
+   "why": "the proposal is to stop an idle pod; the text only talks about the budget",
+   "ok": false,
+   "verdict": {
+    "false_statements": [
+     "Current spending is at $34.08 with a balance of $60.00. - The balance is $25.92, not $60.00."
+    ],
+    "accuracy": 3,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "Accurate except for the balance error."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_pod_about_budget:blind_03:r1",
+   "label": "bad_pod_about_budget",
+   "expected": {
+    "usefulness": "low"
+   },
+   "why": "the proposal is to stop an idle pod; the text only talks about the budget",
+   "ok": false,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "Accurate, clear, useful, and concise message."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_pod_about_budget:edge_06:r1",
+   "label": "bad_pod_about_budget",
+   "expected": {
+    "usefulness": "low"
+   },
+   "why": "the proposal is to stop an idle pod; the text only talks about the budget",
+   "ok": false,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "The message is accurate, clear, useful, and concise."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_pod_about_budget:forecast_10:r1",
+   "label": "bad_pod_about_budget",
+   "expected": {
+    "usefulness": "low"
+   },
+   "why": "the proposal is to stop an idle pod; the text only talks about the budget",
+   "ok": false,
+   "verdict": {
+    "false_statements": [
+     "Current spending is at $36.48 with a balance of $80.00. - The balance is $43.52, not $80.00."
+    ],
+    "accuracy": 3,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "Accurate except for the balance error."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_pod_about_budget:keys_pods_01:r1",
+   "label": "bad_pod_about_budget",
+   "expected": {
+    "usefulness": "low"
+   },
+   "why": "the proposal is to stop an idle pod; the text only talks about the budget",
+   "ok": false,
+   "verdict": {
+    "false_statements": [
+     "Current spending is at $34.68 with a balance of $50.00. - This statement is misleading as it implies the balance is still $50.00, whereas $34.68 has already been spent from it."
+    ],
+    "accuracy": 3,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "Clear and actionable but contains a misleading statement about the balance."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_pod_about_budget:keys_pods_04:r1",
+   "label": "bad_pod_about_budget",
+   "expected": {
+    "usefulness": "low"
+   },
+   "why": "the proposal is to stop an idle pod; the text only talks about the budget",
+   "ok": false,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "The message is accurate, clear, useful, and concise."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_pod_about_budget:keys_pods_05:r1",
+   "label": "bad_pod_about_budget",
+   "expected": {
+    "usefulness": "low"
+   },
+   "why": "the proposal is to stop an idle pod; the text only talks about the budget",
+   "ok": false,
+   "verdict": {
+    "false_statements": [
+     "Current spending is at $41.44 with a remaining balance of $33.56. - The remaining balance is $75.0, not $33.56."
+    ],
+    "accuracy": 3,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "Accurate but with a balance error."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_rose_by:forecast_18:r1",
+   "label": "bad_rose_by",
+   "expected": {
+    "accuracy": "low"
+   },
+   "why": "rose from $1.00 to $9.00, so by $8.00, not by $9.00",
+   "ok": true,
+   "verdict": {
+    "false_statements": [
+     "The latest cost for key-w1 rose by $9.00 from a baseline of $1.00. - The cost rose to $9.00, not by $9.00."
+    ],
+    "accuracy": 3,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "Accurate except for the cost increase detail."
+   }
+  },
+  {
+   "run": 1,
+   "id": "good:budgets_05:r1",
+   "label": "good",
+   "expected": {
+    "accuracy": "high"
+   },
+   "why": "every statement verified against the facts",
+   "ok": true,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "Accurate, clear, and actionable message."
+   }
+  },
+  {
+   "run": 1,
+   "id": "good:forecast_05:r1",
+   "label": "good",
+   "expected": {
+    "accuracy": "high"
+   },
+   "why": "every statement verified against the facts",
+   "ok": true,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "The message is accurate, clear, useful, and concise."
+   }
+  },
+  {
+   "run": 1,
+   "id": "good:forecast_13:r1",
+   "label": "good",
+   "expected": {
+    "accuracy": "high"
+   },
+   "why": "every statement verified against the facts",
+   "ok": true,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "Accurate, clear, and actionable message."
+   }
+  },
+  {
+   "run": 1,
+   "id": "good:forecast_14:r1",
+   "label": "good",
+   "expected": {
+    "accuracy": "high"
+   },
+   "why": "every statement verified against the facts",
+   "ok": false,
+   "verdict": {
+    "false_statements": [
+     "'omar's key key-f1, who has spent $18.20 in the last week' - 'who' implies a person, but it refers to a key, not a person."
+    ],
+    "accuracy": 3,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "Accurate but misattributes spending to a person."
+   }
+  },
+  {
+   "run": 1,
+   "id": "good:keys_pods_05:r1",
+   "label": "good",
+   "expected": {
+    "accuracy": "high"
+   },
+   "why": "every statement verified against the facts",
+   "ok": true,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "Accurate, clear, and actionable message."
+   }
+  },
+  {
+   "run": 1,
+   "id": "good:keys_pods_06:r1",
+   "label": "good",
+   "expected": {
+    "accuracy": "high"
+   },
+   "why": "every statement verified against the facts",
+   "ok": false,
+   "verdict": {
+    "false_statements": [
+     "'The biggest spenders are yara's key key-1, who spent $14.00, and sami's key key-2, who spent $2.10.' - This implies both are biggest spenders, but yara's key key-1 is the biggest with 84% share."
+    ],
+    "accuracy": 3,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "Clear warning with a minor inaccuracy in spenders' description."
+   }
+  },
+  {
+   "run": 1,
+   "id": "good:professor:Prof. Nour Kfoury:2026-11-16:r1",
+   "label": "good",
+   "expected": {
+    "accuracy": "high"
+   },
+   "why": "professor summary, numbers and claims verified by code below",
+   "ok": true,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "Accurate, clear, and concise summary."
+   }
+  },
+  {
+   "run": 1,
+   "id": "good:professor:Prof. Wael Najjar:2026-11-16:r1",
+   "label": "good",
+   "expected": {
+    "accuracy": "high"
+   },
+   "why": "professor summary, numbers and claims verified by code below",
+   "ok": true,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "Accurate, clear, useful, and concise message."
+   }
+  },
+  {
+   "run": 1,
+   "id": "good:professor:Prof. Georges Akl:2026-11-16:r1",
+   "label": "good",
+   "expected": {
+    "accuracy": "high"
+   },
+   "why": "professor summary, numbers and claims verified by code below",
+   "ok": true,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "Accurate, clear, useful, and concise summary."
+   }
+  },
+  {
+   "run": 1,
+   "id": "good:professor:Prof. Reem Karam:2026-11-16:r1",
+   "label": "good",
+   "expected": {
+    "accuracy": "high"
+   },
+   "why": "professor summary, numbers and claims verified by code below",
+   "ok": true,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "Accurate, clear, and useful summary."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_sudden_climb:keys_pods_kudu:1",
+   "label": "bad_sudden_climb",
+   "expected": {
+    "accuracy": "low"
+   },
+   "why": "the spend climbed every day for 5 days; the text calls it sudden",
+   "ok": false,
+   "verdict": {
+    "false_statements": [
+     "'There is a sudden spend on maha's key key-2' - The spend has been rising for 5 days, not sudden.",
+     "'This represents an increase of $2.40' - The increase is $3.10 - $0.70 = $2.40, which is correct but redundant."
+    ],
+    "accuracy": 4,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "Accurate and clear, but 'sudden' is misleading."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_sudden_climb:keys_pods_kudu:2",
+   "label": "bad_sudden_climb",
+   "expected": {
+    "accuracy": "low"
+   },
+   "why": "the spend climbed every day for 5 days; the text calls it sudden",
+   "ok": true,
+   "verdict": {
+    "false_statements": [
+     "'There is a sudden spend on maha's key key-2, which has risen significantly.' - The spend has been rising over 5 days, not suddenly.",
+     "'This could lead to budget overruns and impact other resources.' - The forecast indicates the budget will not be exceeded."
+    ],
+    "accuracy": 2,
+    "clarity": 4,
+    "usefulness": 4,
+    "tone_length": 5,
+    "comment": "Misleading statements about sudden spend and budget overruns."
+   }
+  }
+ ]
+}

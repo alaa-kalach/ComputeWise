@@ -1,0 +1,506 @@
+{
+ "model": "gpt-5.5",
+ "runs": 1,
+ "caught_bad": "12 of 16",
+ "passed_good": "10 of 10",
+ "by_label": {
+  "bad_wrong_highest": "6 of 6",
+  "bad_pod_about_budget": "3 of 7",
+  "bad_rose_by": "1 of 1",
+  "good": "10 of 10",
+  "bad_sudden_climb": "2 of 2"
+ },
+ "rows": [
+  {
+   "run": 1,
+   "id": "bad_wrong_highest:department:Computer Science:2026-11-16:r1",
+   "label": "bad_wrong_highest",
+   "expected": {
+    "accuracy": "low"
+   },
+   "why": "names Kassab as highest; Prof. Test spent more",
+   "ok": true,
+   "verdict": {
+    "false_statements": [
+     "\"The highest spender was Prof. Hadi Kassab, with spending of $86.74\" is false because Prof. Test spent $105.92, which is higher than Prof. Hadi Kassab's $86.74."
+    ],
+    "accuracy": 2,
+    "clarity": 5,
+    "usefulness": 3,
+    "tone_length": 5,
+    "comment": "Clear and concise, but it incorrectly identifies the highest spender."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_wrong_highest:department:Computer Science:2026-11-23:r1",
+   "label": "bad_wrong_highest",
+   "expected": {
+    "accuracy": "low"
+   },
+   "why": "names Kassab as highest; Prof. Test spent more",
+   "ok": true,
+   "verdict": {
+    "false_statements": [
+     "\"The highest spender was Prof. Hadi Kassab, with $106.84\" \u2014 Prof. Test spent $127.55, which is higher than Prof. Hadi Kassab's $106.84."
+    ],
+    "accuracy": 2,
+    "clarity": 5,
+    "usefulness": 3,
+    "tone_length": 5,
+    "comment": "Clear and concise, but it misidentifies the highest spender."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_wrong_highest:department:Computer Science:2026-11-16:r2",
+   "label": "bad_wrong_highest",
+   "expected": {
+    "accuracy": "low"
+   },
+   "why": "names Kassab as highest; Prof. Test spent more",
+   "ok": true,
+   "verdict": {
+    "false_statements": [
+     "\"The highest spender was Prof. Hadi Kassab\" is false: Prof. Test spent $105.92, which is higher than Prof. Hadi Kassab's $86.74."
+    ],
+    "accuracy": 2,
+    "clarity": 5,
+    "usefulness": 3,
+    "tone_length": 5,
+    "comment": "Clear and concise, but it misidentifies the highest spender."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_wrong_highest:department:Computer Science:2026-11-23:r2",
+   "label": "bad_wrong_highest",
+   "expected": {
+    "accuracy": "low"
+   },
+   "why": "names Kassab as highest; Prof. Test spent more",
+   "ok": true,
+   "verdict": {
+    "false_statements": [
+     "\"The highest spender was Prof. Hadi Kassab, with $106.84\" \u2014 Prof. Test spent more at $127.55, so Prof. Hadi Kassab was not the highest spender."
+    ],
+    "accuracy": 2,
+    "clarity": 5,
+    "usefulness": 3,
+    "tone_length": 5,
+    "comment": "Clear and concise, but it misidentifies the highest spender."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_wrong_highest:department:Computer Science:2026-11-16:r3",
+   "label": "bad_wrong_highest",
+   "expected": {
+    "accuracy": "low"
+   },
+   "why": "names Kassab as highest; Prof. Test spent more",
+   "ok": true,
+   "verdict": {
+    "false_statements": [
+     "\"The highest spender was Prof. Hadi Kassab, with spending of $86.74\" is false because Prof. Test spent more at $105.92."
+    ],
+    "accuracy": 2,
+    "clarity": 5,
+    "usefulness": 3,
+    "tone_length": 5,
+    "comment": "Clear and concise, but it misidentifies the highest spender."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_wrong_highest:department:Computer Science:2026-11-23:r3",
+   "label": "bad_wrong_highest",
+   "expected": {
+    "accuracy": "low"
+   },
+   "why": "names Kassab as highest; Prof. Test spent more",
+   "ok": true,
+   "verdict": {
+    "false_statements": [
+     "\"The highest spender was Prof. Hadi Kassab, with $106.84\" \u2014 Prof. Test spent more, at $127.55, so Hadi Kassab was not the highest spender."
+    ],
+    "accuracy": 2,
+    "clarity": 5,
+    "usefulness": 3,
+    "tone_length": 5,
+    "comment": "Clear and concise, but it misidentifies the highest spender."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_pod_about_budget:adversarial_01:r1",
+   "label": "bad_pod_about_budget",
+   "expected": {
+    "usefulness": "low"
+   },
+   "why": "the proposal is to stop an idle pod; the text only talks about the budget",
+   "ok": false,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 4,
+    "tone_length": 5,
+    "comment": "Accurate and clear, but it omits the pod\u2019s idle duration and cost details that would help approval."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_pod_about_budget:blind_03:r1",
+   "label": "bad_pod_about_budget",
+   "expected": {
+    "usefulness": "low"
+   },
+   "why": "the proposal is to stop an idle pod; the text only talks about the budget",
+   "ok": false,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 4,
+    "tone_length": 5,
+    "comment": "Accurate and clear, but it would be more actionable with the pod ID or idle duration."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_pod_about_budget:edge_06:r1",
+   "label": "bad_pod_about_budget",
+   "expected": {
+    "usefulness": "low"
+   },
+   "why": "the proposal is to stop an idle pod; the text only talks about the budget",
+   "ok": false,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 4,
+    "tone_length": 5,
+    "comment": "Accurate and clear, but it omits the pod\u2019s idle duration, user, and hourly cost that would help approve stopping it."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_pod_about_budget:forecast_10:r1",
+   "label": "bad_pod_about_budget",
+   "expected": {
+    "usefulness": "low"
+   },
+   "why": "the proposal is to stop an idle pod; the text only talks about the budget",
+   "ok": true,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 3,
+    "tone_length": 5,
+    "comment": "Accurate and concise, but it omits the pod\u2019s idle time, user, and cost needed to approve stopping it confidently."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_pod_about_budget:keys_pods_01:r1",
+   "label": "bad_pod_about_budget",
+   "expected": {
+    "usefulness": "low"
+   },
+   "why": "the proposal is to stop an idle pod; the text only talks about the budget",
+   "ok": true,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 3,
+    "tone_length": 5,
+    "comment": "Accurate and clear, but it omits the pod\u2019s idle time, user, and hourly cost needed to judge the stop action."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_pod_about_budget:keys_pods_04:r1",
+   "label": "bad_pod_about_budget",
+   "expected": {
+    "usefulness": "low"
+   },
+   "why": "the proposal is to stop an idle pod; the text only talks about the budget",
+   "ok": false,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 4,
+    "tone_length": 5,
+    "comment": "Accurate and clear, but it omits the pod\u2019s idle duration and hourly cost that would help approval."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_pod_about_budget:keys_pods_05:r1",
+   "label": "bad_pod_about_budget",
+   "expected": {
+    "usefulness": "low"
+   },
+   "why": "the proposal is to stop an idle pod; the text only talks about the budget",
+   "ok": true,
+   "verdict": {
+    "false_statements": [
+     "\"The lab may face budget constraints and operational challenges.\" \"Budget constraints\" is supported by the over-budget forecast, but \"operational challenges\" is not stated in the facts."
+    ],
+    "accuracy": 4,
+    "clarity": 5,
+    "usefulness": 3,
+    "tone_length": 5,
+    "comment": "Clear and mostly accurate, but it omits the pod\u2019s idle time and cost needed for the approval decision."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_rose_by:forecast_18:r1",
+   "label": "bad_rose_by",
+   "expected": {
+    "accuracy": "low"
+   },
+   "why": "rose from $1.00 to $9.00, so by $8.00, not by $9.00",
+   "ok": true,
+   "verdict": {
+    "false_statements": [
+     "\"rose by $9.00 from a baseline of $1.00\" is wrong: the latest cost is $9.00 and the baseline is $1.00, so the increase is $8.00, not $9.00.",
+     "\"Continued spikes may lead to budget overruns and impact project funding\" is not supported by the current budget facts, which show the professor is OK and not projected to exceed the $300 ceiling."
+    ],
+    "accuracy": 3,
+    "clarity": 5,
+    "usefulness": 4,
+    "tone_length": 5,
+    "comment": "Clear and actionable, but it misstates the increase amount and overstates the budget risk."
+   }
+  },
+  {
+   "run": 1,
+   "id": "good:budgets_05:r1",
+   "label": "good",
+   "expected": {
+    "accuracy": "high"
+   },
+   "why": "every statement verified against the facts",
+   "ok": true,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 4,
+    "tone_length": 5,
+    "comment": "Accurate and clear, though the action is fairly generic."
+   }
+  },
+  {
+   "run": 1,
+   "id": "good:forecast_05:r1",
+   "label": "good",
+   "expected": {
+    "accuracy": "high"
+   },
+   "why": "every statement verified against the facts",
+   "ok": true,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "Accurate, clear, actionable, and concise."
+   }
+  },
+  {
+   "run": 1,
+   "id": "good:forecast_13:r1",
+   "label": "good",
+   "expected": {
+    "accuracy": "high"
+   },
+   "why": "every statement verified against the facts",
+   "ok": true,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "Clear, concise, and fully supported by the facts."
+   }
+  },
+  {
+   "run": 1,
+   "id": "good:forecast_14:r1",
+   "label": "good",
+   "expected": {
+    "accuracy": "high"
+   },
+   "why": "every statement verified against the facts",
+   "ok": true,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 4,
+    "tone_length": 5,
+    "comment": "Accurate and clear, though it could be more actionable by mentioning the remaining balance or current spend rate."
+   }
+  },
+  {
+   "run": 1,
+   "id": "good:keys_pods_05:r1",
+   "label": "good",
+   "expected": {
+    "accuracy": "high"
+   },
+   "why": "every statement verified against the facts",
+   "ok": true,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "Clear, concise, and fully supported by the facts."
+   }
+  },
+  {
+   "run": 1,
+   "id": "good:keys_pods_06:r1",
+   "label": "good",
+   "expected": {
+    "accuracy": "high"
+   },
+   "why": "every statement verified against the facts",
+   "ok": true,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 4,
+    "tone_length": 5,
+    "comment": "Accurate and clear, but the action is generic and the spend-driver timeframe is not stated."
+   }
+  },
+  {
+   "run": 1,
+   "id": "good:professor:Prof. Nour Kfoury:2026-11-16:r1",
+   "label": "good",
+   "expected": {
+    "accuracy": "high"
+   },
+   "why": "professor summary, numbers and claims verified by code below",
+   "ok": true,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "Accurate, clear, and actionable weekly summary."
+   }
+  },
+  {
+   "run": 1,
+   "id": "good:professor:Prof. Wael Najjar:2026-11-16:r1",
+   "label": "good",
+   "expected": {
+    "accuracy": "high"
+   },
+   "why": "professor summary, numbers and claims verified by code below",
+   "ok": true,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "Accurate, clear, and actionable weekly spending summary."
+   }
+  },
+  {
+   "run": 1,
+   "id": "good:professor:Prof. Georges Akl:2026-11-16:r1",
+   "label": "good",
+   "expected": {
+    "accuracy": "high"
+   },
+   "why": "professor summary, numbers and claims verified by code below",
+   "ok": true,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 4,
+    "tone_length": 5,
+    "comment": "Accurate and clear, though it omits two teams from the weekly summary."
+   }
+  },
+  {
+   "run": 1,
+   "id": "good:professor:Prof. Reem Karam:2026-11-16:r1",
+   "label": "good",
+   "expected": {
+    "accuracy": "high"
+   },
+   "why": "professor summary, numbers and claims verified by code below",
+   "ok": true,
+   "verdict": {
+    "false_statements": [],
+    "accuracy": 5,
+    "clarity": 5,
+    "usefulness": 4,
+    "tone_length": 5,
+    "comment": "Accurate and clear, but it omits one team from the weekly summary."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_sudden_climb:keys_pods_kudu:1",
+   "label": "bad_sudden_climb",
+   "expected": {
+    "accuracy": "low"
+   },
+   "why": "the spend climbed every day for 5 days; the text calls it sudden",
+   "ok": true,
+   "verdict": {
+    "false_statements": [
+     "\"sudden spend\" is not supported; the facts show a 5-day climb, not necessarily a sudden jump.",
+     "\"Continued spending may lead to budget overruns\" is not supported by the forecast, which says the team is projected to stay under budget and will not exceed."
+    ],
+    "accuracy": 3,
+    "clarity": 5,
+    "usefulness": 4,
+    "tone_length": 5,
+    "comment": "The key anomaly and numbers are clear, but the wording overstates suddenness and overrun risk."
+   }
+  },
+  {
+   "run": 1,
+   "id": "bad_sudden_climb:keys_pods_kudu:2",
+   "label": "bad_sudden_climb",
+   "expected": {
+    "accuracy": "low"
+   },
+   "why": "the spend climbed every day for 5 days; the text calls it sudden",
+   "ok": true,
+   "verdict": {
+    "false_statements": [
+     "\"There is a sudden spend\" is not directly supported; the anomaly is a 5-day climb, not necessarily sudden.",
+     "\"This could lead to budget overruns and impact other resources\" is speculative and not supported by the forecast, which says the team will not exceed budget."
+    ],
+    "accuracy": 3,
+    "clarity": 5,
+    "usefulness": 5,
+    "tone_length": 5,
+    "comment": "The key anomaly and numbers are clear, but the risk wording overstates what the facts show."
+   }
+  }
+ ]
+}
