@@ -105,6 +105,42 @@ paths:
           content: {application/json: {schema: {$ref: "#/components/schemas/EmailSettings"}}}
         "403": {$ref: "#/components/responses/NotAllowed"}
 
+  /email/unsubscribe:
+    post:
+      tags: [auth]
+      summary: Stop one weekly email from the link in it (task 10); no login
+      description: |
+        The weekly emails carry `<APP_URL>/unsubscribe?u=<user id>&k=<kind>&s=<signature>`. That
+        page sends the three values here when the reader presses its button (opening the link
+        alone changes nothing: mail scanners open links). The signature is checked on the server,
+        so a link can't be edited to unsubscribe someone else. Clicking twice is fine. Audited as
+        email_settings.update, from "email_link".
+      x-owner: person3
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [u, k, s]
+              properties:
+                u: {type: string, format: uuid}
+                k: {type: string, enum: [weekly_professor, weekly_department]}
+                s: {type: string}
+      responses:
+        "200":
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [kind, name]
+                properties:
+                  kind: {type: string}
+                  name: {type: string, description: "Whose email it was"}
+        "400": {description: The link is not valid}
+
   /groups:
     get:
       tags: [groups]

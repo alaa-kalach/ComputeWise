@@ -29,6 +29,7 @@ from sqlalchemy import func
 from sqlmodel import Session, select
 
 from app.core.config import get_settings
+from app.email.unsubscribe import unsubscribe_link
 from app.insight import models as m
 from app.insight.summary_store import report_for, weekly_summary_for
 from app.insight.wiring import escalation_service
@@ -81,6 +82,18 @@ def _issue(reason: str) -> str:
 def _week_bounds(week_start: date) -> tuple[datetime, datetime]:
     start = datetime.combine(week_start, time.min, tzinfo=timezone.utc)
     return start, start + timedelta(days=7)
+
+
+def _footer(user_id: uuid.UUID, kind: str) -> tuple[str, str]:
+    """The last lines of an email, text and HTML: how often it comes, and how to stop it."""
+    link = unsubscribe_link(user_id, kind)
+    text = "You get this email every Monday from ComputeWise."
+    html_ = '<p style="font-size:12px;color:#6a5f65">You get this email every Monday from ComputeWise.'
+    if link:
+        text += f"\nDon't want it anymore? Unsubscribe: {link}"
+        html_ += (f' Don\'t want it anymore? <a href="{html.escape(link)}" style="color:#6a5f65">Unsubscribe</a>. '
+                  "You can turn it back on from your dashboard.")
+    return text, html_ + "</p></div>"
 
 
 def professor_weekly(session: Session, professor_id: uuid.UUID, week_start: date, *, llm: Any = None,
@@ -140,7 +153,8 @@ def professor_weekly(session: Session, professor_id: uuid.UUID, week_start: date
     lines.append("")
     if app_url:
         lines.append(f"Open your dashboard: {app_url}")
-    lines.append("You get this email every Monday from ComputeWise.")
+    foot_text, foot_html = _footer(user.id, "weekly_professor")
+    lines.append(foot_text)
     text = "\n".join(lines)
 
     # ---------------------------------------------------------------- HTML
@@ -172,7 +186,7 @@ def professor_weekly(session: Session, professor_id: uuid.UUID, week_start: date
         parts.append("<p>Nothing is waiting for your decision.</p>")
     if app_url:
         parts.append(f'<p><a href="{e(app_url)}" style="color:#840132;font-weight:bold">Open your dashboard</a></p>')
-    parts.append('<p style="font-size:12px;color:#6a5f65">You get this email every Monday from ComputeWise.</p></div>')
+    parts.append(foot_html)
 
     return WeeklyEmail(to=user.email, user_id=user.id, subject=f"ComputeWise: your teams' week, {label}",
                        text=text, html="".join(parts))
@@ -267,7 +281,6 @@ def department_weekly(session: Session, department_id: uuid.UUID, week_start: da
     body.append("")
     if app_url:
         body.append(f"Open the department dashboard: {app_url}")
-    body.append("You get this email every Monday from ComputeWise.")
 
     # ---------------------------------------------------------------- HTML (after the greeting)
     e = html.escape
@@ -294,15 +307,14 @@ def department_weekly(session: Session, department_id: uuid.UUID, week_start: da
         parts.append("<p>Nothing is waiting for the department's decision.</p>")
     if app_url:
         parts.append(f'<p><a href="{e(app_url)}" style="color:#840132;font-weight:bold">Open the department dashboard</a></p>')
-    parts.append('<p style="font-size:12px;color:#6a5f65">You get this email every Monday from ComputeWise.</p></div>')
-
     subject = f"ComputeWise: {dept.name}'s week, {label}"
-    return [
-        WeeklyEmail(
+    emails = []
+    for a in admins:
+        foot_text, foot_html = _footer(a.id, "weekly_department")
+        emails.append(WeeklyEmail(
             to=a.email, user_id=a.id, subject=subject,
-            text="\n".join([f"Hello {a.name},", "", *body]),
+            text="\n".join([f"Hello {a.name},", "", *body, foot_text]),
             html=('<div style="font-family:Arial,sans-serif;font-size:14px;color:#1f1a1d;max-width:640px">'
-                  f"<p>Hello {e(a.name)},</p>" + "".join(parts)),
-        )
-        for a in admins
-    ]
+                  f"<p>Hello {e(a.name)},</p>" + "".join(parts) + foot_html),
+        ))
+    return emails

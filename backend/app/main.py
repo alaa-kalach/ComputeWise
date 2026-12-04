@@ -16,6 +16,7 @@ from app.core.config import get_settings
 from app.core.scoping import ScopeDep
 from app.email import api as email_api
 from app.email import settings as email_settings
+from app.email import unsubscribe as email_unsubscribe
 from app.insight import api as insight_api
 from app.jobs import agent as agent_job
 from app.models import Group, GroupMember, MemberStatus
@@ -94,3 +95,4 @@ app.include_router(insight_api.router)
 app.include_router(analyst_api.router)
 app.include_router(email_api.router)
 app.include_router(email_settings.router)
+app.include_router(email_unsubscribe.router)
