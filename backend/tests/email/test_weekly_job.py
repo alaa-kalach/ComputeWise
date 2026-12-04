@@ -92,12 +92,13 @@ def test_dry_run_sends_and_logs_nothing(client, session, outbox):
 
 
 def test_nothing_to_report_sends_nothing(client, session, outbox):
-    out = post(client, week_start="2026-11-30").json()
+    out = post(client, week_start="2026-10-19").json()  # over, and no spend that week or the one before
     assert out["status"] == "nothing_to_report" and outbox["sent"] == [] and logged(session) == []
 
 
 def test_bad_requests(client, session, outbox):
     assert post(client, week_start="2026-11-10").status_code == 422  # not a Monday
+    assert post(client, week_start="2026-11-16").status_code == 422  # the clock's own week: not over yet
     assert client.post("/jobs/weekly-email", headers={"X-Job-Secret": SECRET},
                        json={"professor_id": str(seed_id("dept"))}).status_code == 404
     prof = session.get(Professor, seed_id("prof_a"))

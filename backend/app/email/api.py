@@ -3,7 +3,7 @@ Mondays, one request per professor (a serverless function has a time limit), lik
 Needs the X-Job-Secret header, like every job endpoint.
 
     POST /jobs/weekly-email  {"professor_id": "<uuid>"}                      last full week
-    POST /jobs/weekly-email  {"professor_id": "<uuid>", "week_start": "2026-11-23"}
+    POST /jobs/weekly-email  {"professor_id": "<uuid>", "week_start": "2026-11-23"}  a Monday, week over
     POST /jobs/weekly-email  {"professor_id": "<uuid>", "dry_run": true}    build it, send nothing
 
 Answers with what happened:
@@ -70,6 +70,9 @@ def weekly_email(body: WeeklyEmailIn, session: Annotated[Session, Depends(get_se
     week_start = body.week_start or last_full_week()
     if week_start.weekday() != 0:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "week_start must be a Monday")
+    if week_start > last_full_week():
+        # A week still going would be summarized from part of its numbers, and that summary is kept.
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "That week isn't over yet")
     prof = session.get(Professor, body.professor_id)
     if prof is None or prof.removed_at is not None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No current professor with that id")

@@ -1099,7 +1099,7 @@ paths:
                   text: {type: [string, "null"], description: dry_run only}
         "401": {description: "Missing or wrong job secret", content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}}
         "404": {description: No current professor with that id}
-        "422": {description: week_start is not a Monday}
+        "422": {description: "week_start is not a Monday, or that week isn't over yet"}
 
 components:
   securitySchemes:
