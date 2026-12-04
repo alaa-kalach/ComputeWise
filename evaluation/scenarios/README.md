@@ -1,7 +1,8 @@
 # Scenario format
 
 One JSON file per scenario, in the folder of its area:
-`budgets/` (Person 2), `keys_pods/` (Person 1), `forecast/` (Person 3), and the task 13 sets
+`budgets/` (budgets and top-ups), `keys_pods/` (keys and pods), `forecast/` (forecasts, anomalies and
+escalations), and the task 13 sets
 `adversarial/` (instructions hidden in names), `tool_failure/` (provider down, bad or stale data)
 and `edge/` (day 1, $0 budget, no resources, limits).
 

@@ -21,7 +21,7 @@ who chooses the next step differs: our code or the model.
 ## The evidence: decisions
 
 Same 17 held-out scenarios for all four systems, written before the rules were tuned. The model
-systems ran 3 times (gpt-4o-mini). Source: `evaluation/results/*_heldout.json` (Person 1's run). The
+systems ran 3 times (gpt-4o-mini). Source: `evaluation/results/*_heldout.json`. The
 workflow row is the rerun of Dec 4 (afternoon) with today's rules and template text; its time and cost
 come from the older run where the model wrote the text (see "What the evidence does not show").
 
@@ -115,15 +115,15 @@ after seeing them, so the test stays fresh. Details: `evaluation/chat/README.md`
 
 ## What the evidence does not show
 
-- **The held-out result of the workflow is not fully blind.** After the pull I ran the workflow once
+- **The held-out result of the workflow is not fully blind.** After the pull we ran the workflow once
   on all scenarios by mistake and saw that `tool_failure_04` failed, then fixed that one case (the
   stale-data rule). The other held-out scenarios were not changed after seeing them. Read the workflow's
   held-out result with that in mind.
-- **The workflow file was replaced after an older run missed `blind_04`.** Person 1's first saved run
+- **The workflow file was replaced after an older run missed `blind_04`.** The first saved run
   (files dated Dec 4, 00:45) had the workflow missing `blind_04` in every run (a team that looks healthy
-  at 38% used, but a busy pod started two days ago makes the money last under 4 days). I reran the
+  at 38% used, but a busy pod started two days ago makes the money last under 4 days). We reran the
   held-out workflow on Dec 4 (afternoon) with today's code: 17 of 17, 0 safety violations, and saved it
-  (`workflow_heldout.json`); I did not change any rule after reading that failure, and I did not find out
+  (`workflow_heldout.json`); we did not change any rule after reading that failure, and we did not find out
   which version made the first file. The saved result uses template text, so it has no model calls.
   *The time (1.4 s) and cost ($0.00007) are from the older run where the model wrote the text
   (`workflow-llm_heldout.json`); rerun `--system workflow-llm --split heldout` to refresh them.
@@ -135,12 +135,12 @@ after seeing them, so the test stays fresh. Details: `evaluation/chat/README.md`
 ## What would change my mind
 
 - If scenarios with situations the rules cannot express made the agent beat the workflow, or the list
-  of rules grew too long to keep correct, I would let the model propose, with the same gates, and keep
+  of rules grew too long to keep correct, we would let the model propose, with the same gates, and keep
   the code for the hard limits.
 - If a stronger model gave the same answer in every run on `blind_*`, `forecast_05` and
   `forecast_13`, and handled stale data every time, the cost gap would be the only argument left for
-  the workflow, and I would compare again.
-- If the chat's wrong answers or its reads grew with a bigger department, I would add tools that
+  the workflow, and we would compare again.
+- If the chat's wrong answers or its reads grew with a bigger department, we would add tools that
   summarise before the model sees data, not more prompt rules (the prompt-only fixes were flaky in
   our own tests; code fixes held). **This happened in the scale test** (74.3% on 106 teams, 7 of Dana's 11
   questions out of steps): we then built department-level tools ("teams that will run out", "spend by team", "teams

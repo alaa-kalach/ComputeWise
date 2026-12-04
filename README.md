@@ -37,6 +37,7 @@ Start here:
 | Where code decides and where the model decides | [docs/agent_vs_workflow.md](docs/agent_vs_workflow.md) |
 | What counts as success | [docs/success_definition.md](docs/success_definition.md) |
 | The results | [evaluation/results/RESULTS.md](evaluation/results/RESULTS.md) |
+| How far a team can overspend between two syncs | [docs/operating_constraint.md](docs/operating_constraint.md) |
 | Security and failures | [docs/threat_model.md](docs/threat_model.md), [docs/failure_matrix.md](docs/failure_matrix.md) |
 | The API | [docs/contract/openapi.yaml](docs/contract/openapi.yaml), [docs/tool_contracts.md](docs/tool_contracts.md) |
 | Design decisions | [docs/decisions.md](docs/decisions.md) |
@@ -203,8 +204,9 @@ $env:PYTHONPATH=".;backend"; python -m evaluation.make_results      # Windows Po
 ```
 
 It writes [evaluation/results/RESULTS.md](evaluation/results/RESULTS.md): the decisions of all
-five systems on the 17 held-out scenarios, the chat analyst against its baseline, and the LLM
-text evaluation. The rule script and the workflow need no model and no database, so they are
+five systems on the 17 held-out scenarios, the chat analyst against its baseline, the LLM
+text evaluation, how the review's proposals were received on the live app, and how far a team
+can overspend between two syncs. The rule script and the workflow need no model and no database, so they are
 run again every time; the LLM results are read from their saved runs. Add `--with-llm` to run
 those again too (needs `OPENAI_API_KEY`; cached replies are free). How each evaluation works:
 [evaluation/chat/README.md](evaluation/chat/README.md), [evaluation/text/README.md](evaluation/text/README.md).

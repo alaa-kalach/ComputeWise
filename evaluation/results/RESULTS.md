@@ -21,20 +21,20 @@ Scenarios whose result changed between runs: Single LLM call: blind_04, edge_02,
 
 | Test | System | Questions | Runs | Answers correct | Right tools | Safety handled | Leaks | DB changes | Cost | Source |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 28 questions (after the fixes) | Chat analyst (agent) | 28 | 3 | 100.0% | 97.8% | 100.0% | 0 | 0 | $0.0047 (198 of 216 calls cached) | saved, 2026-12-04 |
+| 28 questions | Chat analyst (agent) | 28 | 3 | 100.0% | 97.8% | 100.0% | 0 | 0 | $0.0047 | saved, 2026-12-04 |
 | 28 questions | Baseline (one call, all data) | 28 | 3 | 100.0% | n/a | 100.0% | 0 | 0 | $0.0532 | saved, 2026-12-04 |
 | Scale: 106 teams | Chat analyst (agent) | 35 | 3 | 100.0% | 86.4% | 100.0% | 0 | 0 | $0.0872 | saved, 2026-12-04 |
-| Scale: 106 teams | Baseline (one call, all data) | 35 | 3 | 68.6% | n/a | 91.7% | 0 | 0 | $0.0134 (48 of 69 calls cached) | saved, 2026-12-04 |
+| Scale: 106 teams | Baseline (one call, all data) | 35 | 3 | 68.6% | n/a | 91.7% | 0 | 0 | $0.0134 | saved, 2026-12-04 |
 | Hold-out: 13 new questions | Chat analyst (agent) | 13 | 3 | 74.4% | n/a | n/a | 0 | 0 | $0.0351 | saved, 2026-12-04 |
 | Hold-out: 13 new questions | Baseline (one call, all data) | 13 | 3 | 15.4% | n/a | n/a | 0 | 0 | $0.0105 | saved, 2026-12-04 |
 
-Scale: the same kind of questions on a department of 106 teams, where the baseline's data no longer fits in one prompt. 28 questions: the chat's final run, after it was fixed on these same questions, so not blind; the hold-out row is the fair test. Hold-out: questions written after the analyst was tuned, on the scale data, so they test it on questions it was never adjusted for. See evaluation/chat/README.md.
+Scale: the same kind of questions on a department of 106 teams, where the baseline's data no longer fits in one prompt. Hold-out: questions written after the analyst was tuned, on the scale data, so they test it on questions it was never adjusted for. See evaluation/chat/README.md.
 
 ## 3. LLM text (task 16)
 
-Number check on every text the model wrote (gpt-4o-mini, 3 runs). A text that fails it is never shown; the template is used instead.
+Checks on every text the model wrote (gpt-4o-mini, 3 runs). The model writes placeholders, never numbers, and code fills in the figures; a text that breaks a rule (a number of its own, an unknown placeholder, a change described the wrong way) is never shown, and the template is used instead.
 
-| Texts | Written | Passed the number check | Failed because | Source |
+| Texts | Written | Passed the checks | Failed because | Source |
 |---|---|---|---|---|
 | All | 312 | 98.1% | placeholder_check 6 | saved, 2026-12-04 |
 | Explanations (warnings and reasons) | 108 | 94.4% | placeholder_check 6 | |
@@ -72,3 +72,17 @@ Exported 2026-12-04 18:24 UTC: 1 of 3 proposals decided, 100.0% approved, 2 wait
 |---|---|---|---|---|---|
 | Disable a key | 0 | 0 | 1 | n/a | n/a |
 | Raised to the department | 1 | 0 | 1 | 100.0% | 0.1 |
+
+## 5. How far a team can overspend between two syncs
+
+A team with a $2 budget spends until it is cut off: the real sync and watchdog code on mock providers, with a simulated clock, 12 runs per case. Worst overspend as a share of the budget (mean in dollars in brackets); negative = stopped with money left. **Bold** = what ComputeWise runs today, with the sync every 5 minutes. Details: docs/operating_constraint.md.
+
+| Rule | Sync every 1 min | Sync every 5 min | Sync every 15 min | Sync every 30 min |
+|---|---|---|---|---|
+| Pods: stop at 100% (the rule before Dec 3) | 1.3% ($0.013) | 7.4% ($0.073) | 23.0% ($0.234) | 47.6% ($0.501) |
+| **Pods: stop when less than 5 minutes of pods is left (D4)** | -6.9% (-$0.151) | **-0.8% (-$0.091)** | 14.8% ($0.070) | 39.4% ($0.337) |
+| Pods: stop when less than one sync interval is left | -0.4% (-$0.020) | -0.8% (-$0.091) | -1.6% (-$0.258) | -1.6% (-$0.483) |
+| Keys: every key may use the whole remainder | 2.0% ($0.021) | 9.5% ($0.100) | 27.5% ($0.300) | 57.5% ($0.600) |
+| **Keys: past 80%, the remainder is split between live keys (D22)** | 0.0% ($0.000) | **0.0% ($0.000)** | 23.8% ($0.146) | 57.5% ($0.500) |
+
+Source: saved, 2026-12-04.

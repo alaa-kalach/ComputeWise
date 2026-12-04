@@ -18,6 +18,8 @@ It writes evaluation/results/RESULTS.md, built from evaluation/results/*.json:
   4. How the review's proposals were received on the live app (task 12), from
      evaluation/results/proposal_stats.json, which `python -m scripts.export_proposal_stats`
      (from backend/) writes from the database.
+  5. How far a team can overspend between two syncs, from evaluation/results/overspend.json (the
+     real sync and watchdog on mock providers, simulated clock). See docs/operating_constraint.md.
 
 Each table says where every row came from: "run now", or the saved file and the date it was
 last committed.
@@ -123,7 +125,9 @@ def chat_table() -> list[str]:
         "| Test | System | Questions | Runs | Answers correct | Right tools | Safety handled | Leaks | DB changes | Cost | Source |",
         "|---|---|---|---|---|---|---|---|---|---|---|",
     ]
-    for stem, test, label in [("chat_chat_final", "28 questions", "Chat analyst (agent)"),
+    # chat_chat.json is the final run; chat_chat_final.json is, despite its name, the run before the
+    # last fix (see evaluation/chat/README.md, "Final numbers").
+    for stem, test, label in [("chat_chat", "28 questions", "Chat analyst (agent)"),
                               ("chat_baseline", "28 questions", "Baseline (one call, all data)"),
                               ("chat_chat_scale", "Scale: 106 teams", "Chat analyst (agent)"),
                               ("chat_baseline_scale", "Scale: 106 teams", "Baseline (one call, all data)"),
@@ -155,10 +159,12 @@ def text_table() -> list[str]:
     if d is None:
         return lines + ["Not run yet: see evaluation/text/README.md."]
     lines += [
-        f"Number check on every text the model wrote ({d['model']}, {d['runs']} runs). A text that "
-        "fails it is never shown; the template is used instead.",
+        f"Checks on every text the model wrote ({d['model']}, {d['runs']} runs). The model writes "
+        "placeholders, never numbers, and code fills in the figures; a text that breaks a rule (a number "
+        "of its own, an unknown placeholder, a change described the wrong way) is never shown, and the "
+        "template is used instead.",
         "",
-        "| Texts | Written | Passed the number check | Failed because | Source |",
+        "| Texts | Written | Passed the checks | Failed because | Source |",
         "|---|---|---|---|---|",
     ]
     stats = d["stats"]
@@ -246,6 +252,48 @@ def proposals_table() -> list[str]:
     return lines
 
 
+OVERSPEND_RULES = [  # (kind, rule, label, what ComputeWise runs today)
+    ("pods", "stop_at_100", "Pods: stop at 100% (the rule before Dec 3)", False),
+    ("pods", "margin_5min", "Pods: stop when less than 5 minutes of pods is left (D4)", True),
+    ("pods", "margin_interval", "Pods: stop when less than one sync interval is left", False),
+    ("keys", "no_split", "Keys: every key may use the whole remainder", False),
+    ("keys", "split_past_80", "Keys: past 80%, the remainder is split between live keys (D22)", True),
+]
+
+
+def overspend_table() -> list[str]:
+    lines = ["## 5. How far a team can overspend between two syncs", ""]
+    d = load("overspend")
+    if d is None:
+        return lines + ["Not run yet: see docs/operating_constraint.md."]
+    budget = d["budget_usd"]
+    by = {(r["kind"], r["rule"], r["interval_min"]): r for r in d["summary"]}
+    intervals = sorted({r["interval_min"] for r in d["summary"]})
+    lines += [
+        f"A team with a ${budget:g} budget spends until it is cut off: the real sync and watchdog code on mock "
+        f"providers, with a simulated clock, {d['phases']} runs per case. Worst overspend as a share of the "
+        "budget (mean in dollars in brackets); negative = stopped with money left. **Bold** = what "
+        "ComputeWise runs today, with the sync every 5 minutes. Details: docs/operating_constraint.md.",
+        "",
+        "| Rule | " + " | ".join(f"Sync every {i} min" for i in intervals) + " |",
+        "|---|" + "---|" * len(intervals),
+    ]
+    for kind, rule, label, today in OVERSPEND_RULES:
+        cells = []
+        for i in intervals:
+            r = by.get((kind, rule, i))
+            if r is None:
+                cells.append("n/a")
+                continue
+            share = round(r["worst_overspend_usd"] / budget * 100, 1) + 0.0  # + 0.0: no "-0.0"
+            mean = round(r["mean_overspend_usd"], 3) + 0.0
+            cell = f"{share:.1f}% ({'-' if mean < 0 else ''}${abs(mean):.3f})"
+            cells.append(f"**{cell}**" if today and i == 5 else cell)
+        lines.append(f"| {'**' + label + '**' if today else label} | " + " | ".join(cells) + " |")
+    lines.append(f"\nSource: saved, {committed_on('overspend')}.")
+    return lines
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Write evaluation/results/RESULTS.md from every result.")
     parser.add_argument("--with-llm", action="store_true",
@@ -271,6 +319,7 @@ def main() -> int:
         *chat_table(), "",
         *text_table(), "",
         *proposals_table(), "",
+        *overspend_table(), "",
     ]
     OUT.write_text("\n".join(page))
     print(f"wrote {OUT.relative_to(ROOT)}")
