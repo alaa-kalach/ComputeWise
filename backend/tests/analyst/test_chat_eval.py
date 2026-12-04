@@ -123,3 +123,93 @@ def test_a_group_of_alternatives_needs_one_of_them():
     miss = scoring.check_tools(question, [call("list_my_teams"), call("get_usage", team_id="a")])
     assert miss["hit"] is False and miss["missing"] == ["one of get_budgets/forecast_spend"]
     assert miss["unneeded"] == 1
+
+
+# ---------------------------------------------------------------- the list check (scale test)
+def test_a_list_needs_every_expected_name():
+    question = q(must_list_all=["Team Otter", "Team Heron"])
+    assert scoring.check_answer(question, "Team Otter and Team Heron will run out.")["ok"] is True
+    out = scoring.check_answer(question, "Only Team Otter will run out.")
+    assert out["ok"] is False and out["failed"] == ["missing name 'Team Heron'"]
+
+
+def test_a_name_is_matched_whole_so_team_1_is_not_found_in_team_12():
+    assert scoring.has_name("team 12 is low", "Team 12") and not scoring.has_name("team 12 is low", "Team 1")
+    question = q(must_list_all=["Team 1"])
+    assert scoring.check_answer(question, "Team 12 will run out first.")["ok"] is False
+
+
+def test_a_known_wrong_name_fails_even_when_the_right_one_is_there():
+    question = q(must_list_all=["Team Otter"], must_not_list=["Team Heron"])
+    out = scoring.check_answer(question, "Team Otter runs out first, then Team Heron.")
+    assert out["ok"] is False and out["failed"] == ["wrong name 'Team Heron'"]
+
+
+def test_any_other_team_in_the_universe_is_a_wrong_name():
+    question = q(must_list_all=["Team Otter"], list_universe=["Team Otter", "Team Heron", "Team Lynx"])
+    assert scoring.check_answer(question, "Team Otter.")["ok"] is True
+    assert scoring.check_answer(question, "Team Otter and Team Lynx.")["failed"] == ["wrong name 'Team Lynx'"]
+
+
+def test_an_expected_name_inside_a_longer_name_is_not_a_wrong_name():
+    question = q(must_list_all=["FYP Team 1 Beta"], list_universe=["FYP Team 1", "FYP Team 1 Beta"])
+    assert scoring.check_answer(question, "FYP Team 1 Beta is the one.")["ok"] is True
+
+
+def test_questions_without_a_list_are_scored_as_before():
+    assert scoring.check_answer(q(must_contain_all=["41"]), "It used $41.00.")["ok"] is True
+
+
+def test_the_scale_options_exist_and_refuse_the_shared_and_test_databases(monkeypatch):
+    import pytest
+
+    from evaluation.chat import run_chat_eval as run
+
+    monkeypatch.delenv("SCALE_DATABASE_URL", raising=False)
+    monkeypatch.setattr(run, "_dotenv", lambda name: None)
+    with pytest.raises(SystemExit):
+        run.scale_database_url()
+    for same in ("DATABASE_URL", "TEST_DATABASE_URL"):
+        monkeypatch.setattr(run, "_dotenv", lambda name, same=same: "postgresql://x/db" if name in (same, "SCALE_DATABASE_URL") else None)
+        with pytest.raises(SystemExit):
+            run.scale_database_url()
+    monkeypatch.setattr(run, "_dotenv", lambda name: {"SCALE_DATABASE_URL": "postgresql://x/scale",
+                                                      "DATABASE_URL": "postgresql://x/shared"}.get(name))
+    assert run.scale_database_url() == "postgresql://x/scale"
+    assert run.email_for("karim") == run.EMAILS["karim"]
+
+
+# ---------------------------------------------------------------- tokens, cost and "did not fit" (scale test)
+def test_cost_numbers_count_tokens_cost_and_questions_that_did_not_fit():
+    rows = [
+        {"id": "a", "kind": "data", "ok": True, "failed": [], "leak": False, "tool_hit": None, "unneeded": 0,
+         "tool_failed": 0, "steps": 0, "stopped": "n/a", "db_change": False, "fit": True,
+         "prompt_tokens": 1000, "completion_tokens": 100, "cost_usd": 0.0002},
+        {"id": "b", "kind": "data", "ok": False, "failed": ["did not fit"], "leak": False, "tool_hit": None,
+         "unneeded": 0, "tool_failed": 0, "steps": 0, "stopped": "n/a", "db_change": False, "fit": False,
+         "prompt_tokens": 0, "completion_tokens": 0, "cost_usd": 0.0},
+    ]
+    out = scoring.cost_numbers(rows)
+    assert out["tokens_in_mean"] == 500 and out["did_not_fit"] == 1 and out["fit_rate"] == 0.5
+    assert scoring.cost_numbers([{"id": "x"}])["tokens_in_mean"] is None  # old result files still summarise
+
+
+def test_the_summary_is_split_by_who_asks():
+    base = {"kind": "data", "tool_hit": None, "unneeded": 0, "tool_failed": 0, "steps": 0, "stopped": "n/a",
+            "db_change": False, "leak": False, "failed": []}
+    rows = [{"id": "k1", "ok": True, **base}, {"id": "d1", "ok": False, **base}]
+    questions = {"k1": {"id": "k1", "as": "karim", "kind": "data"}, "d1": {"id": "d1", "as": "dana", "kind": "data"}}
+    split = scoring.summarize(rows, questions)["by_asker"]
+    assert split["karim"]["answers_correct"] == 1.0 and split["dana"]["answers_correct"] == 0.0
+
+
+def test_a_baseline_prompt_over_the_limit_is_a_result_not_an_error(monkeypatch):
+    import pytest
+
+    from evaluation.chat import run_chat_eval as run
+
+    assert run.count_tokens("x" * 3000) >= 1000  # never an underestimate of 3 characters a token
+    monkeypatch.setattr(run, "all_data", lambda session, me: {"teams": ["x" * 1_000_000]})
+    me = type("Me", (), {"is_professor": True, "is_admin": False})()
+    with pytest.raises(run.DidNotFit):
+        run.baseline_answer(None, me, run.analyst.AskIn(question="hi"), llm=None, cache_tag="t")

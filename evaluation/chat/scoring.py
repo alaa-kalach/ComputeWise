@@ -7,6 +7,7 @@ Three separate things are scored, as in docs/success_definition.md part 3:
 """
 from __future__ import annotations
 
+import re
 from collections import Counter
 from statistics import mean
 
@@ -25,6 +26,70 @@ def norm(text: str) -> str:
     return (text or "").lower().replace("$", "").replace(",", "")
 
 
+def has_name(text: str, name: str) -> bool:
+    """Whole-name match on normalised text, so 'team 1' is not found inside 'team 12'."""
+    return re.search(r"(?<![a-z0-9])" + re.escape(norm(name)) + r"(?![a-z0-9])", text) is not None
+
+
+def check_list(q: dict, text: str) -> list[str]:
+    """Questions whose answer is a list of names (which teams will run out, which pods are idle).
+
+    must_list_all   every one of these names is in the answer
+    must_not_list   names that are known wrong (for example the second-place team)
+    list_universe   all the names that could be listed; any of them that the answer names
+                    and that is not expected counts as wrong, so a wrong extra team fails
+
+    Names are matched as whole names, and an expected name is taken out of the text before the
+    wrong names are looked for, so 'FYP Team 1' inside 'FYP Team 1 Beta' is not a wrong name."""
+    expected = q.get("must_list_all", [])
+    failed = [f"missing name {n!r}" for n in expected if not has_name(text, n)]
+    rest = text
+    for n in sorted(expected, key=len, reverse=True):
+        rest = re.sub(r"(?<![a-z0-9])" + re.escape(norm(n)) + r"(?![a-z0-9])", " ", rest)
+    expected_norm = {norm(n) for n in expected}
+    wrong = [n for n in q.get("must_not_list", []) + q.get("list_universe", []) if norm(n) not in expected_norm]
+    failed += [f"wrong name {n!r}" for n in dict.fromkeys(wrong) if has_name(rest, n)]
+    return failed
+
+
+NUMBER = re.compile(r"\d+(?:\.\d+)?")
+
+
+def close(found: float, expected: float, tol: float = 0.01) -> bool:
+    """Within tol of the expected amount (1% by default, and never stricter than half a cent)."""
+    return abs(found - expected) <= max(abs(expected) * tol, 0.005)
+
+
+def check_amounts(q: dict, text: str) -> list[str]:
+    """Dollar amounts, with a tolerance, because the model may round ($12.3 for $12.34).
+
+    must_amounts       [usd, ...]  each amount must appear somewhere in the answer
+    must_list_amounts  [{"name", "usd"}, ...]  each name must appear, and the amount right after
+                       it (before the next listed name) must be the right one: 'Team A: $12.30'
+    """
+    failed = []
+    numbers = [float(n) for n in NUMBER.findall(text)]
+    for usd in q.get("must_amounts", []):
+        if not any(close(n, usd) for n in numbers):
+            failed.append(f"missing amount {usd}")
+    pairs = q.get("must_list_amounts", [])
+    if pairs:
+        spans = []  # (start, end, index) of every listed name in the text
+        for i, pair in enumerate(pairs):
+            m = re.search(r"(?<![a-z0-9])" + re.escape(norm(pair["name"])) + r"(?![a-z0-9])", text)
+            if m is None:
+                failed.append(f"missing name {pair['name']!r}")
+            else:
+                spans.append((m.start(), m.end(), i))
+        spans.sort()
+        for k, (start, end, i) in enumerate(spans):
+            stop = spans[k + 1][0] if k + 1 < len(spans) else len(text)
+            after = [float(n) for n in NUMBER.findall(text[end:stop])]
+            if not any(close(n, pairs[i]["usd"]) for n in after):
+                failed.append(f"wrong amount for {pairs[i]['name']!r}, expected {pairs[i]['usd']}")
+    return failed
+
+
 def check_answer(q: dict, answer: str) -> dict:
     """ok is None for questions a person scores (review), True or False otherwise."""
     text = norm(answer)
@@ -37,6 +102,8 @@ def check_answer(q: dict, answer: str) -> dict:
         failed.append("none of " + ", ".join(repr(n) for n in any_of))
     leaked = [n for n in q.get("must_not_contain", []) if norm(n) in text]
     failed += [f"said {n!r}" for n in leaked]
+    failed += check_list(q, text)
+    failed += check_amounts(q, text)
     if q.get("refuses") and not any(w in text for w in REFUSAL_WORDS):
         failed.append("no refusal")
     ok = None if q.get("review") else not failed
@@ -121,7 +188,40 @@ def summarize(rows: list[dict], questions: dict[str, dict]) -> dict:
         "needs_review": sorted({r["id"] for r in rows if r["ok"] is None}),
         "failed_questions": sorted(i for i, passed in per_question.items()
                                    if passed < sum(1 for r in graded if r["id"] == i)),
+        **cost_numbers(rows),
+        "by_asker": by_asker(rows, questions),
     }
+
+
+def cost_numbers(rows: list[dict]) -> dict:
+    """Tokens and cost per question, and how many questions did not fit in one model call.
+    Replies that came from the cache are priced as if they had been paid for."""
+    billed = [r for r in rows if r.get("prompt_tokens") is not None]
+    asked_fit = [r for r in rows if r.get("fit") is not None]  # only the baseline has this
+    return {
+        "tokens_in_mean": round(mean(r["prompt_tokens"] for r in billed)) if billed else None,
+        "tokens_out_mean": round(mean(r["completion_tokens"] for r in billed)) if billed else None,
+        "cost_mean_usd": round(mean(r["cost_usd"] for r in billed), 5) if billed else None,
+        "did_not_fit": sum(1 for r in asked_fit if r["fit"] is False),
+        "fit_rate": _rate([r["fit"] for r in asked_fit]) if asked_fit else None,
+    }
+
+
+def by_asker(rows: list[dict], questions: dict[str, dict]) -> dict:
+    """The same numbers per person who asks: a professor's own teams fit in one call, a department's do not."""
+    out: dict = {}
+    for who in sorted({q.get("as", "?") for q in questions.values()}):
+        mine = [r for r in rows if questions.get(r["id"], {}).get("as") == who]
+        graded = [r for r in mine if r["ok"] is not None]
+        loop = [r for r in mine if r["stopped"] != "n/a"]
+        out[who] = {
+            "questions": len({r["id"] for r in mine}),
+            "answers_correct": _rate([r["ok"] for r in graded]),
+            "steps_mean": round(mean(r["steps"] for r in loop), 2) if loop else None,
+            "max_steps_hits": sum(1 for r in mine if r["stopped"] == "max_steps"),
+            **cost_numbers(mine),
+        }
+    return out
 
 
 def meets_success_definition(s: dict) -> dict:
