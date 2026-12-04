@@ -95,6 +95,11 @@ The new tools (`teams_at_risk`, `spend_by_team`, `spend_jumps`, `professor_budge
 code, with the same rules as the per-team tools, so the model reads one short list instead of 106 teams. This is not a
 blind result: we changed the chat after seeing these questions. Small seed: still 100%.
 
+**A fresh test (13 new questions, not used to build the fix):** the chat scored **74.4%** and the baseline **15.4%** (27 of 39 runs did
+not fit in one call). So the 100% above was partly tuning. The chat's misses were choosing no tool for a new question type, miscounting
+34 professors as 66, and leaving one RunPod account out of a total. 0 data leaks and 0 database changes in both. We did not fix these
+after seeing them, so the test stays fresh. Details: `evaluation/chat/README.md`.
+
 ## How the boundary is kept in the code
 
 - The model never decides anything in the workflow. `decide_team` and `decide_professor` are pure

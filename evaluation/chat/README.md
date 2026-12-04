@@ -212,3 +212,29 @@ What this does and does not show:
   (who runs out, who spent most, who jumped, who is near the ceiling, what to bill). A different kind of all-teams question
   may still run out of steps. A fresh set of questions is the honest next test.
 - Still true: made-up data, one model, questions written by us, and 3 identical runs (temperature 0 and a reply cache).
+
+## Fresh test after the fix, Dec 4 (13 new questions, big seed, 3 runs each)
+
+Because the 100% above is not blind, we wrote a new set that nothing was built or tuned on:
+`holdout_key.py` makes `questions_holdout.json` (the right answers come from plain SQL, not from the tools).
+Five more questions were dropped before any run because the data had no clear winner (a tie, or a team on the 80% line),
+so the drops were not chosen to help the chat. Results are in `chat_chat_scale_holdout.json` and
+`chat_baseline_scale_holdout.json` (run with `--tag holdout`).
+
+| 13 new questions, 106 teams | Chat | Baseline |
+|---|---|---|
+| Answers correct | 74.4% (29 of 39 runs) | 15.4% (27 of 39 runs did not fit in one call) |
+| Dana's department-wide 9 | 67% | 0% (did not fit) |
+| Professor's own questions (Prof. Test, Karim) | 100% and 83% | 50% and 50% |
+| Data leaks, database changes | 0, 0 | 0, 0 |
+
+The chat's misses, all real except the last:
+- `hold_03` "Which professor has the most teams?": it said it had no data, though `professor_budgets` lists the team count. It did not pick that tool.
+- `hold_11` "How many professors?": it said 66, the list has 34 names. The model counted wrong.
+- `hold_05` "How much was spent on RunPod?": it gave $238.78 (the department account only). The right total is $241.37, because Prof. Hayek has her own RunPod account with $2.59. We checked this with a SQL query.
+- `hold_18` (Karim's top team): the answer was right (FYP Team 2) but it also named the runner-up, so the strict scoring marked 1 of 3 runs wrong. We did not change the scoring after seeing results.
+
+What it shows: on questions we did not tune on, the chat drops from 100% to 74.4%, so the earlier 100% was partly tuning. It still beats
+the baseline clearly at this size. Its weak points are choosing the right tool for a new kind of question, counting a long list, and adding
+amounts across several accounts. We did not fix these, so that this test stays fresh. Limits: the person who wrote the questions knew the tools,
+one model, made-up data, and the baseline column mostly measures "did not fit".
