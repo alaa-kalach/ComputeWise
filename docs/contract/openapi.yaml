@@ -942,18 +942,45 @@ paths:
           content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/MonthTotal"}}}}
         "403": {$ref: "#/components/responses/NotAllowed"}
 
-  # ------------------------------------------------------------------ placeholders for the others
+  # ------------------------------------------------------------------ OpenRouter keys
   /keys:
+    get:
+      tags: [access]
+      summary: The OpenRouter keys I may see, never their secrets
+      description: |
+        A student sees his own keys, a professor every key in his groups, the department every
+        key (read only). Newest first. The secret is never returned: only the key's status, its
+        limit and what it has spent.
+      x-owner: person3
+      responses:
+        "200":
+          description: Keys
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [id, group_id, group_name, status, limit_usd, usage_usd, created_at, user_id, user_name]
+                  properties:
+                    id: {type: string, format: uuid}
+                    group_id: {type: string, format: uuid}
+                    group_name: {type: string}
+                    status: {type: string, enum: [active, capped, disabled]}
+                    limit_usd: {$ref: "#/components/schemas/MoneyOrNull"}
+                    usage_usd: {$ref: "#/components/schemas/Money"}
+                    created_at: {type: string, format: date-time}
+                    user_id: {type: string, format: uuid}
+                    user_name: {type: string}
     post:
       tags: [access]
-      summary: "PROPOSED (Person 3): get my OpenRouter key once, after approval"
+      summary: Get my OpenRouter key once, after approval
       description: |
         The student calls this after his OpenRouter request is approved. The key is created
         now, returned in this response only, and never stored (only its hash). Calling it
         again returns 409. This replaces "show the key once" at approval time, because the
         professor approves but only the student may see the key.
       x-owner: person3
-      x-status: proposed
       requestBody:
         required: true
         content:
@@ -1233,6 +1260,181 @@ paths:
         "401": {description: "Missing or wrong job secret", content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}}
         "404": {description: No current professor or no department with that id}
         "422": {description: "Not exactly one of professor_id and department_id, week_start is not a Monday, or that week isn't over yet"}
+
+  /keys/{key_id}/revoke:
+    post:
+      tags: [access]
+      summary: Revoke a student's OpenRouter key (the group's professor only)
+      description: |
+        Disables the key on OpenRouter (its usage stays readable) and never turns it back on; the
+        student can ask for a new one. Only the group's own professor (D21): the department gets
+        403. Audited as key.revoke.
+      x-owner: person3
+      parameters:
+        - {name: key_id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        "204": {description: Revoked}
+        "403": {$ref: "#/components/responses/NotAllowed"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {description: "Already revoked", content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}}
+        "502": {description: "OpenRouter refused the request; nothing changed", content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}}
+        "503": {description: "OpenRouter can't be reached; nothing changed, try again", content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}}
+
+  /analyst/ask:
+    post:
+      tags: [analyst]
+      summary: Ask the analyst (the agent) a question in plain language; it only reads
+      description: |
+        The chat analyst picks its own read-only tools (at most 8 steps) to answer, and sees only
+        what the person asking may see: the tools check every id against his scope. Nothing is
+        written: the session is rolled back after every question. `history` is the last few
+        messages of the chat, for follow-ups; it is context, not permission. Professors and
+        department admins only.
+      x-owner: person2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question]
+              properties:
+                question: {type: string, minLength: 1, maxLength: 500}
+                history:
+                  type: array
+                  maxItems: 6
+                  items:
+                    type: object
+                    required: [role, content]
+                    properties:
+                      role: {type: string, enum: [user, assistant]}
+                      content: {type: string, maxLength: 2000}
+      responses:
+        "200":
+          description: The answer, and the tools it used
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [answer, tools_used, stopped]
+                properties:
+                  answer: {type: string}
+                  tools_used: {type: array, items: {type: string}, examples: [["list_my_teams", "get_usage"]]}
+                  stopped: {type: string, enum: [done, max_steps], description: "max_steps: it ran out of steps before finishing"}
+        "403": {$ref: "#/components/responses/NotAllowed"}
+        "422": {description: "Question empty or too long, or history too long"}
+        "503": {description: "The model can't be reached or its key is wrong", content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}}
+
+  /jobs/agent:
+    post:
+      tags: [system]
+      summary: Review one team or one professor (pg_cron, daily and weekly)
+      description: |
+        One subject per call (a serverless function has a time limit). Give exactly one of
+        team_id (the daily review, for the professor) or professor_id (the weekly review, for the
+        department). By default it runs the review **workflow**: rules in code decide whether to
+        warn or what to propose, the LLM only writes the text (number-checked). REVIEW_MODE=agent
+        runs the old agent instead, kept for comparison. It warns and proposes; it never acts. A
+        proposal already waiting or made in the last 24 hours is not made again. The name
+        /jobs/agent is kept for the schedules.
+      x-owner: person2
+      security: []
+      parameters:
+        - {name: X-Job-Secret, in: header, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                team_id: {type: string, format: uuid}
+                professor_id: {type: string, format: uuid}
+      responses:
+        "200":
+          description: What it decided
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mode: {type: string, enum: [workflow, agent]}
+                  subject: {type: object, description: "The team or professor: id, name"}
+                  period: {type: object, description: "day of the month and days in it"}
+                  actions: {type: array, items: {type: object}, description: "Each decided warning or proposal: kind, target"}
+                  results: {type: array, items: {type: object}, description: "For each: created or not (already proposed), its escalation_id"}
+                  problems: {type: array, items: {type: string}}
+                  text: {type: object, description: "LLM writer: calls, how many passed the number check, tokens"}
+                  summary: {type: string, examples: ["1 action(s) decided, 1 new."]}
+        "401": {description: "Missing or wrong job secret"}
+        "404": {description: No team or professor with that id}
+        "422": {description: Not exactly one of team_id and professor_id}
+        "503": {description: "JOB_SECRET not set on the server, REVIEW_MODE invalid, or a tool is missing"}
+
+  # ------------------------------------------------------------------ platform admin (task 30)
+  /platform/departments:
+    get:
+      tags: [platform]
+      summary: Every department, its admins and how many professors it has
+      description: |
+        Platform admins only (403 for everyone else). Names and emails of department admins,
+        never professors, groups, budgets or spend. Nobody becomes a platform admin through the
+        API: see backend/scripts/platform_admin.py.
+      x-owner: person1
+      responses:
+        "200":
+          description: Departments
+          content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/PlatformDepartment"}}}}
+        "403": {$ref: "#/components/responses/NotAllowed"}
+    post:
+      tags: [platform]
+      summary: Enroll a department and invite its first admin
+      description: A new email gets an account and a Supabase invite to set a password. Audited.
+      x-owner: person1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, admin]
+              properties:
+                name: {type: string, maxLength: 200}
+                admin: {$ref: "#/components/schemas/PersonIn"}
+      responses:
+        "201":
+          description: Created; invited says whether the invite email was sent
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - {$ref: "#/components/schemas/PlatformDepartment"}
+                  - {type: object, required: [invited], properties: {invited: {type: boolean}}}
+        "403": {$ref: "#/components/responses/NotAllowed"}
+        "409": {description: "A department with this name already exists", content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}}
+
+  /platform/departments/{department_id}/admins:
+    post:
+      tags: [platform]
+      summary: Add another admin to a department
+      x-owner: person1
+      parameters:
+        - {name: department_id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: "#/components/schemas/PersonIn"}}}
+      responses:
+        "201":
+          description: Added; invited says whether the invite email was sent
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - {$ref: "#/components/schemas/DepartmentAdmin"}
+                  - {type: object, required: [invited], properties: {invited: {type: boolean}}}
+        "403": {$ref: "#/components/responses/NotAllowed"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {description: "Already an admin of this department", content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}}
 
 components:
   securitySchemes:
@@ -1539,6 +1741,32 @@ components:
         billable_usd: {$ref: "#/components/schemas/Money"}
         observed_usd: {$ref: "#/components/schemas/Money"}
         groups: {type: array, items: {$ref: "#/components/schemas/GroupWeek"}}
+    PersonIn:
+      type: object
+      required: [email, name]
+      properties:
+        email: {type: string, format: email}
+        name: {type: string, maxLength: 200}
+
+    DepartmentAdmin:
+      type: object
+      required: [user_id, name, email, signed_in]
+      properties:
+        user_id: {type: string, format: uuid}
+        name: {type: string}
+        email: {type: string}
+        signed_in: {type: boolean, description: "False until he first signs in (the invite is still open)"}
+
+    PlatformDepartment:
+      type: object
+      required: [id, name, created_at, admins, professor_count]
+      properties:
+        id: {type: string, format: uuid}
+        name: {type: string}
+        created_at: {type: string, format: date-time}
+        admins: {type: array, items: {$ref: "#/components/schemas/DepartmentAdmin"}}
+        professor_count: {type: integer}
+
     EmailSettings:
       type: object
       properties:
