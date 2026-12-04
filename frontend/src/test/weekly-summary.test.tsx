@@ -22,7 +22,7 @@ beforeEach(() => {
   window.history.pushState({}, "", "/");
 });
 
-const SUMMARY = "Spending reached $52.50 last week, up 5.0% from $50.00. 2 proposals are waiting for a decision.";
+const SUMMARY = "Spending reached $52.50 last week, up 5.0% from $50.00. FYP Team 2 spent the most at $41.00.";
 
 async function openAs(who: RegExp) {
   render(<App />);

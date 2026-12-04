@@ -29,19 +29,18 @@ SYSTEM = (
     "You get FACTS as JSON. Use only the facts. Every number you write must appear in the facts exactly "
     "as given: write money as a dollar amount with two decimals (42.5 is $42.50), percentages exactly as "
     "change_pct, and never add, subtract, "
-    "round, convert or make up numbers, dates or names. Never write an id. Plain words, no markdown, no "
-    "lists, no greeting, no advice beyond what the facts say."
+    "round, convert or make up numbers, dates or names. Never write an id. Write only about spending: "
+    "never mention proposals, warnings, alerts or decisions, which are listed separately with their own "
+    "counts. Plain words, no markdown, no lists, no greeting, no advice."
 )
 INSTRUCTION = {
     "department": (
-        "Write 2 to 4 sentences for the department admin about last week: total spend and how it changed, "
-        "which professors spent the most or changed the most, and how many proposals are waiting for a "
-        "decision if any."
+        "Write 2 to 4 sentences for the department admin about last week's spending: the total and how it "
+        "changed, and which professors spent the most or changed the most."
     ),
     "professor": (
-        "Write 2 to 4 sentences for the professor about his teams last week: his total spend and how it "
-        "changed, which teams spent the most or changed the most, and how many proposals are waiting for "
-        "his decision if any."
+        "Write 2 to 4 sentences for the professor about his teams' spending last week: his total and how it "
+        "changed, and which teams spent the most or changed the most."
     ),
 }
 
@@ -93,8 +92,9 @@ def build_facts(report: dict, audience: str, team_names: dict[str, str] | None =
             "week_before_usd": report["totals"]["last_week_usd"],
             "change_pct": report["totals"]["change_pct"],
         },
-        "proposals_this_week": {k: v for k, v in report.get("escalations", {}).items() if v},
     }
+    # No proposal counts: the report counts the proposals MADE that week, which the model read as
+    # "none waiting" when an older one still was. The page and the email list proposals themselves.
     if audience == "department":
         facts["professors"] = professors
     else:

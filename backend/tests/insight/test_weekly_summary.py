@@ -23,7 +23,7 @@ REPORT = {
     "escalations": {"pending": 2, "approved": 1, "rejected": 0, "failed": 0},
 }
 GOOD = ("Spending reached $52.50 last week, up 5.0% from $50.00. Karim Haddad spent the most at $42.50, "
-        "up 41.7%, while Rania Khoury fell 50.0% to $10.00. 2 proposals are waiting for a decision.")
+        "up 41.7%, while Rania Khoury fell 50.0% to $10.00.")
 
 
 class FakeLLM:
@@ -44,7 +44,7 @@ def test_the_department_gets_names_never_ids():
     assert facts["professors"][0]["teams"] == [  # a team with no spend either week is left out
         {"name": "FYP Team 1", "this_week_usd": 42.5, "week_before_usd": 30.0, "change_pct": 41.7}]
     assert facts["week"] == {"from": "2026-11-09", "to": "2026-11-15"}
-    assert facts["proposals_this_week"] == {"pending": 2, "approved": 1}
+    assert "proposals_this_week" not in facts and "pending" not in str(facts)  # spending only
     text = str(facts)
     assert PROF_A not in text and FYP1 not in text
 
@@ -78,7 +78,7 @@ def test_a_wrong_number_or_an_id_fails(bad, problem):
 
 
 def test_a_long_text_fails():
-    assert any(p.startswith("too long") for p in check_summary(build_facts(REPORT, "department", TEAMS), GOOD * 4))
+    assert any(p.startswith("too long") for p in check_summary(build_facts(REPORT, "department", TEAMS), GOOD * 6))
 
 
 # ---------------------------------------------------------------- summarize
@@ -88,11 +88,12 @@ def test_a_good_summary_is_used():
     assert result.text == GOOD and result.source == "llm" and result.why is None and result.tokens == 120
     prompt = llm.calls[0][1]["content"]
     assert "department admin" in prompt and "Karim Haddad" in prompt and PROF_A not in prompt
+    assert "never mention proposals" in llm.calls[0][0]["content"]
 
 
 @pytest.mark.parametrize("llm, why", [
     (FakeLLM(GOOD.replace("$10.00", "$12.00")), "number_check"),
-    (FakeLLM(GOOD * 4), "format_check"),
+    (FakeLLM(GOOD * 6), "format_check"),
     (FakeLLM(""), "empty"),
     (FakeLLM(None), "empty"),
     (FakeLLM(error=TimeoutError()), "llm_error: TimeoutError"),
