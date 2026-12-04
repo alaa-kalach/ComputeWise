@@ -1059,6 +1059,48 @@ paths:
                   skipped: {type: boolean, description: True if another run was still going}
         "401": {description: "Missing or wrong job secret", content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}}
 
+  /jobs/weekly-email:
+    post:
+      tags: [system]
+      summary: Send one professor his weekly email (pg_cron, Mondays, one call per professor)
+      description: |
+        Last week's spend for his teams, the warnings sent to them, the proposals waiting for
+        him and the LLM's summary (task 8). Never sends the same week twice; a failed send can
+        be sent again. Every send is recorded in email_log. dry_run builds it and sends nothing.
+      x-owner: person3
+      security: []
+      parameters:
+        - {name: X-Job-Secret, in: header, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [professor_id]
+              properties:
+                professor_id: {type: string, format: uuid}
+                week_start: {type: string, format: date, description: "A Monday. Defaults to the last full week"}
+                dry_run: {type: boolean, default: false}
+      responses:
+        "200":
+          description: What happened
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, week_start]
+                properties:
+                  status: {type: string, enum: [sent, failed, already_sent, nothing_to_report, preview]}
+                  week_start: {type: string, format: date}
+                  attempts: {type: integer}
+                  error: {type: [string, "null"]}
+                  subject: {type: [string, "null"]}
+                  text: {type: [string, "null"], description: dry_run only}
+        "401": {description: "Missing or wrong job secret", content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}}
+        "404": {description: No current professor with that id}
+        "422": {description: week_start is not a Monday}
+
 components:
   securitySchemes:
     bearer:
