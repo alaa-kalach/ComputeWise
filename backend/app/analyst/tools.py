@@ -343,6 +343,16 @@ def _uuid(value: Any) -> uuid.UUID | None:
         return None
 
 
+def _clear_names(tool: str, result: dict) -> dict:
+    """What the model reads. `balance_usd` is the money a team was FUNDED this month, but it sounds
+    like the money left, and the chat answered "$50.00 remaining" when $9.00 was left (chat
+    evaluation, Dec 4). The analyst sees `funded_usd` instead; `remaining_usd` is what is left.
+    Only the analyst's copy changes: the workflow and the budget agent still read `balance_usd`."""
+    if tool in ("get_budgets", "forecast_spend") and isinstance(result, dict) and "balance_usd" in result:
+        return {("funded_usd" if k == "balance_usd" else k): v for k, v in result.items()}
+    return result
+
+
 class AnalystServer:
     """server.call(name, **args) for the agent loop, with the scope checks in front."""
 
@@ -360,7 +370,7 @@ class AnalystServer:
         if name not in self.tools:
             return {"status": "failed", "detail": f"tool '{name}' is not available to you"}
         try:
-            return self._call(name, **args)
+            return _clear_names(name, self._call(name, **args))
         except TypeError:
             raise  # bad arguments: the loop tells the model
         except Exception as exc:  # a tool bug must not crash the answer

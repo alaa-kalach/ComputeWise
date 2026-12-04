@@ -447,3 +447,13 @@ def test_both_roles_are_told_when_to_use_recent_alerts(ask):
     for who in ("karim", "dana"):
         _, llm = ask(who, ["ok"])
         assert "`get_recent_alerts`" in llm.system
+
+# ---------------------------------------------------------------- what the model reads (chat evaluation, Dec 4)
+def test_the_model_sees_funded_usd_not_a_balance_that_sounds_like_money_left(ask):
+    """The chat once answered "$50.00 remaining" for a team with $9.00 left: balance_usd is the amount
+    funded. The analyst's copy of the budget and forecast results calls it funded_usd."""
+    r, llm = ask("karim", [("get_budgets", {"team_id": FYP2}), ("forecast_spend", {"team_id": FYP2}), "done"])
+    assert r.status_code == 200, r.text
+    budget, forecast = json.loads(llm.seen[0]), json.loads(llm.seen[1])
+    for result in (budget, forecast):
+        assert "balance_usd" not in result and result["funded_usd"] == 50.0 and result["remaining_usd"] == 9.0
