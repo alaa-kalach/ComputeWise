@@ -911,6 +911,46 @@ const routes: [string, RegExp, Route][] = [
     return { week_start: monday.toISOString().slice(0, 10), text: world.weeklySummary };
   }],
 
+  // Task 12: how the proposals were received, counted from the mock's escalations.
+  ["GET", /^\/reports\/proposals$/, (_m, _b, query) => {
+    const p = me();
+    if (!p.admin && !p.professor_id) fail(403, "only professors and department admins can see this report");
+    const days = query.get("days") ? Number(query.get("days")) : null;
+    if (days !== null && ![30, 90].includes(days)) fail(422, "days must be 30, 90 or left out");
+    const since = days === null ? 0 : Date.now() - days * 86_400_000;
+    const rows = world.escalations.filter((e) =>
+      (p.admin || (e.recipient_type === "professor" && !!e.group_id && ownsGroup(p, e.group_id)))
+      && new Date(e.created_at).getTime() >= since);
+    const LABEL: Record<string, string> = {
+      propose_pod_stop: "Stop a pod", propose_key_disable: "Disable a key",
+      propose_budget_change: "Move budget between teams", propose_pod_terminate: "Delete a long-stopped pod",
+      escalate_to_department: "Raised to the department",
+    };
+    const rate = (yes: number, decided: number) => (decided ? Math.round((yes / decided) * 1000) / 1000 : null);
+    const kinds = [...new Set(rows.map((e) => e.kind))].map((kind) => {
+      const mine = rows.filter((e) => e.kind === kind);
+      const n = (s: string) => mine.filter((e) => e.status === s).length;
+      const hours = mine.filter((e) => e.decided_at)
+        .map((e) => (new Date(e.decided_at!).getTime() - new Date(e.created_at).getTime()) / 3_600_000)
+        .sort((a, b) => a - b);
+      const mid = hours.length ? (hours.length % 2 ? hours[(hours.length - 1) / 2]
+        : (hours[hours.length / 2 - 1] + hours[hours.length / 2]) / 2) : null;
+      const decided = n("approved") + n("rejected") + n("failed");
+      return { kind, label: LABEL[kind] ?? kind, total: mine.length, approved: n("approved"), rejected: n("rejected"),
+        failed: n("failed"), pending: n("pending"), decided, approval_rate: rate(n("approved") + n("failed"), decided),
+        median_hours_to_decide: mid === null ? null : Math.round(mid * 10) / 10 };
+    });
+    const decided = kinds.reduce((t, k) => t + k.decided, 0);
+    return {
+      total: rows.length, decided, waiting: kinds.reduce((t, k) => t + k.pending, 0), days,
+      approval_rate: rate(kinds.reduce((t, k) => t + k.approved + k.failed, 0), decided),
+      kinds,
+      recent_rejections: rows.filter((e) => e.status === "rejected" && e.decided_at)
+        .sort((a, b) => b.decided_at!.localeCompare(a.decided_at!)).slice(0, 5)
+        .map((e) => ({ kind: e.kind, label: LABEL[e.kind] ?? e.kind, decided_at: e.decided_at!, note: e.note ?? "" })),
+    };
+  }],
+
   // Task 10: the weekly email switch. Each person decides for himself.
   ["GET", /^\/me\/email-settings$/, () => emailSettings(me())],
 

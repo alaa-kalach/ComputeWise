@@ -20,6 +20,7 @@ import type {
   Escalation,
   EscalationStatus,
   EmailSettings,
+  ProposalReport,
   UnsubscribeResult,
   WeeklyEmailKind,
   WeeklyReport,
@@ -115,6 +116,10 @@ export const getWeeklyReport = (week_start?: string) => api<WeeklyReport>("GET",
 // The LLM's summary of the same week. Separate, so the report never waits for the model.
 export const getWeeklySummary = (week_start?: string) =>
   api<WeeklySummary>("GET", `/reports/weekly/summary${q({ week_start })}`);
+
+// Person 3 (task 12): how the review's proposals were received. days: 30, 90, or all time.
+export const getProposalReport = (days?: number) =>
+  api<ProposalReport>("GET", `/reports/proposals${q({ days: days ? String(days) : undefined })}`);
 
 // Person 3 (task 10): which weekly emails I get, and the unsubscribe link (no login needed).
 export const getEmailSettings = () => api<EmailSettings>("GET", "/me/email-settings");

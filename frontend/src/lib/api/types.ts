@@ -234,6 +234,30 @@ export interface ProfessorWeek {
   groups: GroupWeek[];
 }
 
+/** GET /reports/proposals (task 12): how the review's proposals were received. */
+export interface ProposalKindStats {
+  kind: string;
+  label: string;
+  total: number;
+  approved: number;
+  rejected: number;
+  failed: number; // approved, but carrying it out failed: still a yes
+  pending: number;
+  decided: number;
+  approval_rate: number | null; // 0-1
+  median_hours_to_decide: number | null;
+}
+
+export interface ProposalReport {
+  total: number;
+  decided: number;
+  waiting: number;
+  approval_rate: number | null;
+  days: number | null;
+  kinds: ProposalKindStats[];
+  recent_rejections: { kind: string; label: string; decided_at: string; note: string }[];
+}
+
 /** GET/PUT /me/email-settings (task 10): true = gets it, false = opted out, null = not his email. */
 export type WeeklyEmailKind = "weekly_professor" | "weekly_department";
 export type EmailSettings = Partial<Record<WeeklyEmailKind, boolean | null>>;

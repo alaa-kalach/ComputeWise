@@ -17,6 +17,7 @@ import { useAsync } from "../../lib/useAsync";
 import { EscalationsSlot } from "../professor/EscalationsSlot";
 import { WeeklyReport } from "../reports/WeeklyReport";
 import { AskAnalyst } from "../reports/AskAnalyst";
+import { ProposalReport } from "../reports/ProposalReport";
 import { BillingSection } from "./BillingSection";
 import { CredentialsSection } from "./CredentialsSection";
 import { ProfessorsSection } from "./ProfessorsSection";
@@ -145,6 +146,8 @@ export function DepartmentDashboard() {
       <BillingSection key={`bill-${version}`} periods={periods} />
 
       <WeeklyReport key={`week-${version}`} email="weekly_department" />
+
+      <ProposalReport key={`proposals-${version}`} />
 
       <AskAnalyst role="department" />
     </>

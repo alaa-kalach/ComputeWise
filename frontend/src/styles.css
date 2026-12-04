@@ -675,6 +675,7 @@ dialog.modal::backdrop { background: rgba(14, 22, 30, 0.45); }
 .activity-fold-body > .muted { margin: 0 0 var(--s3); }
 .activity-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s3); }
 .activity-head .muted { margin: 0; }
+.proposal-notes-title { font-size: 15px; margin: var(--s4) 0 var(--s2); }
 .activity-fold + .prof-fold { margin-top: var(--s4); }  /* the two folds sit close together */
 
 /* Tablets and phones. */
