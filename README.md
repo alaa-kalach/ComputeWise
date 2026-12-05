@@ -20,10 +20,10 @@ Public sign-up is off: an account is made by inviting someone (see "First people
 
 | Role | Can |
 |---|---|
-| **Student** | Request access to a team; get an OpenRouter key (shown once) or launch a GPU pod; see what he and his team have left |
-| **Professor** | Make teams and add students; set each team's monthly budget (and a student's own limit inside it); approve access; revoke keys, stop pods, top up a team; add his own provider accounts and choose, for each platform, his own or a department account granted to him; decide the review's proposals; get a weekly email |
+| **Student** | Request access to a team; get an OpenRouter key (shown once) or launch a GPU pod; see, for each of his teams and its professor, what he and the team have left |
+| **Professor** | Create, rename and delete teams, and add students; set each team's monthly budget (and a student's own limit inside it); approve access; revoke keys, stop pods, top up a team; add his own provider accounts and choose, for each platform, his own or a department account granted to him; decide the review's proposals; get a weekly email |
 | **Department admin** | Add professors and give each a ceiling or track only; add the department's provider accounts; see spend per professor, billable vs paid by the professor; download the monthly billing report; get a weekly email. Approves and issues nothing |
-| **Platform admin** | Enroll a department and invite its first admin. Sees no department's data |
+| **Platform admin** | Enroll, rename or delete (if empty) a department; invite, re-invite or remove its admins. Sees no department's data |
 
 Professors and department admins can also ask the chat analyst questions about what they are
 allowed to see.
@@ -167,8 +167,9 @@ Ours run at https://compute-wise-front.vercel.app (frontend) and https://compute
 `OPENAI_API_KEY`, `ADAPTER_MODE`, and the `SMTP_*` / `EMAIL_*` settings.
 
 **Vercel, frontend** (root `frontend/`): set `VITE_USE_MOCKS=false`, `VITE_SUPABASE_URL`,
-`VITE_SUPABASE_PUBLISHABLE_KEY` and `VITE_API_URL`. They are read at build time: redeploy after
-changing them.
+`VITE_SUPABASE_PUBLISHABLE_KEY` and `VITE_API_URL`, and optionally `VITE_IDLE_MINUTES` (a tab signs
+itself out after this many minutes without activity: 30 if unset, 0 = never). They are read at
+build time: redeploy after changing them.
 
 **First people.** Make the first platform admin from `backend/`:
 `python -m scripts.platform_admin you@example.edu --name "Your Name"`. He gets an invite, enrolls a
@@ -176,8 +177,8 @@ department and invites its admin from his page; the department admin adds profes
 their students. Public sign-up is off.
 
 **Going live with real money.** Set `ADAPTER_MODE=real`, then the department admin adds the
-department's OpenRouter management key and RunPod key in Credentials. From then on every key and
-pod spends real credit.
+department's OpenRouter management key and RunPod key under Department accounts (a professor can
+also add his own under Your accounts). From then on every key and pod spends real credit.
 
 ## 4. Tests
 
