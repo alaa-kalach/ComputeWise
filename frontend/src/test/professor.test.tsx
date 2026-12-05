@@ -87,6 +87,22 @@ describe("Professor dashboard", () => {
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
   });
 
+  it("won't remove more than a team has left", async () => {
+    await asKarim();
+    const card = screen.getByRole("heading", { name: "FYP Team 2" }).closest("article") as HTMLElement;
+    await userEvent.click(within(card).getByRole("button", { name: "More for FYP Team 2" }));
+    await userEvent.click(within(card).getByRole("menuitem", { name: "Adjust balance" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText("The team has $9.00 left this month.")).toBeInTheDocument();
+    await userEvent.type(within(dialog).getByLabelText("Amount (USD)"), "50");
+    await userEvent.type(within(dialog).getByLabelText("Reason"), "Typo");
+    expect(within(dialog).getByRole("alert")).toHaveTextContent("You can remove at most $9.00.");
+    expect(within(dialog).getByRole("button", { name: "Save adjustment" })).toBeDisabled();
+    await userEvent.clear(within(dialog).getByLabelText("Amount (USD)"));
+    await userEvent.type(within(dialog).getByLabelText("Amount (USD)"), "9");
+    expect(within(dialog).getByRole("button", { name: "Save adjustment" })).toBeEnabled();
+  });
+
   it("filters keys and pods", async () => {
     await asKarim();
     const table = section("Keys and pods");

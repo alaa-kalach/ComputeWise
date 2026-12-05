@@ -465,6 +465,10 @@ const routes: [string, RegExp, Route][] = [
     if (!Number.isFinite(amount) || amount === 0) fail(422, "The correction can't be 0");
     if (!body.note?.trim()) fail(422, "Write what the mistake was");
     if (amount > 0) checkCeiling(p, amount); // adding money counts against the ceiling, removing never does
+    if (amount < 0) {
+      const left = Math.max(0, units(budgetFor(m[1], null).team.remaining));
+      if (-amount > left) fail(409, `That's more than the team has left: ${usd(money(left))}.`, { remaining: money(left) });
+    }
     world.ledger.push({ group_id: m[1], user: null, type: "adjustment", amount: money(amount) });
     return budgetFor(m[1], null);
   }],

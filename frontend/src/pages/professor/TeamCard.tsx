@@ -111,7 +111,7 @@ export function TeamCard({
         onClose={() => setOpen(null)} onDone={done} />
       <MembersModal open={open === "members"} group={group} teamRemaining={team.remaining}
         onClose={() => setOpen(null)} onChange={onChange} />
-      <CorrectionModal open={open === "correct"} group={group} unallocated={unallocated}
+      <CorrectionModal open={open === "correct"} group={group} unallocated={unallocated} teamRemaining={team.remaining}
         onClose={() => setOpen(null)} onDone={done} />
       <ConfirmModal
         open={open === "delete"}

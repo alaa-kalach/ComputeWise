@@ -9,12 +9,15 @@ export function CorrectionModal({
   open,
   group,
   unallocated,
+  teamRemaining,
   onClose,
   onDone,
 }: {
   open: boolean;
   group: Group;
   unallocated: Money | null;
+  /** What the team has left this month: the most that can be removed. */
+  teamRemaining: Money;
   onClose: () => void;
   onDone: () => Promise<void>;
 }) {
@@ -32,6 +35,9 @@ export function CorrectionModal({
       setError(null);
     }
   }, [open]);
+
+  const removable = Math.max(0, Number(teamRemaining));
+  const tooMuch = direction === "remove" && Number(amount) > removable;
 
   const save = async () => {
     setBusy(true);
@@ -54,7 +60,7 @@ export function CorrectionModal({
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button variant="primary" busy={busy} disabled={!amount || Number(amount) <= 0 || !note.trim()} onClick={save}>
+          <Button variant="primary" busy={busy} disabled={!amount || Number(amount) <= 0 || tooMuch || !note.trim()} onClick={save}>
             Save adjustment
           </Button>
         </>
@@ -82,6 +88,13 @@ export function CorrectionModal({
           value={amount} onChange={(e) => setAmount(e.target.value)} />
         {direction === "add" && unallocated !== null && (
           <span className="hint">You have {usd(unallocated)} left to give.</span>
+        )}
+        {direction === "remove" && (
+          <span className="hint" role={tooMuch ? "alert" : undefined}>
+            {tooMuch
+              ? `That's more than the team has left. You can remove at most ${usd(String(removable))}.`
+              : `The team has ${usd(String(removable))} left this month.`}
+          </span>
         )}
       </div>
 
