@@ -1,4 +1,4 @@
-// The professor dashboard after the redesign (Person 2): the ribbon, the team cards' menu, and
+// The professor dashboard: the ribbon, the team cards' menu, and
 // the keys-and-pods table with its filters and confirmations. On the mocks.
 
 import { render, screen, within } from "@testing-library/react";

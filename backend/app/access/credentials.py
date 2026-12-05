@@ -25,7 +25,7 @@ resolve_credential raises CredentialUnavailable (a 409) when the professor has n
 credential for that provider.
 
 Revocation hook: revoking a credential or a grant calls every function registered with
-@on_credential_revoked, inside the same transaction, before commit. Person 2's B6 cascade
+@on_credential_revoked, inside the same transaction, before commit. The watchdog's cascade
 (disable keys, stop pods) registers there; see CredentialRevoked.
 """
 

@@ -198,7 +198,7 @@ function memberBudget(group: string, key: string): MemberBudget {
     limit: world.userPolicies[`${group}:${key}`] ? totals(group, key) : null,
   };
 }
-// ------------------------------------------------------------------ C6 (Person 1): department helpers
+// ------------------------------------------------------------------ department helpers
 function requirePlatform(): Persona {
   const p = me();
   if (!p.roles.includes("platform_admin")) fail(403, "Only a platform admin enrolls departments");
@@ -596,8 +596,7 @@ const routes: [string, RegExp, Route][] = [
     req.decided_at = new Date().toISOString();
     return req;
   }],
-  // PROPOSED (Person 3): my keys, never the secret.
-  // PROPOSED (Person 3): my keys, plus every key in my teams if I'm their professor. Never the secret.
+  // My keys, plus every key in my teams if I'm their professor. Never the secret.
   ["GET", /^\/keys$/, () => {
     const p = me();
     return world.keys
@@ -609,7 +608,7 @@ const routes: [string, RegExp, Route][] = [
       }));
   }],
 
-  // PROPOSED (Person 3): the team's professor revokes a key.
+  // The team's professor revokes a key.
   ["POST", /^\/keys\/([^/]+)\/revoke$/, (m) => {
     const key = world.keys.find((k) => k.id === m[1]) ?? fail(404, "Key not found");
     requireManage(key.group_id);
@@ -837,7 +836,7 @@ const routes: [string, RegExp, Route][] = [
     return null;
   }],
 
-  // ---------------------------------------------------------------- C6 (Person 1): the department
+  // ---------------------------------------------------------------- the department
   ["GET", /^\/professors$/, () => {
     const p = me();
     return world.professors
@@ -1046,7 +1045,7 @@ const routes: [string, RegExp, Route][] = [
     return bindingOut(cred.provider, cred.id);
   }],
 
-  // Person 3's components (C7) on mocks, so the dashboards render without the backend.
+  // The reports and the assistant on mocks, so the dashboards render without the backend.
   ["GET", /^\/reports\/weekly$/, () => {
     const p = me();
     if (!p.admin && !p.professor_id) fail(403, "only professors and department admins can see weekly reports");

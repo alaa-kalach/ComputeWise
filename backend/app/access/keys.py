@@ -1,6 +1,6 @@
 """B3: a student gets his OpenRouter key, once.
 
-POST /keys (proposed in the contract, owner Person 3):
+POST /keys:
   - only after the professor approved his OpenRouter request (403 otherwise)
   - the key is created on OpenRouter with a credit limit = what he may still spend (D9:
     the team's remaining, or his own member limit if lower)

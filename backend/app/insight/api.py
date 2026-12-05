@@ -1,4 +1,4 @@
-"""A6 + A7 endpoints (Person 3): escalations, notifications and reports.
+"""Insight endpoints: escalations, notifications and reports.
 
 Thin layer over the tested services: EscalationService (A6) and ReportService (A7) do the
 work and the role rules; this file turns the web request into an Actor, calls them and

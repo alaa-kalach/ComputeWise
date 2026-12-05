@@ -4,7 +4,7 @@ requests but cannot decide them. Every step is audited.
 
 What approval means:
     RunPod      the student can launch his own pods in this group (B4 checks it).
-    OpenRouter  the student can get his key once with POST /keys (Person 3's B3 checks it).
+    OpenRouter  the student can get his key once with POST /keys (which checks it).
 
 For B3 and B4:
 

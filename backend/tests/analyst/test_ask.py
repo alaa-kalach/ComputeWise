@@ -1,4 +1,4 @@
-"""Ask the analyst (Person 2): read-only questions, answered inside the asker's scope.
+"""Ask the analyst: read-only questions, answered inside the asker's scope.
 
 Karim (Prof A) owns FYP Team 1 and FYP Team 2. Rania (Prof B) owns Research Lab, which has a
 correction with the note "Correction: storage charge counted twice by sync". Dana is the

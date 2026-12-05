@@ -1,7 +1,7 @@
-"""warn_user (Person 2, Week 3): the agent warns the members of one team.
+"""warn_user: the agent warns the members of one team.
 
 A warning changes nothing: it is a notification the team sees on its dashboard. It goes
-through Person 3's NotificationService, so the cooldown applies: one warning per team per
+through the NotificationService, so the cooldown applies: one warning per team per
 24 hours, counting the watchdog's own 80% / 100% notices. That is how the agent does not
 repeat a rule-based alert that was just sent.
 

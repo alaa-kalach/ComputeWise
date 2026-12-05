@@ -3,7 +3,7 @@
 Two kinds of LLM text exist in ComputeWise:
 
   explanations  the warning to a team and the four-line reason of each proposal, written by
-                app/workflow/writer.py (Person 2, task 4). If its text fails a check, the template
+                app/workflow/writer.py. If its text fails a check, the template
                 text is used instead.
   summaries     the 2-4 sentences at the top of "Last week's report" and in the weekly emails,
                 written by app/insight/weekly_summary.py (task 7). If its text fails a check, the

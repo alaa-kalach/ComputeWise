@@ -1,5 +1,5 @@
 // A small panel, mock mode only, to play the parts of the system that aren't built yet:
-// the professor approving (C3) and the sync job recording spend (Person 2).
+// the professor approving (C3) and the sync job recording spend.
 
 import { useState } from "react";
 

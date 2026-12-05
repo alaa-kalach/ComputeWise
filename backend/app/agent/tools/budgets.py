@@ -1,4 +1,4 @@
-"""get_budgets (Person 2, Week 3): one team's budget this period, from the real ledger.
+"""get_budgets: one team's budget this period, from the real ledger.
 
 Read-only. Same shape as evaluation/world/sim_server.py, so the agent sees the same thing in
 the evaluation and on the real database:

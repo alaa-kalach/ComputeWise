@@ -1,4 +1,4 @@
-"""The team review as a workflow (Person 2, task 1): the same steps every time.
+"""The team review as a workflow: the same steps every time.
 
     1. READ     the six checks, always all of them: budget, forecast, spend per key and pod,
                 idle pods, spend jumps, and the budget-move rule (budget_move.py).

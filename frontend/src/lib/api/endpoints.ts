@@ -77,7 +77,7 @@ export const stopPod = (id: string) => api<Pod>("POST", `/pods/${id}/stop`);
 export const startPod = (id: string) => api<Pod>("POST", `/pods/${id}/start`);
 export const terminatePod = (id: string) => api<void>("DELETE", `/pods/${id}`);
 
-/** Person 3 (proposed in the contract): the key is in this response ONLY. */
+/** The key is in this response ONLY. */
 export const getMyKey = (group_id: string) => api<IssuedKey>("POST", "/keys", { group_id });
 
 export const listNotifications = () => api<Notification[]>("GET", "/notifications");
@@ -111,35 +111,35 @@ export const revokeKey = (id: string) => api<void>("POST", `/keys/${id}/revoke`)
 export const correctTeam = (group_id: string, amount: Money, note: string) =>
   api<GroupBudget>("POST", `/groups/${group_id}/corrections`, { amount, note });
 
-// Person 3: escalations (the agent's proposals that wait for a human).
+// Escalations (the agent's proposals that wait for a human).
 export const listEscalations = (params: { status?: EscalationStatus } = {}) =>
   api<Escalation[]>("GET", `/escalations${q(params)}`);
 export const approveEscalation = (id: string) => api<Escalation>("POST", `/escalations/${id}/approve`);
 export const rejectEscalation = (id: string, note?: string) =>
   api<Escalation>("POST", `/escalations/${id}/reject`, { note: note ?? "" });
 
-// Person 3: weekly report. Without week_start the server uses the last full week (Monday to Sunday).
+// The weekly report. Without week_start the server uses the last full week (Monday to Sunday).
 export const getWeeklyReport = (week_start?: string) => api<WeeklyReport>("GET", `/reports/weekly${q({ week_start })}`);
 // The LLM's summary of the same week. Separate, so the report never waits for the model.
 export const getWeeklySummary = (week_start?: string) =>
   api<WeeklySummary>("GET", `/reports/weekly/summary${q({ week_start })}`);
 
-// Person 3 (task 12): how the review's proposals were received. days: 30, 90, or all time.
+// How the review's proposals were received. days: 30, 90, or all time.
 export const getProposalReport = (days?: number) =>
   api<ProposalReport>("GET", `/reports/proposals${q({ days: days ? String(days) : undefined })}`);
 
-// Person 3 (task 10): which weekly emails I get, and the unsubscribe link (no login needed).
+// Which weekly emails I get, and the unsubscribe link (no login needed).
 export const getEmailSettings = () => api<EmailSettings>("GET", "/me/email-settings");
 export const setEmailSetting = (kind: WeeklyEmailKind, on: boolean) =>
   api<EmailSettings>("PUT", "/me/email-settings", { [kind]: on });
 export const unsubscribe = (u: string, k: string, s: string) =>
   api<UnsubscribeResult>("POST", "/email/unsubscribe", { u, k, s });
 
-// Person 3: the latest things that happened to a professor's teams (professors only).
+// The latest things that happened to a professor's teams (professors only).
 export const listActivity = (limit = 15, days = 30) =>
   api<ActivityItem[]>("GET", `/activity${q({ limit: String(limit), days: String(days) })}`);
 
-// Person 1 (C6): the department dashboard.
+// The department dashboard.
 export const listProfessors = () => api<Professor[]>("GET", "/professors");
 export const addProfessor = (email: string, name: string) =>
   api<ProfessorAdded>("POST", "/professors", { email, name });
@@ -154,7 +154,7 @@ export const getSpendTrend = () => api<TrendPoint[]>("GET", "/reports/trend");
 export const syncNow = () => api<SyncResult>("POST", "/department/sync");
 export const getSyncStatus = () => api<SyncStatus>("GET", "/department/sync");
 
-// Person 1 (A3): provider accounts. The secret goes in once and never comes back.
+// Provider accounts. The secret goes in once and never comes back.
 export const listCredentials = () => api<Credential[]>("GET", "/credentials");
 export const addCredential = (owner: OwnerType, provider: Provider, label: string, secret: string) =>
   api<Credential>("POST", "/credentials", { owner, provider, label, secret });
@@ -172,7 +172,7 @@ export const listBindings = () => api<Binding[]>("GET", "/bindings");
 export const setBinding = (provider: Provider, credential_id: string) =>
   api<Binding>("PUT", `/bindings/${provider}`, { credential_id });
 
-// Person 2: ask the analyst a read-only question (professors and the department only).
+// Ask the analyst a read-only question (professors and the department only).
 // history: the last few chat messages, so a follow-up question makes sense.
 export const askAnalyst = (question: string, history: { role: "user" | "assistant"; content: string }[] = []) =>
   api<AnalystAnswer>("POST", "/analyst/ask", { question, history });

@@ -1,11 +1,11 @@
-"""propose_* (Person 2, Week 3): the agent asks the team's professor to act.
+"""propose_*: the agent asks the team's professor to act.
 
     propose_pod_stop(pod_id, reason)
     propose_key_disable(key_id, reason)
     propose_budget_change(from_team_id, to_team_id, amount_usd, reason)
 
 Nothing is stopped, disabled or moved here. Each call creates a PENDING escalation through
-Person 3's EscalationService (routing to the professor, 24 h cooldown per issue, audit entry
+the EscalationService (routing to the professor, 24 h cooldown per issue, audit entry
 escalation.create). The professor approves it in one click, and only then do the executors in
 app/insight/executors.py carry it out, re-checking permissions at that moment.
 

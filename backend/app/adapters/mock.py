@@ -283,7 +283,7 @@ class MockRunPodAdapter(_MockBase):
         return [ref for ref, r in self._world.resources.items()
                 if r.provider is self.provider and r.name == name and r.state is not ResourceState.gone]
 
-    # -- RunPod-only calls the real adapter has (B4, Person 1) ---------------------------
+    # -- RunPod-only calls the real adapter has ---------------------------
     def list_gpus(self, cloud: str) -> list[Any]:
         """Same shape as RunPodAdapter.list_gpus. Every GPU in GPU_PRICES on both clouds,
         same price; MOCK_UNAVAILABLE ones have availability "none"."""

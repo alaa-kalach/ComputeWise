@@ -3,13 +3,7 @@ info:
   title: ComputeWise API
   version: 0.1.0-draft
   description: |
-    The API contract. Every endpoint, with its request and response shapes.
-    Agreed in Week 1, then frozen: change it only after telling the other two.
-
-    STATUS: Person 1's part (auth, groups and members, access requests, credentials,
-    professors, RunPod pods) drafted 2026-11-11. Person 2 adds budgets, ledger, top-ups and
-    jobs; Person 3 adds OpenRouter keys, escalations, notifications and reports. Each
-    operation names its owner in `x-owner`.
+    The API contract: every endpoint, with its request and response shapes.
 
     CONVENTIONS (docs/decisions.md):
     - Auth: `Authorization: Bearer <Supabase access token>` on every call except /health.
@@ -48,7 +42,6 @@ paths:
       tags: [system]
       summary: Liveness check
       security: []
-      x-owner: person1
       responses:
         "200":
           description: OK
@@ -66,7 +59,6 @@ paths:
         email is not in ComputeWise gets 403 (sign-up is off; professors and admins add people).
         `role` picks the default dashboard; `roles` lists every role held, so show a view
         switch when it has more than one entry.
-      x-owner: person1
       x-status: implemented
       responses:
         "200":
@@ -83,7 +75,6 @@ paths:
       tags: [auth]
       summary: Which weekly emails I get (task 10)
       description: true = gets it, false = opted out, null = not my email (not a professor, or not a department admin).
-      x-owner: person3
       responses:
         "200":
           description: My settings
@@ -95,7 +86,6 @@ paths:
         Only the fields given change. Each person decides for himself: one department admin
         opting out doesn't stop the email to the other admins. Invites and password resets are
         not affected. Audited as email_settings.update.
-      x-owner: person3
       requestBody:
         required: true
         content: {application/json: {schema: {$ref: "#/components/schemas/EmailSettings"}}}
@@ -115,7 +105,6 @@ paths:
         alone changes nothing: mail scanners open links). The signature is checked on the server,
         so a link can't be edited to unsubscribe someone else. Clicking twice is fine. Audited as
         email_settings.update, from "email_link".
-      x-owner: person3
       security: []
       requestBody:
         required: true
@@ -146,7 +135,6 @@ paths:
       tags: [groups]
       summary: Groups visible to the caller
       description: Admin - every group in the department. Professor - his own. User - the ones he belongs to.
-      x-owner: person1
       x-status: implemented
       responses:
         "200":
@@ -156,7 +144,6 @@ paths:
     post:
       tags: [groups]
       summary: Create a group (professor)
-      x-owner: person1
       requestBody:
         required: true
         content:
@@ -181,7 +168,6 @@ paths:
       tags: [groups]
       summary: One group with its members
       description: A user sees only his own member row; staff see every member.
-      x-owner: person1
       x-status: implemented
       responses:
         "200":
@@ -191,7 +177,6 @@ paths:
     patch:
       tags: [groups]
       summary: Rename a group (its professor)
-      x-owner: person1
       requestBody:
         required: true
         content:
@@ -229,7 +214,6 @@ paths:
         Looks the email up. A known user (e.g. already in another professor's group) is just
         added; a new email creates the user and sends a Supabase invite to set a password.
         The response never says which other groups the person belongs to.
-      x-owner: person1
       requestBody:
         required: true
         content:
@@ -269,7 +253,6 @@ paths:
       tags: [groups]
       summary: Suspend or reactivate a member (its professor)
       description: Suspending disables his keys and stops his pods in THIS group only.
-      x-owner: person1
       requestBody:
         required: true
         content:
@@ -285,7 +268,6 @@ paths:
       tags: [groups]
       summary: Remove a member (its professor)
       description: Only if he never spent anything in this group; otherwise suspend him, so the ledger stays consistent.
-      x-owner: person1
       responses:
         "204": {description: Removed}
         "403": {$ref: "#/components/responses/NotAllowed"}
@@ -300,7 +282,6 @@ paths:
       tags: [access]
       summary: Access requests in scope
       description: User - his own. Professor - his groups'. Admin - the department's (read only).
-      x-owner: person1
       parameters:
         - {name: status, in: query, schema: {$ref: "#/components/schemas/RequestStatus"}}
         - {name: group_id, in: query, schema: {type: string, format: uuid}}
@@ -311,7 +292,6 @@ paths:
     post:
       tags: [access]
       summary: Request OpenRouter or RunPod access in one of my groups (user)
-      x-owner: person1
       requestBody:
         required: true
         content:
@@ -339,9 +319,8 @@ paths:
       summary: Approve (the group's professor only)
       description: |
         RunPod: the student can now launch pods in this group.
-        OpenRouter: the student can now get his key ONCE with POST /keys (Person 3), so the
+        OpenRouter: the student can now get his key ONCE with POST /keys, so the
         plaintext key is shown only to him and never stored (only its hash).
-      x-owner: person1
       responses:
         "200":
           description: Approved
@@ -357,7 +336,6 @@ paths:
     post:
       tags: [access]
       summary: Reject (the group's professor only)
-      x-owner: person1
       requestBody:
         content:
           application/json:
@@ -376,7 +354,6 @@ paths:
       tags: [credentials]
       summary: Credentials in scope (metadata only, never the secret)
       description: Admin - department credentials and his professors' own. Professor - his own plus granted ones. User - none.
-      x-owner: person1
       responses:
         "200":
           description: Credentials
@@ -385,7 +362,6 @@ paths:
       tags: [credentials]
       summary: Add a provider credential (admin for the department, professor for himself)
       description: The secret is encrypted at rest and is never returned by any endpoint.
-      x-owner: person1
       requestBody:
         required: true
         content:
@@ -416,7 +392,6 @@ paths:
       tags: [credentials]
       summary: Revoke a credential (its owner)
       description: Disables every key issued under it and stops its running pods (B6 cascade).
-      x-owner: person1
       responses:
         "204": {description: Revoked}
         "403": {$ref: "#/components/responses/NotAllowed"}
@@ -427,7 +402,6 @@ paths:
     post:
       tags: [credentials]
       summary: Grant a department credential to a professor (admin)
-      x-owner: person1
       requestBody:
         required: true
         content:
@@ -453,7 +427,6 @@ paths:
     patch:
       tags: [credentials]
       summary: Change a grant's ceiling (admin)
-      x-owner: person1
       requestBody:
         required: true
         content:
@@ -468,7 +441,6 @@ paths:
     delete:
       tags: [credentials]
       summary: Revoke a grant (admin); same cascade as revoking the credential, for that professor
-      x-owner: person1
       responses:
         "204": {description: Revoked}
         "403": {$ref: "#/components/responses/NotAllowed"}
@@ -478,7 +450,6 @@ paths:
     get:
       tags: [credentials]
       summary: Which credential the calling professor uses per provider
-      x-owner: person1
       responses:
         "200":
           description: Zero to two bindings
@@ -491,7 +462,6 @@ paths:
     put:
       tags: [credentials]
       summary: Choose the active credential for a provider (professor; one per provider)
-      x-owner: person1
       requestBody:
         required: true
         content:
@@ -510,8 +480,7 @@ paths:
     get:
       tags: [department]
       summary: Professors in scope with their budget setting
-      description: Spend figures come from the reports API (Person 3), not here.
-      x-owner: person1
+      description: Spend figures come from the reports API, not here.
       responses:
         "200":
           description: Professors
@@ -519,7 +488,6 @@ paths:
     post:
       tags: [department]
       summary: Add a professor (admin); sends a Supabase invite if the email is new
-      x-owner: person1
       requestBody:
         required: true
         content:
@@ -543,7 +511,6 @@ paths:
       tags: [department]
       summary: Remove a professor (admin)
       description: Refused while he has groups with active members, keys or running pods.
-      x-owner: person1
       responses:
         "204": {description: Removed}
         "403": {$ref: "#/components/responses/NotAllowed"}
@@ -555,8 +522,7 @@ paths:
     put:
       tags: [department]
       summary: Set a professor's ceiling or tracking only (admin)
-      description: Saved as his professor-level budget policy through Person 2's A4 (D1).
-      x-owner: person1
+      description: Saved as his professor-level budget policy (D1).
       requestBody:
         required: true
         content: {application/json: {schema: {$ref: "#/components/schemas/BudgetSetting"}}}
@@ -573,7 +539,6 @@ paths:
       tags: [department]
       summary: When usage was last read for the department (admin)
       description: The newest usage reading across the department's groups; the dashboard shows "last synced N min ago".
-      x-owner: person1
       responses:
         "200":
           description: OK
@@ -595,7 +560,6 @@ paths:
         Same run as POST /jobs/sync (usage, limits, watchdog), with a login instead of the job
         secret, so the department dashboard's button works. Same database lock: a click during a
         scheduled run answers skipped=true. Written to the audit log as sync.manual.
-      x-owner: person1
       responses:
         "200":
           description: Done
@@ -618,7 +582,6 @@ paths:
       tags: [pods]
       summary: GPU types with live price and availability (for the launch form)
       description: Read through the group's professor's RunPod credential; cached ~5 minutes.
-      x-owner: person1
       parameters:
         - {name: group_id, in: query, required: true, schema: {type: string, format: uuid}}
       responses:
@@ -633,7 +596,6 @@ paths:
       tags: [pods]
       summary: Pods in scope
       description: User - his own. Professor - his groups'. Admin - the department's.
-      x-owner: person1
       parameters:
         - {name: group_id, in: query, schema: {type: string, format: uuid}}
         - {name: include_terminated, in: query, schema: {type: boolean, default: false}}
@@ -648,7 +610,6 @@ paths:
         Pre-launch check: refused unless the team (and the user's own budget, if set) covers
         at least 1 hour of the GPU price plus storage, and the GPU's availability is not NONE.
         Returns at once with state `starting`; poll GET /pods/{id} until `running`.
-      x-owner: person1
       requestBody:
         required: true
         content: {application/json: {schema: {$ref: "#/components/schemas/PodLaunch"}}}
@@ -668,7 +629,6 @@ paths:
       tags: [pods]
       summary: One pod, with connection details when running
       description: "`connection.jupyter_password` is only returned to the pod's owner."
-      x-owner: person1
       responses:
         "200":
           description: The pod
@@ -677,7 +637,6 @@ paths:
     delete:
       tags: [pods]
       summary: Terminate (the pod's owner or the group's professor); deletes its data
-      x-owner: person1
       responses:
         "204": {description: Terminated}
         "403": {$ref: "#/components/responses/NotAllowed"}
@@ -688,7 +647,6 @@ paths:
     post:
       tags: [pods]
       summary: Stop (owner or the group's professor); the volume is kept and still costs storage
-      x-owner: person1
       responses:
         "200":
           description: Stopped
@@ -702,7 +660,6 @@ paths:
     post:
       tags: [pods]
       summary: Start a stopped pod again (owner or the group's professor); same pre-launch check
-      x-owner: person1
       responses:
         "200":
           description: Starting
@@ -713,7 +670,7 @@ paths:
           description: Not stopped, refused by the pre-launch check, or no GPU free on that machine
           content: {application/json: {schema: {$ref: "#/components/schemas/LaunchRefused"}}}
 
-  # ------------------------------------------------------------------ Person 3: escalations
+  # ------------------------------------------------------------------ escalations
   /escalations:
     get:
       tags: [escalations]
@@ -722,7 +679,6 @@ paths:
         The agent's proposals waiting for a human decision, and past decisions.
         A professor sees the ones addressed to him. The department admin sees the ones
         addressed to the department. A student gets an empty list.
-      x-owner: person3
       parameters:
         - {name: status, in: query, required: false, schema: {$ref: "#/components/schemas/EscalationStatus"}}
       responses:
@@ -741,7 +697,6 @@ paths:
         plain sentence (a pod was stopped, a top-up was added,
         a proposal was approved...). Read from the audit log; syncs and logins are left out.
         The department admin and students get 403.
-      x-owner: person3
       parameters:
         - {name: limit, in: query, required: false, schema: {type: integer, minimum: 1, maximum: 50, default: 15}}
         - {name: days, in: query, required: false, schema: {type: integer, enum: [1, 7, 30], default: 30}}
@@ -775,7 +730,6 @@ paths:
         `escalate_to_department` has no action: approving it only acknowledges it.
         If carrying it out fails, the escalation becomes `failed` and the error is in `result`.
         Writes `escalation.approve` (or `escalation.fail`) to the audit log.
-      x-owner: person3
       responses:
         "200":
           description: Decided
@@ -792,7 +746,6 @@ paths:
       tags: [escalations]
       summary: Reject the proposal, with an optional note (the recipient only)
       description: Nothing is changed. Writes `escalation.reject` to the audit log.
-      x-owner: person3
       requestBody:
         required: false
         content:
@@ -808,7 +761,7 @@ paths:
           description: Already decided
           content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}
 
-  # ------------------------------------------------------------------ Person 3: notifications
+  # ------------------------------------------------------------------ notifications
   /notifications:
     get:
       tags: [notifications]
@@ -816,7 +769,6 @@ paths:
       description: |
         The budget warnings written by the agent (`warn_user`). A student sees his own
         groups. A professor sees the groups he owns.
-      x-owner: person3
       parameters:
         - {name: unread_only, in: query, required: false, schema: {type: boolean, default: false}}
       responses:
@@ -830,14 +782,13 @@ paths:
     post:
       tags: [notifications]
       summary: Mark a notification as read
-      x-owner: person3
       responses:
         "200":
           description: Updated
           content: {application/json: {schema: {$ref: "#/components/schemas/Notification"}}}
         "404": {$ref: "#/components/responses/NotFound"}
 
-  # ------------------------------------------------------------------ Person 3: reports
+  # ------------------------------------------------------------------ reports
   /reports/weekly:
     get:
       tags: [reports]
@@ -847,7 +798,6 @@ paths:
         days before. Billable = paid with a department credential. Observed = a professor's
         own credential (watched, not billed). The department sees every professor, a
         professor only his own row. Students get 403.
-      x-owner: person3
       parameters:
         - {name: week_start, in: query, required: false, description: "Defaults to the Monday of the last full week. Format YYYY-MM-DD", schema: {type: string, format: date}}
       responses:
@@ -866,7 +816,6 @@ paths:
         against the report; when the check fails, the model is down, the week had no spend or is
         not over yet, `text` is null and the page shows the report without it. Made once per
         week and reused, so it can be slow only on the first call. Students get 403.
-      x-owner: person3
       parameters:
         - {name: week_start, in: query, required: false, description: "A Monday. Defaults to the Monday of the last full week. Format YYYY-MM-DD", schema: {type: string, format: date}}
       responses:
@@ -886,7 +835,6 @@ paths:
         rate ((approved + failed) / decided), the median hours to decide, and the latest
         rejection notes. A department admin sees his departments' proposals (to their professors
         and to the department), a professor his own. Students get 403.
-      x-owner: person3
       parameters:
         - {name: days, in: query, required: false, description: "30 or 90; leave out for all time", schema: {type: integer, enum: [30, 90]}}
       responses:
@@ -935,7 +883,6 @@ paths:
       tags: [reports]
       summary: Monthly billing report, one row per professor
       description: Department sees all professors, a professor only his own row. Students get 403.
-      x-owner: person3
       parameters:
         - {name: period, in: query, required: true, schema: {type: string, pattern: '^\d{4}-\d{2}$', examples: ["2026-11"]}}
         - {name: format, in: query, required: false, description: "json (default) or csv (a file download)", schema: {type: string, enum: [json, csv], default: json}}
@@ -951,7 +898,6 @@ paths:
     get:
       tags: [reports]
       summary: Spend per month, oldest first (department admin only)
-      x-owner: person3
       responses:
         "200":
           description: One row per month
@@ -967,7 +913,6 @@ paths:
         A student sees his own keys, a professor every key in his groups, the department every
         key (read only). Newest first. The secret is never returned: only the key's status, its
         limit and what it has spent.
-      x-owner: person3
       responses:
         "200":
           description: Keys
@@ -996,7 +941,6 @@ paths:
         now, returned in this response only, and never stored (only its hash). Calling it
         again returns 409. This replaces "show the key once" at approval time, because the
         professor approves but only the student may see the key.
-      x-owner: person3
       requestBody:
         required: true
         content:
@@ -1017,12 +961,11 @@ paths:
         "403": {description: "No approved OpenRouter access in this group", content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}}
         "409": {description: "Key already issued", content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}}
 
-  # ------------------------------------------------------------------ budgets (A4, B10) — Person 2
+  # ------------------------------------------------------------------ budgets
   /budget/summary:
     get:
       tags: [budgets]
       summary: The professor's month at a glance (professor)
-      x-owner: person2
       responses:
         "200":
           description: This month's totals over all his groups
@@ -1037,7 +980,6 @@ paths:
       description: |
         A member gets the team totals and his own sub-budget (`mine`, D9). The professor and
         the department get the team totals; `mine` is null for them.
-      x-owner: person2
       responses:
         "200":
           description: The budget
@@ -1052,7 +994,6 @@ paths:
       description: |
         Applies to the current month at once: the difference from what is already allocated
         this month is written as one `allocation` entry (+ or -).
-      x-owner: person2
       requestBody:
         required: true
         content: {application/json: {schema: {$ref: "#/components/schemas/BudgetPolicy"}}}
@@ -1071,7 +1012,6 @@ paths:
     get:
       tags: [budgets]
       summary: Each member's spend and personal limit this month (its professor)
-      x-owner: person2
       responses:
         "200":
           description: One row per member
@@ -1087,7 +1027,6 @@ paths:
       tags: [budgets]
       summary: Set or remove a member's personal limit inside the team budget (its professor)
       description: "`monthly_amount: null` removes the limit: he shares the team budget again (D9)."
-      x-owner: person2
       requestBody:
         required: true
         content:
@@ -1115,7 +1054,6 @@ paths:
       description: |
         Writes one `adjustment` entry with the note. Reopens a capped group at the next sync.
         Counts against the professor's ceiling like an allocation.
-      x-owner: person2
       requestBody:
         required: true
         content:
@@ -1147,7 +1085,6 @@ paths:
       description: |
         Writes one `adjustment` entry, + or -, with the reason. The ledger is append-only, so a
         mistake is never edited; it is corrected (D8).
-      x-owner: person2
       requestBody:
         required: true
         content:
@@ -1171,7 +1108,7 @@ paths:
           description: Amount is 0, or no note
           content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}
 
-  # ------------------------------------------------------------------ jobs (B5, B7) — Person 2
+  # ------------------------------------------------------------------ jobs
   /jobs/sync:
     post:
       tags: [system]
@@ -1179,7 +1116,6 @@ paths:
       description: |
         Called by pg_cron. The dashboard's "Sync now" (D4) uses POST /department/sync. No Bearer token,
         it needs the `X-Job-Secret` header. A database lock stops overlapping runs.
-      x-owner: person2
       security: []
       parameters:
         - {name: X-Job-Secret, in: header, required: true, schema: {type: string}}
@@ -1202,7 +1138,6 @@ paths:
       tags: [system]
       summary: Carry last month's unused budget into this month (pg_cron, 1st of the month)
       description: Writes at most one `rollover` entry per budget, never more than its cap (D2). Safe to call twice.
-      x-owner: person2
       security: []
       parameters:
         - {name: X-Job-Secret, in: header, required: true, schema: {type: string}}
@@ -1233,7 +1168,6 @@ paths:
         department_id. Never sends the same week twice to the same person; a failed send can be
         sent again. Nobody who opted out (task 10) is written to. Every send is recorded in
         email_log. dry_run builds it and sends nothing.
-      x-owner: person3
       security: []
       parameters:
         - {name: X-Job-Secret, in: header, required: true, schema: {type: string}}
@@ -1285,7 +1219,6 @@ paths:
         Disables the key on OpenRouter (its usage stays readable) and never turns it back on; the
         student can ask for a new one. Only the group's own professor (D21): the department gets
         403. Audited as key.revoke.
-      x-owner: person3
       parameters:
         - {name: key_id, in: path, required: true, schema: {type: string, format: uuid}}
       responses:
@@ -1306,7 +1239,6 @@ paths:
         written: the session is rolled back after every question. `history` is the last few
         messages of the chat, for follow-ups; it is context, not permission. Professors and
         department admins only.
-      x-owner: person2
       requestBody:
         required: true
         content:
@@ -1353,7 +1285,6 @@ paths:
         runs the old agent instead, kept for comparison. It warns and proposes; it never acts. A
         proposal already waiting or made in the last 24 hours is not made again. The name
         /jobs/agent is kept for the schedules.
-      x-owner: person2
       security: []
       parameters:
         - {name: X-Job-Secret, in: header, required: true, schema: {type: string}}
@@ -1396,7 +1327,6 @@ paths:
         Platform admins only (403 for everyone else). Names and emails of department admins,
         never professors, groups, budgets or spend. Nobody becomes a platform admin through the
         API: see backend/scripts/platform_admin.py.
-      x-owner: person1
       responses:
         "200":
           description: Departments
@@ -1406,7 +1336,6 @@ paths:
       tags: [platform]
       summary: Enroll a department and invite its first admin
       description: A new email gets an account and a Supabase invite to set a password. Audited.
-      x-owner: person1
       requestBody:
         required: true
         content:
@@ -1433,7 +1362,6 @@ paths:
     post:
       tags: [platform]
       summary: Add another admin to a department
-      x-owner: person1
       parameters:
         - {name: department_id, in: path, required: true, schema: {type: string, format: uuid}}
       requestBody:
@@ -1847,7 +1775,7 @@ components:
         unassigned: {$ref: "#/components/schemas/Money"}
         total: {$ref: "#/components/schemas/Money"}
 
-    # ------------------------------------------------------------------ budgets (Person 2)
+    # ------------------------------------------------------------------ budgets
     Totals:
       type: object
       required: [funded, spent, remaining]

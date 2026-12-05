@@ -1,4 +1,4 @@
-"""Person 1's agent tools on the real schema: get_usage and list_idle_pods.
+"""The agent tools on the real schema: get_usage and list_idle_pods.
 
 Seed (now = Nov 10, 12:00): FYP Team 1 spent $8.50 on Sara's key and $12.30 on Omar's running
 RTX A4000 pod ($0.17/h); FYP Team 2's only pod (Lina's) is stopped.

@@ -413,7 +413,7 @@ def enforce_budgets(session: Session, period: str, lookup: Lookup, result: Watch
         _pods_stopped_notice(session, group, team, stopped_by_team, result)
 
 
-# ====================================================================== the revoke hook (Person 1's A3)
+# ====================================================================== the revoke hook
 @on_credential_revoked
 def cut_off_on_revoke(session: Session, actor: CurrentUser | None, event: CredentialRevoked) -> None:
     """Revoking a credential (or one professor's grant) cuts off its keys and pods at once,

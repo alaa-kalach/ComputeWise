@@ -1,4 +1,4 @@
-"""The scale seed must never touch the shared or the test database (scale test plan, Person 1)."""
+"""The scale seed must never touch the shared or the test database."""
 
 import pytest
 

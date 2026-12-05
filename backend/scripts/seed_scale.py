@@ -1,7 +1,6 @@
 """Scale seed: a big, made-up department for the chat-vs-baseline scale test.
 
-See "ComputeWise - Scale test plan (chat vs baseline)". This script owns the DATA side
-(Person 1). It writes ONLY to the database given by SCALE_DATABASE_URL, never to the shared
+This script builds the data side of the test. It writes ONLY to the database given by SCALE_DATABASE_URL, never to the shared
 DATABASE_URL or the tests' TEST_DATABASE_URL.
 
 Run from backend/:

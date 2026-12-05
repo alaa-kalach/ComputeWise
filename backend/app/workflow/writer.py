@@ -1,4 +1,4 @@
-"""The LLM writes the text (Person 2, task 4). Code decides; the model only words it.
+"""The LLM writes the text. Code decides; the model only words it.
 
 LLMWriter is a drop-in for the `write` argument of review_team / review_professor:
 

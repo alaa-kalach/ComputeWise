@@ -1,4 +1,4 @@
-"""OpenRouter key-management probe (B3, Person 3): record REAL responses for docs/notes/openrouter.md.
+"""OpenRouter key-management probe: record REAL responses for docs/notes/openrouter.md.
 
 Run from backend/ with OPENROUTER_MANAGEMENT_KEY in the repo's .env:
     python -m scripts.openrouter_probe

@@ -1,4 +1,4 @@
-"""RunPod v2 API probe (Week 1, Person 1): record REAL responses for docs/notes/runpod.md.
+"""RunPod v2 API probe: record REAL responses for docs/notes/runpod.md.
 
 Run from backend/ with RUNPOD_API_KEY in .env:
     python -m scripts.runpod_probe            # asks before creating the pod

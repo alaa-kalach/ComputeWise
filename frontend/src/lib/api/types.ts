@@ -177,7 +177,7 @@ export interface MemberBudget {
   limit: Totals | null; // null = shares the team budget, no personal limit
 }
 
-/** PROPOSED for Person 3 (B3): GET /keys, the caller's OpenRouter keys (never the secret). */
+/** GET /keys: the caller's OpenRouter keys (never the secret). */
 export interface KeySummary {
   id: string;
   group_id: string;
@@ -192,7 +192,7 @@ export interface KeySummary {
 
 
 
-// ---- Person 3: escalations (GET /escalations, contract schema "Escalation") ----
+// ---- Escalations (GET /escalations, contract schema "Escalation") ----
 export type EscalationStatus = "pending" | "approved" | "rejected" | "failed";
 export type EscalationKind =
   | "propose_pod_stop"
@@ -216,7 +216,7 @@ export interface Escalation {
 }
 
 
-// ---- Person 3: weekly report (GET /reports/weekly, contract schema "WeeklyReport") ----
+// ---- Weekly report (GET /reports/weekly, contract schema "WeeklyReport") ----
 export interface GroupWeek {
   group_id: string | null;
   this_week_usd: Money;
@@ -285,7 +285,7 @@ export interface WeeklyReport {
 }
 
 
-// ---- C6 (Person 1): department dashboard ----
+// ---- Department dashboard ----
 
 /** How the department funds a professor: a monthly ceiling, or tracking only (D1). */
 export interface BudgetSetting {
@@ -393,13 +393,13 @@ export interface SyncStatus {
   sync_stale: boolean; // no run in the last 15 minutes
 }
 
-// Ask the analyst (Person 2): read-only questions to the budget analyst.
+// Ask the analyst: read-only questions to the budget analyst.
 export interface AnalystAnswer {
   answer: string;
   tools_used: string[];
   stopped: "done" | "max_steps";
 }
-// ---- Person 3: recent activity on the professor dashboard (GET /activity) ----
+// ---- Recent activity on the professor dashboard (GET /activity) ----
 export interface ActivityItem {
   id: string;
   at: string; // ISO time

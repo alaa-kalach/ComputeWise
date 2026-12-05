@@ -1,4 +1,4 @@
-"""Department tools (Person 3): get_professor_budget and escalate_to_department.
+"""Department tools: get_professor_budget and escalate_to_department.
 
     get_professor_budget(professor_id)          read: one professor's ceiling, spend and demand
     escalate_to_department(professor_id, reason) action: ask the department admin to decide

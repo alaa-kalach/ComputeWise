@@ -1,4 +1,4 @@
-"""get_usage (Person 1, Week 3): spend of one team per key and per pod, with the top drivers.
+"""get_usage: spend of one team per key and per pod, with the top drivers.
 
 The agent uses this tool to explain WHY a team spends fast ("most of this week's spend is one
 A100 pod"). It only reads. The shape matches evaluation/world/sim_server.py, so the agent sees

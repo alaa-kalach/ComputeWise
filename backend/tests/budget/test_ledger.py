@@ -88,7 +88,7 @@ def test_professor_unallocated():
 
 
 def test_matches_the_seed_ledger():
-    """Cross-check against Person 1's seed: the numbers its docstring promises."""
+    """Cross-check against the seed: the numbers its docstring promises."""
     now = datetime(2026, 11, 10, 12, tzinfo=timezone.utc)
     entries = [r for r in build(now) if r.__tablename__ == "ledger_entries"]
     fyp1 = team_totals(entries, seed_id("fyp1"), "2026-11")

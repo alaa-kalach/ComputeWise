@@ -58,7 +58,7 @@ class EscalationService:
                  now: Callable[[], datetime] = datetime.utcnow,
                  cooldown_hours: int = DEFAULT_COOLDOWN_HOURS):
         self.store = store
-        # kind -> function(escalation) -> dict. Person 1 and 2's adapters plug in here.
+        # kind -> function(escalation) -> dict. The provider adapters plug in here.
         self.executors = {"escalate_to_department": _acknowledge, **(executors or {})}
         self.write_audit = write_audit
         self.can_act = can_act

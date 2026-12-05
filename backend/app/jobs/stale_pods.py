@@ -1,4 +1,4 @@
-"""Long-stopped RunPod pods (Person 2): a stopped pod keeps its disk, and the disk is billed.
+"""Long-stopped RunPod pods: a stopped pod keeps its disk, and the disk is billed.
 
 A pod left stopped for weeks quietly costs storage and holds files nobody looks at. Each
 sync (every 5 minutes) this step checks every stopped pod:

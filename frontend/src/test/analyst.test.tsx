@@ -1,4 +1,4 @@
-// Ask the analyst (Person 2): the box on the professor and department dashboards, on the mocks.
+// Ask the analyst: the box on the professor and department dashboards, on the mocks.
 
 import { render, screen, within } from "@testing-library/react";
 import { Formatted } from "../pages/reports/AskAnalyst";

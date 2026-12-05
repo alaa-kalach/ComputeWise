@@ -1,4 +1,4 @@
-"""list_idle_pods (Person 1, Week 3): running pods of one team whose GPU has sat unused.
+"""list_idle_pods: running pods of one team whose GPU has sat unused.
 
 RunPod only tells us the GPU utilisation at the moment we ask (runtime.gpus[0].util). "Idle for
 40 hours" therefore needs a history, which we keep on the pod's own row:

@@ -1,7 +1,7 @@
 """Escalation and notification records (A6).
 
 Plain dataclasses with the same fields the database tables will have. When
-Person 1's schema lands, these become SQLModel tables in backend/app/models/
+the database schema lands, these become SQLModel tables in backend/app/models/
 and the InMemoryStore is replaced by a database store with the same methods.
 """
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""The professor review as a workflow (Person 2, task 2): the same four steps as the team review.
+"""The professor review as a workflow: the same four steps as the team review.
 
     1. READ     get_professor_budget (who pays, ceiling, spend, projected demand) and, for each
                 of his teams, get_usage and detect_spend_anomalies.

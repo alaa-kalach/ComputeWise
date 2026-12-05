@@ -33,7 +33,7 @@ stops pods at 100% is the sync, so a pod started now might never be stopped.
 
 State: issued_resources.status is running/stopped/terminated. "starting" vs "running" is
 details["ready"], set the first time GET /pods/{id} sees the pod's runtime. The sync job
-(Person 2) is what moves pods to stopped/terminated when RunPod changes them on its own;
+is what moves pods to stopped/terminated when RunPod changes them on its own;
 GET /pods/{id} shows the live state but only records readiness.
 
 Every launch, stop, start and terminate writes an audit entry (D12).

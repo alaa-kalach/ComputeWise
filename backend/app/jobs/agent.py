@@ -19,8 +19,8 @@ HOW THE TOOLS PLUG IN. The agent's tools are plain functions in app/agent/tools/
 is found by name: a function called `tool_<name>` whose first argument is the database
 session and whose other arguments are the tool's own, for example
 
-    def tool_get_usage(session, team_id): ...      # in app/agent/tools/usage.py (Person 1)
-    def tool_warn_user(session, team_id, message): ...  # in warn.py (Person 2)
+    def tool_get_usage(session, team_id): ...      # in app/agent/tools/usage.py
+    def tool_warn_user(session, team_id, message): ...  # in warn.py
 
 and it returns a dict with a "status" ("ok" or "failed"). Until every tool the run needs
 exists, the endpoint answers 503 and lists the missing ones, so nothing half-works.

@@ -1,4 +1,4 @@
-"""Long-stopped pods: warn the team at 23 days, ask the professor to delete at 30 (Person 2).
+"""Long-stopped pods: warn the team at 23 days, ask the professor to delete at 30.
 
 The seed's Lina pod (FYP Team 2, Karim's) is stopped, with a pod.stop audit entry on
 2026-11-10 10:00 UTC. Times below count from that stop.

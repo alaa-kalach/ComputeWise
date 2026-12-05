@@ -1,4 +1,4 @@
-"""Person 2's agent tools on the real schema: get_budgets, warn_user and the propose_* tools.
+"""The agent tools on the real schema: get_budgets, warn_user and the propose_* tools.
 
 Seed (now = Nov 10, 12:00): FYP Team 1 has $100 (50 allocated + 50 rolled over) and spent
 $20.80 on Omar's running pod and Sara's key; FYP Team 2 has $50 and spent $41 (82%), its

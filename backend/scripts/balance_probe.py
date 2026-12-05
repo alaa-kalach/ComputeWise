@@ -1,4 +1,4 @@
-"""Account balance probe (Fix 5, Person 3): record the REAL shape of the two balance calls.
+"""Account balance probe: record the REAL shape of the two balance calls.
 
 Run from backend/ with OPENROUTER_MANAGEMENT_KEY and RUNPOD_API_KEY in the repo's .env:
     python -m scripts.balance_probe

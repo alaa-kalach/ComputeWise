@@ -4,7 +4,7 @@
 
 ADAPTER_MODE in .env picks the implementation:
     mock  (default) the fakes in mock.py: no network, no money
-    real            openrouter.py (Person 3) and runpod.py (Person 1)
+    real            openrouter.py and runpod.py
 
 Tests can pass mode="mock" directly. Never log or store the secret you pass in.
 """

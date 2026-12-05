@@ -1,6 +1,6 @@
 """The generated part of the scale seed: about 30 professors and 100 teams with 75 days of spend.
 
-Used by scripts/seed_scale.py (scale test plan, Person 1). Pure data building: no database,
+Used by scripts/seed_scale.py. Pure data building: no database,
 no clock. The same `now` and the same random seed always give the same rows.
 
 Background teams are made SAFE on purpose: steady spend well inside their budget, no jump,
@@ -545,7 +545,7 @@ def make_world(now: datetime, rng: random.Random) -> World:
 
 
 def manifest(world: World, seed: int) -> dict:
-    """What was planted, for evaluation/chat/scale_manifest.json (Person 2's cross-check only:
+    """What was planted, for evaluation/chat/scale_manifest.json (a cross-check only:
     the right answers come from answer_key.py, never from this file)."""
     planted: list[dict] = []
     for prof in world.profs:
