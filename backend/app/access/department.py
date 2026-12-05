@@ -40,6 +40,7 @@ from app.access.credentials import CredentialRevoked, _run_revoke_hooks
 from app.budget.ledger import ZERO, period_of, professor_totals
 from app.core.audit import write_audit
 from app.core.invite import send_invite
+from app.core.people import refresh_unused_account
 from app.core.money import Money, NonNegativeMoney
 from app.core.scoping import Scope, ScopeDep
 from app.jobs.sync_health import last_sync_run_at, sync_is_stale
@@ -221,10 +222,13 @@ def add_professor(body: ProfessorIn, scope: ScopeDep) -> ProfessorAddedOut:
 
     user = session.exec(select(User).where(func.lower(User.email) == body.email)).first()
     new_user = user is None
+    fresh_start = False
     if user is None:
         user = User(name=body.name, email=body.email)
         session.add(user)
         session.flush()
+    else:
+        fresh_start = refresh_unused_account(session, user, body.name)  # an old, unused row: new name
 
     prof = session.exec(select(Professor).where(Professor.user_id == user.id)).first()
     restored = False
@@ -243,7 +247,7 @@ def add_professor(body: ProfessorIn, scope: ScopeDep) -> ProfessorAddedOut:
         # Before the invite: a refused budget (422) must not leave an invite behind.
         _apply_budget_setting(scope, prof, body.budget_setting)
 
-    invited = send_invite(user.email) if new_user else False
+    invited = send_invite(user.email) if (new_user or fresh_start) else False
     write_audit(
         session, scope.me, "professor.add", "professor", prof.id,
         {"user_id": user.id, "email": user.email, "new_user": new_user, "restored": restored, "invited": invited},
