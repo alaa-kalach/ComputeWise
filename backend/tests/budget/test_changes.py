@@ -147,6 +147,16 @@ def test_correction_can_take_money_back(client, session):
     assert lines(session, FYP1)[-1].note == "Correction: typed 50 instead of 40"
 
 
+def test_correction_cannot_take_more_than_the_team_has_left(client, session):
+    before = len(lines(session, FYP1))
+    left = client.get(f"/groups/{FYP1}/budget", headers=auth("karim")).json()["team"]["remaining"]
+    r = post(client, f"/groups/{FYP1}/corrections", "karim", amount="-1000", note="too much")
+    assert r.status_code == 409 and r.json()["remaining"] == left
+    assert len(lines(session, FYP1)) == before  # nothing written
+    # exactly what is left is fine
+    assert post(client, f"/groups/{FYP1}/corrections", "karim", amount=f"-{left}", note="all of it").status_code == 201
+
+
 def test_correction_adding_money_respects_the_ceiling(client):
     assert post(client, f"/groups/{FYP1}/corrections", "karim", amount="301", note="x").status_code == 409
     assert post(client, f"/groups/{FYP1}/corrections", "karim", amount="0", note="x").status_code == 422

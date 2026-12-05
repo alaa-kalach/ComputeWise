@@ -476,6 +476,18 @@ def top_up(group_id: uuid.UUID, body: TopUpIn, scope: ScopeDep):
 def correct(group_id: uuid.UUID, body: CorrectionIn, scope: ScopeDep):
     session = scope.session
     group = scope.require_manage_group(group_id)
+    if body.amount < ZERO:  # taking money back: never more than the team has left
+        period = current_period()
+        left = team_totals(_entries(session, period, [group.id]), group.id, period).remaining
+        if -body.amount > left:
+            left = max(ZERO, left)
+            return JSONResponse(
+                status_code=status.HTTP_409_CONFLICT,
+                content={
+                    "detail": f"That's more than the team has left: ${left:,.2f}.",
+                    "remaining": str(money(left)),
+                },
+            )
     try:
         _check_can_give(session, group.professor_id, body.amount)  # only checks when adding money
     except OverAllocation as e:
