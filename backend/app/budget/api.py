@@ -101,6 +101,7 @@ class GroupBudgetOut(BaseModel):
     period: str
     team: TotalsOut
     mine: TotalsOut | None
+    my_spent: Money  # what the viewer himself spent here this month, with or without a limit
     available: Money
     policy: PolicyOut | None
     rolled_over: Money
@@ -234,6 +235,7 @@ def build_group_budget(session: Session, group: Group, viewer_id: uuid.UUID) -> 
         period=period,
         team=TotalsOut.of(team),
         mine=TotalsOut.of(mine) if mine else None,
+        my_spent=user_totals(entries, viewer_id, group.id, period).spent,
         available=available_to_user(team, mine),
         policy=(
             PolicyOut(monthly_amount=policy.monthly_amount, rollover=policy.rollover, rollover_cap=policy.rollover_cap)

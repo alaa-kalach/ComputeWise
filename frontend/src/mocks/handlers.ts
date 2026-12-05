@@ -84,6 +84,7 @@ function budgetFor(group: string, p: Persona | null): GroupBudget {
 
   return {
     group_id: group, period: world.period, team, mine, available: money(left),
+    my_spent: p ? totals(group, p.key).spent : money(0),
     policy: world.teamPolicies[group] ?? null,
     rolled_over: money(sum(rows.filter((r) => r.type === "rollover"))),
     by_provider: { openrouter: spentOn("openrouter"), runpod: spentOn("runpod") },

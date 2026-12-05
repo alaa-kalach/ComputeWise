@@ -71,6 +71,10 @@ export function UserDashboard() {
   if (!data) return <Loading what="your groups" />;
 
   const active = data.groups.filter((g) => g.membership.status === "active");
+  // His own money this month, all groups together: what he spent, out of that plus what he
+  // can still spend (nothing more in a group where he is suspended).
+  const mySpent = data.groups.reduce((a, g) => a + Number(g.budget.my_spent), 0);
+  const myTotal = mySpent + active.reduce((a, g) => a + Number(g.budget.available), 0);
   return (
     <>
       <div className="hero-band">
@@ -91,6 +95,9 @@ export function UserDashboard() {
               </>
             )}
           </h1>
+          <p className="hero-mine">
+            You've spent <strong>{usd(String(mySpent))} / {usd(String(myTotal))}</strong> this month.
+          </p>
           <p>Each group has its own budget from its professor, and spends only from it.</p>
         </section>
 

@@ -125,6 +125,13 @@ describe("C4: user dashboard", () => {
     expect(screen.getAllByRole("meter")).toHaveLength(2);
   });
 
+  it("shows what the student himself has spent, out of his total", async () => {
+    await signInAs(/Sara Mansour/);
+    const line = await screen.findByText(/You've spent/);
+    // Seed: $8.50 of $20 in FYP Team 1 and $15.20 of $40 in Research Lab.
+    expect(line).toHaveTextContent("You've spent $23.70 / $60.00 this month.");
+  });
+
   it("tells the student the watchdog stopped his pod with less than 5 minutes of budget left", async () => {
     world.pods = world.pods.map((p) => (p.id === "res_lina_pod" ? { ...p, stopped_by: "watchdog" as const } : p));
     await signInAs(/Lina Saleh/);

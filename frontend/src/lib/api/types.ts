@@ -151,6 +151,7 @@ export interface GroupBudget {
   period: string; // "YYYY-MM"
   team: Totals;
   mine: Totals | null;
+  my_spent: Money; // what the viewer himself spent in this group this month, limit or not
   available: Money;
   policy: BudgetPolicy | null; // null = no budget set yet
   rolled_over: Money;

@@ -130,6 +130,16 @@ def test_top_up_reopens_a_capped_team(client, session):
     assert any(a.details.get("kind") == "top_up" for a in audits(session, "ledger.adjustment"))
 
 
+def test_a_student_sees_his_own_spend_with_or_without_a_limit(client, session):
+    url = f"/groups/{FYP2}/budget"
+    before = D(client.get(url, headers=auth("lina")).json()["my_spent"])
+    session.add(spend_entry(LINA, FYP2, current_period(), D("1.5"), provider=Provider.runpod,
+                            credential_id=seed_id("cred_dept_rp"), resource_id=seed_id("res_lina_pod")))
+    session.commit()
+    assert D(client.get(url, headers=auth("lina")).json()["my_spent"]) == before + D("1.5")
+    assert D(client.get(url, headers=auth("karim")).json()["my_spent"]) == 0  # the professor spent nothing
+
+
 def test_top_up_needs_a_reason_and_a_positive_amount(client):
     url = f"/groups/{FYP2}/top-ups"
     assert post(client, url, "karim", amount="20", note="  ").status_code == 422
