@@ -9,6 +9,22 @@ import { useAuth } from "../lib/auth";
 import { SignInHero } from "./SignIn";
 
 const MIN_LENGTH = 8;
+// The symbols Supabase counts when its "required characters" setting includes symbols.
+const SYMBOLS = "!@#$%^&*()_+-=[]{};'\\:\"|<>?,./`~";
+
+/** What a new password still lacks, as short phrases ("a digit"); empty when it is fine. */
+export function passwordProblems(password: string): string[] {
+  const missing: string[] = [];
+  if (password.length < MIN_LENGTH) missing.push(`at least ${MIN_LENGTH} characters`);
+  if (!/[A-Za-z]/.test(password)) missing.push("a letter");
+  if (!/[0-9]/.test(password)) missing.push("a digit");
+  if (![...password].some((c) => SYMBOLS.includes(c))) missing.push("a symbol");
+  return missing;
+}
+
+function listOf(items: string[]): string {
+  return items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
 
 export function SetPassword() {
   const { me, passwordSetup, setNewPassword, signOut } = useAuth();
@@ -20,7 +36,8 @@ export function SetPassword() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (password.length < MIN_LENGTH) return setError(`Use at least ${MIN_LENGTH} characters.`);
+    const missing = passwordProblems(password);
+    if (missing.length) return setError(`Your password needs ${listOf(missing)}.`);
     if (password !== confirm) return setError("The two passwords don't match.");
     setBusy(true);
     setError(await setNewPassword(password));
@@ -49,7 +66,9 @@ export function SetPassword() {
             <div className="field">
               <label htmlFor="new-password">{invite ? "Password" : "New password"}</label>
               <PasswordInput id="new-password" autoComplete="new-password" required value={password} onChange={setPassword} />
-              <span className="hint">At least {MIN_LENGTH} characters.</span>
+              <span className="hint">
+                At least {MIN_LENGTH} characters, with a letter, a digit and a symbol (like ! @ # - _).
+              </span>
             </div>
             <div className="field">
               <label htmlFor="confirm-password">Type it again</label>

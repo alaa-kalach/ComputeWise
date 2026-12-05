@@ -95,7 +95,7 @@ describe("arriving from an invite email", () => {
     await userEvent.type(screen.getByLabelText("Password"), "short");
     await userEvent.type(screen.getByLabelText("Type it again"), "short");
     await userEvent.click(save);
-    expect(await screen.findByText("Use at least 8 characters.")).toBeInTheDocument();
+    expect(await screen.findByText("Your password needs at least 8 characters, a digit and a symbol.")).toBeInTheDocument();
 
     await userEvent.clear(screen.getByLabelText("Password"));
     await userEvent.type(screen.getByLabelText("Password"), "long-enough-1");
@@ -106,11 +106,33 @@ describe("arriving from an invite email", () => {
     expect(fake.state.updated).toEqual([]);
   });
 
+  it("needs a letter, a digit and a symbol", async () => {
+    openFromEmail(INVITE);
+    const save = await screen.findByRole("button", { name: "Save password" });
+    const tryPassword = async (pw: string) => {
+      await userEvent.clear(screen.getByLabelText("Password"));
+      await userEvent.type(screen.getByLabelText("Password"), pw);
+      await userEvent.clear(screen.getByLabelText("Type it again"));
+      await userEvent.type(screen.getByLabelText("Type it again"), pw);
+      await userEvent.click(save);
+    };
+    await tryPassword("longpassword");
+    expect(await screen.findByText("Your password needs a digit and a symbol.")).toBeInTheDocument();
+    await tryPassword("12345678!");
+    expect(await screen.findByText("Your password needs a letter.")).toBeInTheDocument();
+    await tryPassword("password12");
+    expect(await screen.findByText("Your password needs a symbol.")).toBeInTheDocument();
+    expect(fake.state.updated).toEqual([]);
+    await tryPassword("password12!");
+    expect(await screen.findByText("Omar's dashboard")).toBeInTheDocument();
+    expect(fake.state.updated).toEqual(["password12!"]);
+  });
+
   it("shows Supabase's refusal and stays on the page", async () => {
     fake.state.updateError = "Password is known to be weak and easy to guess, please choose a different one.";
     openFromEmail(INVITE);
-    await userEvent.type(await screen.findByLabelText("Password"), "password123");
-    await userEvent.type(screen.getByLabelText("Type it again"), "password123");
+    await userEvent.type(await screen.findByLabelText("Password"), "password-123");
+    await userEvent.type(screen.getByLabelText("Type it again"), "password-123");
     await userEvent.click(screen.getByRole("button", { name: "Save password" }));
     expect(await screen.findByText(/known to be weak/)).toBeInTheDocument();
     expect(screen.queryByText("Omar's dashboard")).toBeNull();
