@@ -37,7 +37,7 @@ export function RecentActivity({
   view?: ActivityView;
   professors?: Pick<Professor, "id" | "name">[]; // department view: the filter's choices
 }) {
-  const [days, setDays] = useState<number>(7);
+  const [days, setDays] = useState<number>(1); // starts at the last 24 hours
   const [professorId, setProfessorId] = useState<string>("");
   const department = view === "department";
   // refreshKey changes after anything done on the dashboard, so it shows at once.
@@ -46,7 +46,7 @@ export function RecentActivity({
     [days, refreshKey, view, professorId],
     { refreshEveryMs: 60_000 },
   );
-  const range = RANGES.find((r) => r.days === days) ?? RANGES[1];
+  const range = RANGES.find((r) => r.days === days) ?? RANGES[0];
 
   // Folded like "Last week's report", so it doesn't take the whole page; opened on demand.
   return (

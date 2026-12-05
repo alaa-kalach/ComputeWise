@@ -149,6 +149,15 @@ describe("Members: what happened to the invite email", () => {
       .toBeInTheDocument();
   });
 
+  it("the message is gone when the window is closed and opened again", async () => {
+    await addToFirstTeam("new.three@students.example.edu", "New Three");
+    expect(await screen.findByText(/New Three was added/)).toBeInTheDocument();
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Close" }));
+    await userEvent.click(screen.getAllByRole("button", { name: "Members" })[0]);
+    await screen.findByRole("dialog");
+    expect(screen.queryByText(/New Three was added/)).toBeNull();
+  });
+
   it("a new person whose invite failed: warns, so it isn't silent", async () => {
     world.invitesFail = true;
     await addToFirstTeam("new.two@students.example.edu", "New Two");

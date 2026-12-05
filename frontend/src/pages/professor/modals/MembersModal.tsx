@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Button, Modal, Notice, Tag } from "../../../components/ui";
 import {
@@ -50,6 +50,18 @@ export function MembersModal({
   const [added, setAdded] = useState<{ kind: "info" | "warning"; text: string } | null>(null);
   // After saving a limit the team can't cover in full: says what the student can really spend.
   const [savedNote, setSavedNote] = useState<{ where: string; text: string } | null>(null);
+
+  // Each opening starts clean: messages, errors and half-typed input from last time are gone.
+  useEffect(() => {
+    if (!open) {
+      setError(null);
+      setEditing(null);
+      setEmail("");
+      setName("");
+      setAdded(null);
+      setSavedNote(null);
+    }
+  }, [open]);
 
   const { data, reload } = useAsync(async () => {
     if (!open) return null;
