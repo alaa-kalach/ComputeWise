@@ -1,5 +1,5 @@
 {
- "about": "hold-out set, today 2026-12-04, db scale",
+ "about": "hold-out set, today 2026-12-04, db scale; expected tools added Dec 5 from the question and the tool descriptions (either tool of a group counts), scored on the saved run by rescore_tools.py",
  "questions": [
   {
    "id": "hold_01",
@@ -13,6 +13,11 @@
    ],
    "must_not_list": [
     "Test NLP FYP"
+   ],
+   "expected_any_of": [
+    [
+     "spend_by_team"
+    ]
    ]
   },
   {
@@ -25,6 +30,12 @@
    ],
    "must_not_list": [
     "Prof. Mira Hajj"
+   ],
+   "expected_any_of": [
+    [
+     "list_my_teams",
+     "professor_budgets"
+    ]
    ]
   },
   {
@@ -34,6 +45,12 @@
    "question": "What is the total spend across all teams this month?",
    "must_amounts": [
     750.51
+   ],
+   "expected_any_of": [
+    [
+     "spend_by_team",
+     "professor_budgets"
+    ]
    ]
   },
   {
@@ -43,6 +60,11 @@
    "question": "How much was spent on RunPod this month?",
    "must_amounts": [
     241.37
+   ],
+   "expected_any_of": [
+    [
+     "get_spend_by_account"
+    ]
    ]
   },
   {
@@ -52,6 +74,12 @@
    "question": "How much did Prof. Joe Khalil's teams spend in total this month?",
    "must_amounts": [
     20.36
+   ],
+   "expected_any_of": [
+    [
+     "professor_budgets",
+     "get_professor_budget"
+    ]
    ]
   },
   {
@@ -61,6 +89,12 @@
    "question": "How many professors are in the department?",
    "must_amounts": [
     34
+   ],
+   "expected_any_of": [
+    [
+     "list_professors",
+     "professor_budgets"
+    ]
    ]
   },
   {
@@ -73,6 +107,11 @@
    ],
    "must_not_list": [
     "Issa Robotics FYP"
+   ],
+   "expected_any_of": [
+    [
+     "spend_by_team"
+    ]
    ]
   },
   {
@@ -191,6 +230,11 @@
     "Yammine Generative Art Lab",
     "Yammine Graph ML Lab",
     "Yammine NLP Project"
+   ],
+   "expected_any_of": [
+    [
+     "teams_at_risk"
+    ]
    ]
   },
   {
@@ -200,6 +244,11 @@
    "question": "How many teams are on track to spend more than they were given this month?",
    "must_amounts": [
     9
+   ],
+   "expected_any_of": [
+    [
+     "teams_at_risk"
+    ]
    ]
   },
   {
@@ -209,6 +258,11 @@
    "question": "How much have my teams spent in total this month?",
    "must_amounts": [
     59.41
+   ],
+   "expected_any_of": [
+    [
+     "spend_by_team"
+    ]
    ]
   },
   {
@@ -221,6 +275,11 @@
    ],
    "must_not_list": [
     "Test Vision Lab"
+   ],
+   "expected_any_of": [
+    [
+     "spend_by_team"
+    ]
    ]
   },
   {
@@ -230,6 +289,11 @@
    "question": "How much have my teams spent in total this month?",
    "must_amounts": [
     61.8
+   ],
+   "expected_any_of": [
+    [
+     "spend_by_team"
+    ]
    ]
   },
   {
@@ -242,6 +306,11 @@
    ],
    "must_not_list": [
     "FYP Team 1"
+   ],
+   "expected_any_of": [
+    [
+     "spend_by_team"
+    ]
    ]
   }
  ]
