@@ -58,25 +58,38 @@ def _professor_names(session: Session, teams: list[Group]) -> dict[uuid.UUID, st
 
 
 def tool_teams_at_risk(session: Session, allowed: set[uuid.UUID]) -> dict:
-    """The teams projected to use more than they were funded this month, soonest to run out first.
-    Same rule as forecast_spend (the recent daily rate continues to the end of the month)."""
+    """Every team the asker sees, checked with forecast_spend (the recent daily rate continues to
+    the end of the month). at_risk_count says how many will run out this month; `teams` lists them,
+    soonest first. `closest_to_running_out` is always filled when any team has money, at risk or
+    not, so "none will run out; the closest is X" can be answered from one call."""
     teams = _teams(session, allowed)
     profs = _professor_names(session, teams)
-    at_risk = []
+    at_risk, checked = [], []
     for g in teams:
+        if g.archived_at is not None:
+            continue
         f = tool_forecast_spend(session, str(g.id))
-        if f.get("status") != "ok" or not f["will_exceed"]:
-            continue  # a failed forecast is a team with no money and no spend: nothing to run out of
-        at_risk.append({
+        if f.get("status") != "ok":
+            continue  # a team with no money and no spend: nothing to run out of
+        row = {
             "team": g.name, "professor": profs.get(g.professor_id),
             "funded_usd": f["balance_usd"], "spent_usd": f["spent_usd"], "remaining_usd": f["remaining_usd"],
             "projected_total_usd": f["projected_total_usd"], "days_until_runout": f["days_until_runout"],
-            "days_left_in_month": f["days_left"],
-        })
+            "days_left_in_month": f["days_left"], "will_run_out_this_month": bool(f["will_exceed"]),
+        }
+        checked.append(row)
+        if f["will_exceed"]:
+            at_risk.append(row)
     at_risk.sort(key=lambda r: (r["days_until_runout"] is None, r["days_until_runout"] or 0.0, r["team"]))
-    return {"status": "ok", "teams_checked": len(teams), "teams_at_risk": len(at_risk),
-            "note": "Only teams projected to use more than they were funded this month are listed, soonest "
-                    "to run out first. A team that is not listed is not at risk. A team at risk needs a top-up.",
+
+    def share_left(r: dict) -> float:
+        return r["remaining_usd"] / r["funded_usd"] if r["funded_usd"] else 0.0
+
+    closest = at_risk[0] if at_risk else (min(checked, key=lambda r: (share_left(r), r["team"])) if checked else None)
+    return {"status": "ok", "teams_checked": len(checked), "at_risk_count": len(at_risk),
+            "closest_to_running_out": closest,
+            "closest_is": ("the team that runs out first" if at_risk else
+                           "the team with the smallest share of its money left (no team runs out this month)"),
             "teams": at_risk}
 
 
@@ -92,9 +105,15 @@ def tool_spend_by_team(session: Session, allowed: set[uuid.UUID], period: str | 
                 LedgerEntry.period == period, LedgerEntry.type == LedgerType.spend,
                 LedgerEntry.group_id.in_({g.id for g in teams}))).all():  # type: ignore[attr-defined]
             spent[gid] += -amount
-    rows = sorted(({"team": g.name, "spent_usd": _money(spent.get(g.id, Decimal(0)))} for g in teams),
+    # A deleted team still counts (its spend happened) but says so: listed as a live team, it read
+    # as one of the professor's current teams (Dec 5, "FYP Team 3: $0.00").
+    rows = sorted(({"team": g.name + (" (deleted)" if g.archived_at is not None else ""),
+                    "spent_usd": _money(spent.get(g.id, Decimal(0)))} for g in teams),
                   key=lambda r: (-r["spent_usd"], r["team"]))
-    return {"status": "ok", "period": period, "teams": len(rows),
+    # The teams with no spend come first, as their own list: they sit at the end of a long list, and on
+    # 106 teams the chat went looking team by team and ran out of steps (dev set, Dec 5).
+    none = [r["team"] for r in rows if r["spent_usd"] == 0 and not r["team"].endswith("(deleted)")]
+    return {"status": "ok", "period": period, "teams": len(rows), "no_spend_count": len(none), "no_spend": none,
             "total_spent_usd": _money(sum(spent.values(), Decimal(0))), "spent_by_team": rows}
 
 
@@ -123,27 +142,43 @@ def tool_spend_jumps(session: Session, allowed: set[uuid.UUID]) -> dict:
             "teams": rows}
 
 
+NEAR_CEILING = 0.8  # "close to his ceiling": 80% spent, or on course to pass it this month
+
+
 def tool_professor_budgets(session: Session, allowed: set[uuid.UUID]) -> dict:
-    """Every professor of the department in one list: ceiling, spend, share of the ceiling spent,
-    and the billable and observed spend, with the department totals first."""
+    """Every professor of the department in one list, with the department totals first.
+
+    budget_ceiling_usd is his monthly budget from the department (None = tracking only: no
+    ceiling, so he can't be near one). near_ceiling = 80% of it spent, or projected to pass it by
+    the end of the month. `near_ceiling` at the top names those professors, so "none" is an answer."""
     rows = []
     for pid in allowed:
         p = tool_get_professor_budget(session, str(pid))
         if p.get("status") != "ok":
             continue  # a removed professor
+        ceiling = p["grant_ceiling_usd"]  # the shared tool's name for his BUDGET ceiling
+        pct = p["pct_of_ceiling_spent"]
+        near = ceiling is not None and ((pct or 0.0) >= NEAR_CEILING or bool(p["will_exceed_ceiling"]))
         rows.append({
-            "professor": p["name"], "grant_ceiling_usd": p["grant_ceiling_usd"], "spent_usd": p["spent_usd"],
-            "pct_of_ceiling_spent": p["pct_of_ceiling_spent"], "billable_usd": p["billable_spent_usd"],
-            "observed_usd": p["observed_spent_usd"], "projected_demand_usd": p["projected_demand_usd"],
-            "will_exceed_ceiling": p["will_exceed_ceiling"], "teams": len(p["team_ids"]),
+            "professor": p["name"], "budget_ceiling_usd": ceiling, "tracking_only": ceiling is None,
+            "spent_usd": p["spent_usd"], "share_of_ceiling_spent": pct,
+            "projected_month_total_usd": p["projected_demand_usd"],
+            "projected_to_pass_ceiling": bool(p["will_exceed_ceiling"]), "near_ceiling": near,
+            "billable_usd": p["billable_spent_usd"], "observed_usd": p["observed_spent_usd"],
+            "teams": len(p["team_ids"]),
         })
-    rows.sort(key=lambda r: (r["pct_of_ceiling_spent"] is None, -(r["pct_of_ceiling_spent"] or 0.0),
+    rows.sort(key=lambda r: (r["share_of_ceiling_spent"] is None, -(r["share_of_ceiling_spent"] or 0.0),
                              r["professor"] or ""))
-    return {"status": "ok", "professors": len(rows),
+    near = [r["professor"] for r in rows if r["near_ceiling"]]
+    # What to bill each professor, as its own list: the chat once gave the department's total as one
+    # professor's bill (dev set, Dec 5). Billable = spent through a department account.
+    bill = sorted(({"professor": r["professor"], "bill_usd": r["billable_usd"]} for r in rows if r["billable_usd"] > 0),
+                  key=lambda b: b["professor"] or "")
+    return {"status": "ok", "professors": len(rows), "bill_each_professor": bill,
+            "near_ceiling_count": len(near), "near_ceiling": near,
+            "with_a_ceiling": sum(1 for r in rows if not r["tracking_only"]),
+            "tracking_only": sum(1 for r in rows if r["tracking_only"]),
             "total_spent_usd": _money(sum(r["spent_usd"] for r in rows)),
             "total_billable_usd": _money(sum(r["billable_usd"] for r in rows)),
             "total_observed_usd": _money(sum(r["observed_usd"] for r in rows)),
-            "note": "Sorted by the share of the grant ceiling already spent, highest first (the first one is "
-                    "closest to his ceiling); professors with no ceiling (tracking only) come last. "
-                    "billable_usd is what the department pays and bills him; observed_usd is spend on his own account.",
             "professor_list": rows}

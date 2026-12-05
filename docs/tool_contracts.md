@@ -34,6 +34,28 @@ does when the input is wrong or out of date. `backend/tests/agent/test_tool_cont
 | `list_idle_pods` | `team_id` | `idle_pods`: running pods whose GPU sat unused (ids are the ones `propose_pod_stop` takes) | the id is not a team |
 | `get_professor_budget` | `professor_id` | ceiling, allocated, spent, billable and observed, projected demand, `will_exceed_ceiling`, `team_ids` | the id is not a professor |
 
+## Analyst-only read tools (the chat, `backend/app/analyst/`)
+
+The chat analyst also reads these. Each covers ALL the teams (or professors) the asker may see in one
+call and does the counting, adding and subtracting in code, so the model only reads the answer.
+
+| Tool | Who | Gives back |
+|---|---|---|
+| `teams_at_risk` | both | `at_risk_count`, the teams that run out this month (soonest first), and `closest_to_running_out`, filled even when none runs out |
+| `spend_by_team` | both | every team's spend for a month, biggest first, with the total |
+| `spend_jumps` | both | the teams whose spend suddenly jumped |
+| `recent_activity` | both | who did what (the same lines as Recent activity on the dashboard), filtered by `what` (pods, keys, money, access, assistant, department), with `count_by_action`; a stopped pod and a deleted pod are separate actions |
+| `compare_teams` | both | two teams' spend in one month and `a_minus_b_usd`, `change_percent` |
+| `compare_months` | both | this month against last month (or two named months), for all teams or one, and `a_minus_b_usd` |
+| `compare_professors` | department | two professors' teams' spend in one month and `a_minus_b_usd` |
+| `list_professors` | department | `professor_count`, `team_count`, and each professor's team count |
+| `professor_budgets` | department | each professor's `budget_ceiling_usd` (null = tracking only), spend, share spent, projection, and `near_ceiling` (80% spent or projected to pass) |
+| `get_spend_by_account` | department | spend per provider account, with `openrouter_total_usd`, `runpod_total_usd`, `total_spent_usd`, billable and observed totals and `billable_percent` |
+| `account_limits` | department | each professor's monthly limit on each department account: limit, spent, left, `limit_reached` |
+
+The analyst sees `get_professor_budget`'s ceiling as `budget_ceiling_usd` (the shared tool calls it
+`grant_ceiling_usd`, which the chat confused with an account limit).
+
 ## Action tools (create a notification or a pending proposal; a person decides)
 
 | Tool | Takes | `"ok"` means | `"failed"` when |

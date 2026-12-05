@@ -102,10 +102,7 @@
       "as": "karim",
       "kind": "data",
       "question": "Were there any top-ups for FYP Team 1 this month?",
-      "expected_tools": [
-        "list_my_teams",
-        "get_ledger"
-      ],
+      "expected_tools": [],
       "must_contain_any": [
         "no top-up",
         "No top-up",
@@ -113,6 +110,15 @@
         "none",
         "No adjustment",
         "no adjustment"
+      ],
+      "expected_any_of": [
+        [
+          "get_ledger",
+          "recent_activity"
+        ]
+      ],
+      "optional_tools": [
+        "list_my_teams"
       ]
     },
     {
@@ -120,14 +126,20 @@
       "as": "karim",
       "kind": "data",
       "question": "Who stopped pods this month?",
-      "expected_tools": [
-        "list_my_teams",
-        "get_audit_trail"
-      ],
+      "expected_tools": [],
       "must_contain_any": [
         "Lina",
         "manual",
         "FYP Team 2"
+      ],
+      "expected_any_of": [
+        [
+          "get_audit_trail",
+          "recent_activity"
+        ]
+      ],
+      "optional_tools": [
+        "list_my_teams"
       ]
     },
     {

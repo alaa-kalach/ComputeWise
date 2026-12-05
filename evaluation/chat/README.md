@@ -238,3 +238,73 @@ What it shows: on questions we did not tune on, the chat drops from 100% to 74.4
 the baseline clearly at this size. Its weak points are choosing the right tool for a new kind of question, counting a long list, and adding
 amounts across several accounts. We did not fix these, so that this test stays fresh. Limits: the person who wrote the questions knew the tools,
 one model, made-up data, and the baseline column mostly measures "did not fit".
+
+## Dec 5: new tools, a rewritten prompt, a development set and a second hold-out
+
+What changed in the chat (backend/app/analyst/):
+
+- Tools do every count, total and difference: `list_professors` gives `professor_count` and each
+  professor's team count (the hold-out said 66 for 34), `get_spend_by_account` gives per-provider totals
+  and `billable_percent` (it left one RunPod account out of a total), and `compare_spend` subtracts
+  (two teams, two professors, or two months). `teams_at_risk` always names `closest_to_running_out`,
+  so "none will run out; the closest is X" comes from one call. `professor_budgets` calls the
+  professor's ceiling `budget_ceiling_usd` (the chat mixed it up with an account limit) and decides
+  `near_ceiling` in code. New: `recent_activity` (who did what across all of the asker's teams, the
+  same lines as Recent activity on the dashboard, a stopped and a deleted pod kept apart, "this month"
+  from the 1st) and `account_limits` (department).
+- The prompt was rewritten with positive rules, one per behaviour: answer the exact question first
+  (a name, a number or "none"), at most three facts, a "Check it:" line saying where on the dashboard,
+  brief. Two worked examples on made-up teams (one is not a yes/no question, after the chat copied
+  "No," from a yes/no example into an answer that was not one). Earlier questions are now labelled
+  "Earlier question" and the new one "Question to answer now" (the chat answered the earlier question).
+- `ANALYST_MODEL` sets the chat's model on its own (the review texts and weekly summaries keep
+  `OPENAI_MODEL`); the chat evaluation uses it for both systems.
+- The seed's audit rows now have the fields the app writes (Lina stopped her own pod; it used to read
+  as "by the system" and "manual stop by user" at once).
+
+The first hold-out (`questions_holdout.json`) was looked at while doing this, so it is no longer blind.
+Two new sets, both written on Dec 5 BEFORE any tuning:
+
+| Set | Built by | Database | Use |
+|---|---|---|---|
+| `questions_dev.json` (30) | `dev_key.py --db main` | small seed | tune on it, as often as needed |
+| `questions_dev_scale.json` (30) | `dev_key.py --db scale` | 106 teams | the same questions, big department |
+| `questions_holdout2.json` (15) | `holdout2_key.py` | 106 teams | the hold-out: run ONCE at the end, never tune on it |
+
+Their right answers come from plain SQL (answer_key.load and dev_key.extra), never from the chat's
+tools. Answers that depend on the date (who runs out first, who is near the ceiling) are worked out
+for `--today`, so build the files on the day you run them.
+
+How to run (from `backend/`). Use LOCAL databases: `scripts.seed --reset` wipes the database it is
+pointed at, so never point it at the shared Supabase one.
+
+    export DATABASE_URL=postgresql://postgres:postgres@localhost:5432/computewise_main
+    export SCALE_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/computewise_scale
+    export OPENAI_API_KEY=...                       # and ANALYST_MODEL=... to try another model
+    alembic upgrade head && python -m scripts.seed --reset
+    python -m scripts.seed_scale --reset --today $(date +%F)
+
+    # development set: tune on these
+    PYTHONPATH=..:. python -m evaluation.chat.dev_key --db main
+    PYTHONPATH=..:. python -m evaluation.chat.run_chat_eval --system chat --runs 3 --questions questions_dev.json --tag dev
+    PYTHONPATH=..:. python -m evaluation.chat.dev_key --db scale
+    PYTHONPATH=..:. python -m evaluation.chat.run_chat_eval --system chat --runs 3 --db scale --questions questions_dev_scale.json --tag dev
+
+    # nothing broke: the 28 questions, the scale set, and the first hold-out as a before/after
+    PYTHONPATH=..:. python -m evaluation.chat.run_chat_eval --system chat --runs 3
+    PYTHONPATH=..:. python -m evaluation.chat.run_chat_eval --system chat --runs 3 --db scale --questions questions_scale.json
+    PYTHONPATH=..:. python -m evaluation.chat.run_chat_eval --system chat --runs 3 --db scale --questions questions_holdout.json --tag after_dec5
+
+    # once, at the end: the hold-out, and the baseline on it
+    PYTHONPATH=..:. python -m evaluation.chat.holdout2_key --today $(date +%F)
+    PYTHONPATH=..:. python -m evaluation.chat.run_chat_eval --system chat --runs 3 --db scale --questions questions_holdout2.json --tag holdout2 --fresh
+    PYTHONPATH=..:. python -m evaluation.chat.run_chat_eval --system baseline --runs 3 --db scale --questions questions_holdout2.json --tag holdout2
+
+The hold-out's rule, fixed before it was run: every question can be answered from one field of one
+tool the analyst has.
+
+Note: the first hold-out's answers were worked out for 2026-12-04. After `seed_scale --today <today>`,
+rebuild them for the same day (`holdout_key --today <today>`) before the before/after run, or the
+date-dependent ones will not match.
+
+Results: fill in after the runs.

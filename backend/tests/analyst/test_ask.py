@@ -154,7 +154,8 @@ def test_the_ledger_shows_top_up_notes_to_the_teams_professor(ask):
     _, llm = ask("rania", [("get_ledger", {"team_id": LAB}), "done"])
     out = llm.result()
     assert out["status"] == "ok"
-    (correction,) = [m for m in out["movements"] if m["type"] == "adjustment"]
+    (correction,) = out["top_ups_and_corrections"]  # only adjustments: never the monthly budget or rollover
+    assert out["top_ups_and_corrections_count"] == 1 and out["monthly_budget"]
     assert RANIA_NOTE in correction["note"] and correction["by"] == "Prof. Rania Khoury"
     assert out["total_spent_usd"] > 0 and out["spend_by_resource"]
 
@@ -213,7 +214,8 @@ def test_a_follow_up_sees_the_earlier_messages(ask):
     r, llm = ask("karim", ["FYP Team 2 has spent $41."], question="and FYP Team 2?", history=history)
     assert r.status_code == 200
     assert "How much has FYP Team 1 spent?" in llm.task
-    assert llm.task.rstrip().endswith("Question: and FYP Team 2?")
+    assert llm.task.rstrip().endswith("Question to answer now: and FYP Team 2?")
+    assert "Earlier question: How much has FYP Team 1 spent?" in llm.task  # labelled apart from the new one
 
 
 def test_earlier_answers_are_not_passed_on(ask):

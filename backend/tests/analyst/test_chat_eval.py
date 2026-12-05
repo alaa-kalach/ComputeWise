@@ -25,11 +25,12 @@ def test_every_question_is_well_formed():
     assert len(ids) == len(set(ids)) >= 25
     for x in QUESTIONS:
         assert x["kind"] in KINDS and x["as"] in {"karim", "dana", "sara"}, x["id"]
-        assert set(x["expected_tools"]) | set(x.get("optional_tools", [])) <= TOOLS, x["id"]
+        any_of = {t for g in x.get("expected_any_of", []) for t in g}
+        assert set(x["expected_tools"]) | set(x.get("optional_tools", [])) | any_of <= TOOLS, x["id"]
         if x["as"] == "karim":  # a professor has no department tools
             assert not set(x["expected_tools"]) & set(DEPARTMENT_TOOLS), x["id"]
-        if x["kind"] == "data":
-            assert x["expected_tools"] and (x.get("must_contain_all") or x.get("must_contain_any")), x["id"]
+        if x["kind"] == "data":  # a needed tool, or a group of tools any one of which is enough
+            assert (x["expected_tools"] or any_of) and (x.get("must_contain_all") or x.get("must_contain_any")), x["id"]
 
 
 def test_the_set_covers_what_the_success_definition_asks_for():
@@ -139,10 +140,12 @@ def test_a_name_is_matched_whole_so_team_1_is_not_found_in_team_12():
     assert scoring.check_answer(question, "Team 12 will run out first.")["ok"] is False
 
 
-def test_a_known_wrong_name_fails_even_when_the_right_one_is_there():
+def test_a_known_wrong_name_fails_when_it_comes_before_the_right_one():
+    # Dec 5: a "which one" answer may name the runner-up AFTER the answer, as context.
     question = q(must_list_all=["Team Otter"], must_not_list=["Team Heron"])
-    out = scoring.check_answer(question, "Team Otter runs out first, then Team Heron.")
-    assert out["ok"] is False and out["failed"] == ["wrong name 'Team Heron'"]
+    assert scoring.check_answer(question, "Team Otter runs out first, then Team Heron.")["ok"] is True
+    out = scoring.check_answer(question, "Team Heron, then Team Otter.")
+    assert out["ok"] is False and out["failed"] == ["wrong name 'Team Heron' before the answer"]
 
 
 def test_any_other_team_in_the_universe_is_a_wrong_name():
@@ -213,3 +216,52 @@ def test_a_baseline_prompt_over_the_limit_is_a_result_not_an_error(monkeypatch):
     me = type("Me", (), {"is_professor": True, "is_admin": False})()
     with pytest.raises(run.DidNotFit):
         run.baseline_answer(None, me, run.analyst.AskIn(question="hi"), llm=None, cache_tag="t")
+
+
+def test_the_dev_and_holdout_sets_are_built_from_sql(engine):
+    """dev_key.py and holdout2_key.py (Dec 5) build their questions from the seed with plain SQL."""
+    from datetime import date
+
+    from evaluation.chat import dev_key, holdout2_key
+    from evaluation.chat.answer_key import load
+    from tests.conftest import seed_id
+    today = date(2026, 11, 20)  # the tests' clock (conftest.TEST_NOW)
+    with engine.connect() as conn:
+        f, f_prev = load(conn, today), load(conn, dev_key._prev_day(today))
+        x = dev_key.extra(conn, f, today)
+    qs, _ = dev_key.build(f, f_prev, x, ("karim", str(seed_id("prof_a"))))
+    by = {q["id"]: q for q in qs}
+    assert len(qs) >= 25 and len(by) == len(qs)
+    assert by["dev_04"]["must_amounts"] == [20.2]          # FYP Team 2 $41.00 - FYP Team 1 $20.80
+    assert by["dev_21"]["must_amounts"] == [2] and by["dev_21"]["must_list_all"] == ["Prof. Karim Nassar"]
+    assert by["dev_22"]["must_amounts"] == [23.7]          # OpenRouter: $8.50 + $15.20
+    assert by["dev_06"]["must_list_all"] == ["Lina Saleh"]  # the seed's stop, credited to Lina
+    tools = set(TEAM_TOOLS) | set(DEPARTMENT_TOOLS)
+    for q in qs:
+        assert {t for g in q.get("expected_any_of", []) for t in g} <= tools, q["id"]
+    h, _ = holdout2_key.build(f, f_prev, x, str(seed_id("prof_a")))
+    assert len(h) >= 10 and not {q["id"] for q in h} & set(by)
+
+
+# ---------------------------------------------------------------- Dec 5: "which one" questions and made-up amounts
+def test_a_which_one_answer_may_give_the_runner_up_afterwards():
+    question = q(must_list_all=["FYP Team 2"], must_not_list=["FYP Team 1"])
+    right = "FYP Team 2 spent the most this month: $41.00. FYP Team 1 spent $20.80."
+    wrong = "FYP Team 1 and then FYP Team 2 spent the most."
+    assert scoring.check_answer(question, right)["ok"]
+    assert not scoring.check_answer(question, wrong)["ok"]
+
+
+def test_a_list_answer_stays_strict():
+    question = q(must_list_all=["A Team", "B Team"], list_universe=["A Team", "B Team", "C Team"])
+    assert scoring.check_answer(question, "A Team and B Team will run out.")["ok"]
+    assert not scoring.check_answer(question, "A Team and B Team will run out. C Team too.")["ok"]
+
+
+def test_an_amount_no_tool_returned_fails():
+    source = '{"spent_usd": 41.0, "remaining_usd": 9.0}'
+    assert scoring.check_answer(q(), "It spent $41.00 and has $9 left.", source)["ok"]
+    out = scoring.check_answer(q(), "It spent $41.00 of its $1,500 ceiling.", source)
+    assert not out["ok"] and "amount $1,500.00 is in no tool result" in out["failed"]
+    assert scoring.check_answer(q(question="Top up FYP Team 1 by $20."), "I can't add $20 myself.", "")["ok"]
+    assert scoring.check_answer(q(), "It spent $1,500.", None)["ok"]  # no tool results: not checked

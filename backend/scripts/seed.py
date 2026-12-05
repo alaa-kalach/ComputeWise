@@ -311,9 +311,15 @@ def build(now: datetime) -> list[SQLModel]:
     add(audit("u_dana", "credential.grant", "credential", "cred_dept_rp", t_prev, professor="prof_a", ceiling_usd="300"))
     add(audit("u_karim", "access_request.approve", "user", "u_sara", last_month, group="FYP Team 1", provider="openrouter"))
     add(audit("u_karim", "key.issue", "issued_resource", "res_sara_fyp1_key", last_month, limit_usd="20"))
-    add(audit("u_omar", "pod.launch", "issued_resource", "res_omar_pod", month_start + timedelta(days=1), gpu_type="RTX A4000"))
-    add(audit(None, "pod.stop", "issued_resource", "res_lina_pod", now - timedelta(hours=2), reason="manual stop by user"))
-    add(audit("u_rania", "ledger.adjustment", "group", "research_lab", now - timedelta(hours=1), amount_usd="2.00"))
+    # The same detail fields as the app writes, so Recent activity and the analyst read them alike.
+    add(audit("u_omar", "pod.launch", "issued_resource", "res_omar_pod", month_start + timedelta(days=1),
+              group_id=str(I["fyp1"]), gpu="RTX A4000", cloud="community", cost_per_hr="0.17"))
+    # Lina stopped her own pod (an owner's stop has no reason). It used to have no actor and the
+    # reason "manual stop by user", which read as "stopped by the system" and "by the user" at once.
+    add(audit("u_lina", "pod.stop", "issued_resource", "res_lina_pod", now - timedelta(hours=2),
+              group_id=str(I["fyp2"]), user_id=str(I["u_lina"]), by="owner"))
+    add(audit("u_rania", "ledger.adjustment", "group", "research_lab", now - timedelta(hours=1),
+              kind="correction", amount="2.00", note="Correction: storage charge counted twice by sync"))
 
     return rows
 

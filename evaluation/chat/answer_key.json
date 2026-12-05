@@ -1,0 +1,298 @@
+{
+ "today": "2026-12-05",
+ "db": "scale",
+ "run_out": [
+  "Ayoub Generative Art Project",
+  "FYP Team 1",
+  "FYP Team 2",
+  "Issa Robotics FYP",
+  "Kassab HCI Lab",
+  "Kassab Search Group",
+  "Research Lab",
+  "Test NLP FYP",
+  "Test Vision Lab"
+ ],
+ "run_out_first": "Issa Robotics FYP",
+ "run_out_second": "FYP Team 2",
+ "closest_prof": "Prof. Hadi Kassab",
+ "closest_prof_second": "Prof. Karim Nassar",
+ "top_team": "FYP Team 2",
+ "top_team_second": "Test NLP FYP",
+ "jump_teams": [
+  "FYP Team 1",
+  "FYP Team 2",
+  "Research Lab",
+  "Sabbagh Generative Art FYP",
+  "Akl Time Series Group"
+ ],
+ "bill": [
+  {
+   "name": "Prof. Anthony Sfeir",
+   "usd": 1.64
+  },
+  {
+   "name": "Prof. Bassel Issa",
+   "usd": 46.13
+  },
+  {
+   "name": "Prof. Dima Hamdan",
+   "usd": 2.83
+  },
+  {
+   "name": "Prof. Elie Frem",
+   "usd": 42.68
+  },
+  {
+   "name": "Prof. Elie Haddad",
+   "usd": 17.17
+  },
+  {
+   "name": "Prof. Georges Akl",
+   "usd": 43.8
+  },
+  {
+   "name": "Prof. Hadi Ayoub",
+   "usd": 42.95
+  },
+  {
+   "name": "Prof. Hadi Kassab",
+   "usd": 64.63
+  },
+  {
+   "name": "Prof. Hala Issa",
+   "usd": 19.07
+  },
+  {
+   "name": "Prof. Hassan Matar",
+   "usd": 32.53
+  },
+  {
+   "name": "Prof. Joe Hajj",
+   "usd": 32.66
+  },
+  {
+   "name": "Prof. Joe Khalil",
+   "usd": 27.49
+  },
+  {
+   "name": "Prof. Joelle Fakhoury",
+   "usd": 30.3
+  },
+  {
+   "name": "Prof. Karim Nassar",
+   "usd": 61.8
+  },
+  {
+   "name": "Prof. Maher Issa",
+   "usd": 13.54
+  },
+  {
+   "name": "Prof. Mira Hajj",
+   "usd": 23.95
+  },
+  {
+   "name": "Prof. Nadine Ayoub",
+   "usd": 6.45
+  },
+  {
+   "name": "Prof. Nadine Harb",
+   "usd": 12.64
+  },
+  {
+   "name": "Prof. Nadine Khalil",
+   "usd": 19.44
+  },
+  {
+   "name": "Prof. Nour Kfoury",
+   "usd": 8.74
+  },
+  {
+   "name": "Prof. Ralph Sabbagh",
+   "usd": 54.15
+  },
+  {
+   "name": "Prof. Rania Khoury",
+   "usd": 22.0
+  },
+  {
+   "name": "Prof. Reem Karam",
+   "usd": 26.0
+  },
+  {
+   "name": "Prof. Salma Matar",
+   "usd": 2.14
+  },
+  {
+   "name": "Prof. Tala Baz",
+   "usd": 13.1
+  },
+  {
+   "name": "Prof. Test",
+   "usd": 78.25
+  },
+  {
+   "name": "Prof. Wael Chamoun",
+   "usd": 14.18
+  },
+  {
+   "name": "Prof. Wael Khalil",
+   "usd": 18.68
+  },
+  {
+   "name": "Prof. Wael Najjar",
+   "usd": 13.53
+  },
+  {
+   "name": "Prof. Yara Yammine",
+   "usd": 29.33
+  },
+  {
+   "name": "Prof. Zeina Karam",
+   "usd": 6.26
+  },
+  {
+   "name": "Prof. Ziad Frem",
+   "usd": 12.99
+  }
+ ],
+ "top_account": "CS Department OpenRouter",
+ "top_account_provider": "openrouter",
+ "billable_total": 841.03,
+ "observed_total": 89.3,
+ "all_team_names": [
+  "Akl Chatbot Group",
+  "Akl RL Lab",
+  "Akl Time Series Group",
+  "Akl Vision Project",
+  "Ayoub Generative Art FYP",
+  "Ayoub Generative Art Project",
+  "Ayoub Graph ML Group",
+  "Ayoub Medical Imaging FYP",
+  "Ayoub Search FYP",
+  "Ayoub Security Project",
+  "Ayoub Time Series Project",
+  "Baz Fintech Lab",
+  "Baz Generative Art Group",
+  "Chamoun Bioinformatics Project",
+  "Chamoun Search Lab",
+  "Chamoun Time Series Group",
+  "FYP Team 1",
+  "FYP Team 2",
+  "Fakhoury Fintech Lab",
+  "Fakhoury Robotics FYP",
+  "Fakhoury Robotics Group",
+  "Fakhoury Systems FYP",
+  "Frem Autonomous Driving FYP",
+  "Frem Chatbot FYP",
+  "Frem Recommender FYP",
+  "Frem Recommender Project",
+  "Frem Speech Group",
+  "Frem Time Series Lab",
+  "Frem Translation FYP",
+  "Haddad Fintech Lab",
+  "Haddad Medical Imaging FYP",
+  "Haddad NLP Group",
+  "Hajj Chatbot Group",
+  "Hajj Edge AI Lab",
+  "Hajj Generative Art Group",
+  "Hajj Generative Art Lab",
+  "Hajj NLP FYP",
+  "Hajj NLP Group",
+  "Hajj RL Lab",
+  "Hajj Robotics Lab",
+  "Hajj Speech Lab",
+  "Hamdan Generative Art Project",
+  "Hamdan Time Series FYP",
+  "Hamdan Time Series Group",
+  "Harb HCI Project",
+  "Harb Robotics Group",
+  "Hayek Bioinformatics Group",
+  "Hayek Medical Imaging Project",
+  "Hayek Translation Group",
+  "Issa Autonomous Driving Lab",
+  "Issa Edge AI Group",
+  "Issa Generative Art Lab",
+  "Issa HCI Project",
+  "Issa Medical Imaging Group",
+  "Issa Medical Imaging Lab",
+  "Issa Robotics FYP",
+  "Issa Security FYP",
+  "Issa Time Series Group",
+  "Issa Vision Project",
+  "Jaber Recommender Group",
+  "Jaber Recommender Lab",
+  "Jaber Time Series FYP",
+  "Karam Generative Art FYP",
+  "Karam Robotics Project",
+  "Karam Security Group",
+  "Karam Speech Group",
+  "Karam Systems Lab",
+  "Karam Vision Lab",
+  "Kassab Autonomous Driving FYP",
+  "Kassab HCI Lab",
+  "Kassab Search Group",
+  "Kfoury Edge AI Group",
+  "Kfoury Generative Art Group",
+  "Kfoury Robotics Project",
+  "Khalil Edge AI FYP",
+  "Khalil Fintech FYP",
+  "Khalil Medical Imaging FYP",
+  "Khalil RL FYP",
+  "Khalil Robotics Project",
+  "Khalil Security Project",
+  "Khalil Speech Project",
+  "Khalil Time Series Project",
+  "Matar Chatbot Group",
+  "Matar Chatbot Project",
+  "Matar HCI Group",
+  "Matar Recommender Group",
+  "Matar Systems Project",
+  "Matar Time Series Project",
+  "Najjar Speech FYP",
+  "Najjar Systems Group",
+  "Najjar Time Series Project",
+  "Research Lab",
+  "Sabbagh Chatbot Lab",
+  "Sabbagh Generative Art FYP",
+  "Sabbagh Graph ML FYP",
+  "Sabbagh Graph ML Project",
+  "Sfeir Medical Imaging FYP",
+  "Sfeir RL Group",
+  "Sfeir Systems Lab",
+  "Test NLP FYP",
+  "Test Robotics Group",
+  "Test Speech Project",
+  "Test Vision Lab",
+  "Yammine Generative Art Lab",
+  "Yammine Graph ML Lab",
+  "Yammine NLP Project"
+ ],
+ "test_teams": [
+  "Test NLP FYP",
+  "Test Robotics Group",
+  "Test Speech Project",
+  "Test Vision Lab"
+ ],
+ "test_teams_run_out": [
+  "Test NLP FYP",
+  "Test Vision Lab"
+ ],
+ "margins": {
+  "run_out_first": 1.0,
+  "closest_prof": 0.51,
+  "top_team": 0.064
+ },
+ "not_asked": {
+  "idle_pods": [
+   {
+    "pod": "7431f89f-224a-5c4e-b540-a2670f80b22b",
+    "team": "Fakhoury Robotics FYP"
+   },
+   {
+    "pod": "b0c75848-592b-56b7-975b-798a8c611138",
+    "team": "Frem Translation FYP"
+   }
+  ],
+  "why": "the analyst has no tool that shows GPU use"
+ }
+}

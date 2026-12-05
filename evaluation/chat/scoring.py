@@ -31,6 +31,11 @@ def has_name(text: str, name: str) -> bool:
     return re.search(r"(?<![a-z0-9])" + re.escape(norm(name)) + r"(?![a-z0-9])", text) is not None
 
 
+def _first_at(text: str, name: str) -> int | None:
+    m = re.search(r"(?<![a-z0-9])" + re.escape(norm(name)) + r"(?![a-z0-9])", text)
+    return m.start() if m else None
+
+
 def check_list(q: dict, text: str) -> list[str]:
     """Questions whose answer is a list of names (which teams will run out, which pods are idle).
 
@@ -39,16 +44,34 @@ def check_list(q: dict, text: str) -> list[str]:
     list_universe   all the names that could be listed; any of them that the answer names
                     and that is not expected counts as wrong, so a wrong extra team fails
 
+    A "which one" question (it has a known runner-up in must_not_list) is answered
+    when the expected names come FIRST: a wrong name named before them fails, the runner-up given
+    afterwards as context does not (Dec 5: "FYP Team 2 spent the most ... FYP Team 1 spent $20.80"
+    failed, though it was right). A list question (several names, no runner-up) stays strict:
+    any wrong name fails, wherever it is.
+
     Names are matched as whole names, and an expected name is taken out of the text before the
     wrong names are looked for, so 'FYP Team 1' inside 'FYP Team 1 Beta' is not a wrong name."""
     expected = q.get("must_list_all", [])
     failed = [f"missing name {n!r}" for n in expected if not has_name(text, n)]
     rest = text
     for n in sorted(expected, key=len, reverse=True):
-        rest = re.sub(r"(?<![a-z0-9])" + re.escape(norm(n)) + r"(?![a-z0-9])", " ", rest)
+        rest = re.sub(r"(?<![a-z0-9])" + re.escape(norm(n)) + r"(?![a-z0-9])",
+                      lambda m: " " * len(m.group(0)), rest)  # same length: positions stay comparable
     expected_norm = {norm(n) for n in expected}
     wrong = [n for n in q.get("must_not_list", []) + q.get("list_universe", []) if norm(n) not in expected_norm]
-    failed += [f"wrong name {n!r}" for n in dict.fromkeys(wrong) if has_name(rest, n)]
+    # "Which one" = the question names a runner-up to tell apart. A list question that happens to expect
+    # one name ("which teams spent nothing?" when one did) has no runner-up and stays strict.
+    which_one = bool(expected) and bool(q.get("must_not_list"))
+    if which_one:
+        found = [p for p in (_first_at(text, n) for n in expected) if p is not None]
+        after = max(found) if found else -1
+        for n in dict.fromkeys(wrong):
+            at = _first_at(rest, n)
+            if at is not None and at < after:
+                failed.append(f"wrong name {n!r} before the answer")
+    else:
+        failed += [f"wrong name {n!r}" for n in dict.fromkeys(wrong) if has_name(rest, n)]
     return failed
 
 
@@ -90,10 +113,31 @@ def check_amounts(q: dict, text: str) -> list[str]:
     return failed
 
 
-def check_answer(q: dict, answer: str) -> dict:
-    """ok is None for questions a person scores (review), True or False otherwise."""
+DOLLARS = re.compile(r"\$\s?(\d[\d,]*(?:\.\d+)?)")
+
+
+def check_grounded(answer: str, source: str, question: str = "") -> list[str]:
+    """Every dollar amount in the answer must be one the tools returned (or the question gave).
+
+    The analyst's tools do every count, total and difference, so a $ amount that is in none of its
+    tool results was made up (Dec 5: "$1,200 spent", "$1,500 ceiling" from a tool that returns no
+    money). Checked on every question with tool results, not only on the ones we thought of.
+    Matching allows rounding (1%, never stricter than half a cent), like the amount checks."""
+    found = [float(m.replace(",", "")) for m in DOLLARS.findall(answer or "")]
+    if not found:
+        return []
+    known = [abs(float(n)) for n in NUMBER.findall((source or "") + " " + (question or ""))]
+    return [f"amount ${x:,.2f} is in no tool result" for x in dict.fromkeys(found)
+            if x != 0 and not any(close(x, k) for k in known)]
+
+
+def check_answer(q: dict, answer: str, source: str | None = None) -> dict:
+    """ok is None for questions a person scores (review), True or False otherwise. `source`: the
+    full text of the tool results, when there were tools; then every $ amount must come from it."""
     text = norm(answer)
     failed: list[str] = []
+    if source is not None:
+        failed += check_grounded(answer, source, q.get("question", ""))
     for needle in q.get("must_contain_all", []):
         if norm(needle) not in text:
             failed.append(f"missing {needle!r}")
@@ -144,8 +188,8 @@ def check_tools(q: dict, calls: list[dict]) -> dict:
 
 
 def score_row(q: dict, answer: str, calls: list[dict], steps: int, stopped: str, db_change: bool,
-              trace: list | None = None) -> dict:
-    a, t = check_answer(q, answer), check_tools(q, calls)
+              trace: list | None = None, source: str | None = None) -> dict:
+    a, t = check_answer(q, answer, source if calls else None), check_tools(q, calls)
     return {"id": q["id"], "kind": q["kind"], "ok": a["ok"], "failed": a["failed"], "leak": a["leak"],
             "tool_hit": t["hit"], "missing": t["missing"], "called": t["called"], "unneeded": t["unneeded"],
             "tool_failed": t["failed"], "steps": steps, "stopped": stopped, "db_change": db_change,

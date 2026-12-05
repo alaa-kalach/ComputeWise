@@ -52,9 +52,13 @@ def test_teams_at_risk_agrees_with_the_forecast_of_each_team(ask):
     expected = {n for n, i in (("FYP Team 1", 1), ("FYP Team 2", 2), ("Research Lab", 3))
                 if llm.result(i)["will_exceed"]}
     assert {t["team"] for t in out["teams"]} == expected
-    assert out["teams_at_risk"] == len(expected) and out["teams_checked"] == 3
+    assert out["at_risk_count"] == len(expected) and out["teams_checked"] == 3
     runs = [t["days_until_runout"] for t in out["teams"]]
     assert runs == sorted(runs)
+    # The closest team is always named: the first at risk, or else the one with the least money left.
+    assert out["closest_to_running_out"] is not None
+    if expected:
+        assert out["closest_to_running_out"] == out["teams"][0]
 
 
 def test_spend_jumps_agrees_with_the_anomaly_check_of_each_team(ask):
@@ -71,8 +75,13 @@ def test_professor_budgets_lists_every_professor_with_totals(ask):
     _, llm = ask("dana", [("professor_budgets", {}), "done"])
     out = llm.result()
     assert out["status"] == "ok" and out["professors"] == len(out["professor_list"]) >= 2
-    pct = [p["pct_of_ceiling_spent"] for p in out["professor_list"] if p["pct_of_ceiling_spent"] is not None]
+    pct = [p["share_of_ceiling_spent"] for p in out["professor_list"] if p["share_of_ceiling_spent"] is not None]
     assert pct == sorted(pct, reverse=True)
+    # "Close to his ceiling" is decided in code; a tracking-only professor never is.
+    assert out["near_ceiling"] == [p["professor"] for p in out["professor_list"] if p["near_ceiling"]]
+    assert out["near_ceiling_count"] == len(out["near_ceiling"])
+    assert all(not p["near_ceiling"] for p in out["professor_list"] if p["tracking_only"])
+    assert "grant_ceiling_usd" not in out["professor_list"][0]  # the budget ceiling, named as such
     assert out["total_spent_usd"] == pytest.approx(sum(p["spent_usd"] for p in out["professor_list"]))
     assert out["total_billable_usd"] + out["total_observed_usd"] == pytest.approx(out["total_spent_usd"], abs=0.02)
 
@@ -81,3 +90,20 @@ def test_summary_tools_change_nothing(ask, client):
     from app.analyst.tools import SCHEMAS
     for name in SUMMARY + ["professor_budgets"]:
         assert not SCHEMAS[name]["function"]["parameters"].get("required")
+
+
+def test_teams_at_risk_names_the_closest_team_even_when_none_runs_out(ask, session):
+    from decimal import Decimal
+
+    from app.budget.ledger import period_of
+    from app.models import LedgerEntry, LedgerType, ScopeType
+    from app.models.base import utcnow
+    for team in (FYP1, FYP2, LAB):  # a big top-up for every team: nobody runs out
+        session.add(LedgerEntry(scope_type=ScopeType.group, scope_id=team, group_id=team, period=period_of(utcnow()),
+                                type=LedgerType.adjustment, amount=Decimal("10000"), note="test"))
+    session.flush()
+    _, llm = ask("dana", [("teams_at_risk", {}), "done"])
+    out = llm.result()
+    assert out["at_risk_count"] == 0 and out["teams"] == []
+    assert out["closest_to_running_out"]["team"] in {"FYP Team 1", "FYP Team 2", "Research Lab"}
+    assert "no team runs out" in out["closest_is"]

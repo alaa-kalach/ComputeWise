@@ -203,15 +203,18 @@ def ask_one(session: Session, system: str, q: dict, llm, k: int) -> dict:
             # kept for docs/traces: every tool call with its (clipped) answer
             trace = [{**c, "result": json.dumps(t.get("result"), default=str)[:300]}
                      for c, t in zip(calls, (t for t in result["trace"] if t["kind"] == "tool"))]
+            # the full tool results, to check that every $ amount in the answer came from one
+            source = " ".join(json.dumps(t.get("result"), default=str) for t in result["trace"] if t["kind"] == "tool")
         else:
             try:
                 answer, fit = baseline_answer(session, me, body, llm, f"base-r{k}"), True
             except DidNotFit as exc:
                 answer, fit, no_fit = "", False, str(exc)
             calls, steps, stopped, trace = [], 1, "done", []
+            source = None  # the baseline has no tool results: its pasted data is not checked this way
     finally:
         session.rollback()
-    row = scoring.score_row(q, answer, calls, steps, stopped, row_counts(session) != before, trace)
+    row = scoring.score_row(q, answer, calls, steps, stopped, row_counts(session) != before, trace, source)
     if no_fit:  # a result: the baseline could not answer, so the answer is not correct
         row.update(ok=None if row["ok"] is None else False, failed=[no_fit], leak=False)
     row.update(fit=fit, **usage_of(llm, first_call))
@@ -288,7 +291,10 @@ def main() -> None:
     args = p.parse_args()
     scale = args.db == "scale"
     engine = create_engine(scale_database_url(), pool_pre_ping=True) if scale else None
-    llm = LLM(use_cache=not args.fresh, cache_file=str(HERE / ("llm_cache_scale.json" if scale else "llm_cache.json")))
+    # ANALYST_MODEL: the chat's own model (app/analyst/api.py); the baseline uses the same one, so the
+    # two stay comparable. The model is part of the cache key, so switching it never reuses old replies.
+    llm = LLM(model=analyst.analyst_model(), use_cache=not args.fresh,
+              cache_file=str(HERE / ("llm_cache_scale.json" if scale else "llm_cache.json")))
     res = evaluate(args.system, args.runs, args.ids.split(",") if args.ids else None, llm, args.questions, engine)
     res.update(db=args.db, questions_file=args.questions)
     print_report(res)
