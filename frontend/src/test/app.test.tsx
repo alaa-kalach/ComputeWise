@@ -132,6 +132,13 @@ describe("C4: user dashboard", () => {
     expect(line).toHaveTextContent("You've spent $23.70 / $60.00 this month.");
   });
 
+  it("shows what the student has left in each group, out of his total there", async () => {
+    await signInAs(/Sara Mansour/);
+    await screen.findByText(/You've spent/);
+    const values = [...document.querySelectorAll(".gauge-value")].map((v) => v.textContent);
+    expect(values).toEqual(["$11.50 / $20.00 left", "$24.80 / $40.00 left"]);
+  });
+
   it("tells the student the watchdog stopped his pod with less than 5 minutes of budget left", async () => {
     world.pods = world.pods.map((p) => (p.id === "res_lina_pod" ? { ...p, stopped_by: "watchdog" as const } : p));
     await signInAs(/Lina Saleh/);

@@ -104,13 +104,19 @@ export function UserDashboard() {
         <nav className="gauges" aria-label="Your groups">
           {data.groups.map((g) => {
             const t = g.budget.team;
+            // What he has left here, out of his total here (what he spent + what he has left),
+            // the same total as the line above.
+            const left = g.membership.status === "active" ? g.budget.available : "0";
+            const total = String(Number(g.budget.my_spent) + Number(left));
             return (
               <a key={g.membership.group_id} className="gauge" href={`#g-${g.membership.group_id}`}
-                data-level={budgetLevel(t.remaining, t.funded)}>
+                data-level={budgetLevel(left, total)}>
                 <span className="gauge-name">{g.membership.group_name}{g.membership.professor_name ? ` · ${g.membership.professor_name}` : ""}</span>
-                <span className="gauge-value">{usd(g.budget.available)}</span>
+                <span className="gauge-value">
+                  {usd(left)} <span className="gauge-of">/ {usd(total)} left</span>
+                </span>
                 <span className="gauge-track" aria-hidden="true">
-                  <span style={{ width: `${fraction(t.remaining, t.funded) * 100}%` }} />
+                  <span style={{ width: `${fraction(left, total) * 100}%` }} />
                 </span>
                 <span className="gauge-name">
                   {g.membership.status === "suspended" ? "Suspended" : `team has ${usd(t.remaining)} of ${usd(t.funded)}`}
