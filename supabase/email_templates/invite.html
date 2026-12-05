@@ -1,0 +1,11 @@
+<!-- Supabase: Authentication > Email Templates > Invite user
+     Subject: Your ComputeWise account is ready: set your password -->
+<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;max-width:520px;margin:0 auto;padding:24px;color:#1f1f23">
+  <h2 style="margin:0 0 12px;font-size:22px;color:#7b1535">Welcome to ComputeWise</h2>
+  <p style="margin:0 0 12px;line-height:1.5">Your professor or department admin added <strong>{{ .Email }}</strong> to ComputeWise, the place where your team's AI keys and GPU pods are kept inside one budget.</p>
+  <p style="margin:0 0 20px;line-height:1.5">Set a password to finish creating your account.</p>
+  <p style="margin:0 0 24px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#7b1535;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:600">Set your password</a></p>
+  <p style="margin:0 0 8px;line-height:1.5;color:#55555c">After that you can sign in at {{ .SiteURL }} and see your teams, keys and budget.</p>
+  <p style="margin:0 0 8px;line-height:1.5;color:#55555c">The link works once and expires. If it stops working, ask whoever added you to send a new one.</p>
+  <p style="margin:16px 0 0;line-height:1.5;color:#85858c;font-size:13px">If you were not expecting this email, you can ignore it. No account is active until a password is set.</p>
+</div>

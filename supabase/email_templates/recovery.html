@@ -1,0 +1,10 @@
+<!-- Supabase: Authentication > Email Templates > Reset password
+     Subject: Set or reset your ComputeWise password
+     Also used when someone who was invited asks for a new link (the app sends this template then). -->
+<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;max-width:520px;margin:0 auto;padding:24px;color:#1f1f23">
+  <h2 style="margin:0 0 12px;font-size:22px;color:#7b1535">Set your ComputeWise password</h2>
+  <p style="margin:0 0 20px;line-height:1.5">Use the button below to choose a password for <strong>{{ .Email }}</strong>. This also works if you were invited and never finished creating your account.</p>
+  <p style="margin:0 0 24px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#7b1535;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:600">Choose a password</a></p>
+  <p style="margin:0 0 8px;line-height:1.5;color:#55555c">The link works once and expires. You can ask for a new one on the sign-in page with "Forgot password?".</p>
+  <p style="margin:16px 0 0;line-height:1.5;color:#85858c;font-size:13px">If you did not ask for this, you can ignore it. Your password stays the same until you use the link.</p>
+</div>
