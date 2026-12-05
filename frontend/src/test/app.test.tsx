@@ -183,4 +183,20 @@ describe("C4: user dashboard", () => {
     await userEvent.click(within(card).getByRole("button", { name: "Connect" }));
     expect(await within(card).findByText("Running")).toBeInTheDocument();
   });
+
+  it("connects through Jupyter only: no SSH commands, and no Jupyter switch at launch", async () => {
+    await signInAs(/Omar Itani/);
+    await userEvent.click(await screen.findByRole("button", { name: "Launch a pod" }));
+    expect(screen.queryByLabelText("Start Jupyter")).toBeNull();
+    await userEvent.click(await screen.findByRole("radio", { name: /RTX A5000/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Launch RTX A5000" }));
+    await screen.findByText(/RunPod is starting the machine/);
+    for (const p of world.pods) if (p.state === "starting") p.ready_at = 0;
+    await userEvent.click(await screen.findByRole("button", { name: "Hide connection" }));
+    const card = screen.getByText(/RTX A5000/).closest(".item") as HTMLElement;
+    await userEvent.click(within(card).getByRole("button", { name: "Connect" }));
+    expect(await within(card).findByRole("link", { name: "Open Jupyter in a new tab" })).toBeInTheDocument();
+    expect(within(card).getByText("Jupyter password")).toBeInTheDocument();
+    expect(within(card).queryByText(/SSH/)).toBeNull();
+  });
 });

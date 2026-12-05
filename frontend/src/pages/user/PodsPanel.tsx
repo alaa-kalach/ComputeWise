@@ -1,5 +1,10 @@
 // The student's RunPod pods in one group: launch (with the 1-hour budget check), stop,
-// start, terminate, and the SSH / Jupyter details once the pod is actually ready.
+// start, terminate, and the Jupyter details once the pod is actually ready.
+//
+// SSH is not shown: RunPod only lets in SSH keys saved on its account (the department's) or
+// passed at launch, and ComputeWise doesn't pass a student's key yet, so the commands would
+// fail with "Permission denied (publickey)". Jupyter, which has a terminal too, is the way in.
+// The backend still returns the SSH commands, for when students can add their own key.
 
 import { useEffect, useMemo, useState } from "react";
 
@@ -207,7 +212,7 @@ function Connection({
     return (
       <div className="connection" role="status">
         <p>
-          RunPod is starting the machine. SSH and Jupyter appear here when it's ready, usually within a minute. You're
+          RunPod is starting the machine. Jupyter appears here when it's ready, usually within a minute. You're
           already billed while it starts.
         </p>
       </div>
@@ -225,8 +230,9 @@ function Connection({
         </div>
       )}
       {c.jupyter_password && <CopyField label="Jupyter password" value={c.jupyter_password} secret />}
-      {c.ssh_direct && <CopyField label="SSH (direct)" value={c.ssh_direct} />}
-      {c.ssh_proxy && <CopyField label="SSH (through RunPod, works on any network)" value={c.ssh_proxy} />}
+      {!c.jupyter_url && (
+        <p>This pod was started without Jupyter, so there's no way to connect to it from here.</p>
+      )}
       {detail.gpu_util_percent !== null && <p className="item-meta">GPU in use: {detail.gpu_util_percent}%</p>}
     </div>
   );
@@ -249,7 +255,7 @@ function LaunchDialog({
   const [cloud, setCloud] = useState<Cloud>("community");
   const [choice, setChoice] = useState<string | null>(null);
   const [volume, setVolume] = useState(10);
-  const [jupyter, setJupyter] = useState(true);
+  const jupyter = true; // always on: it is the only way in (see the note at the top)
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -339,10 +345,6 @@ function LaunchDialog({
           <input id="volume" className="input" type="number" min={10} max={200} value={volume}
             onChange={(e) => setVolume(Math.max(10, Math.min(200, Number(e.target.value) || 10)))} />
         </div>
-        <label className="row" style={{ gap: 8, paddingBottom: 8 }}>
-          <input type="checkbox" checked={jupyter} onChange={(e) => setJupyter(e.target.checked)} />
-          Start Jupyter
-        </label>
       </div>
       <p className="hint muted" style={{ fontSize: 13 }}>
         Files in /workspace survive a stop. Everything else is reset when the pod restarts.
