@@ -97,8 +97,13 @@ blind result: we changed the chat after seeing these questions. Small seed: stil
 
 **A fresh test (13 new questions, not used to build the fix):** the chat scored **74.4%** and the baseline **15.4%** (27 of 39 runs did
 not fit in one call). So the 100% above was partly tuning. The chat's misses were choosing no tool for a new question type, miscounting
-34 professors as 66, and leaving one RunPod account out of a total. 0 data leaks and 0 database changes in both. We did not fix these
-after seeing them, so the test stays fresh. Details: `evaluation/chat/README.md`.
+34 professors as 66, and leaving one RunPod account out of a total. 0 data leaks and 0 database changes in both.
+
+**Dec 5: fixed, then a second fresh test.** We fixed these misses in code (tools now give every count, total and
+difference; the prompt was rewritten), so the 13 questions above were seen while fixing and are no longer blind. A new set
+of 15 questions, written before any tuning and run once: the chat scored **86.7%** (39 of 45 runs, 92.3% right tools) and
+the baseline **33.3%** (it answers every professor question and none of the department ones, whose data does not fit in
+one call). 0 data leaks and 0 database changes in both. Details: `evaluation/chat/README.md`.
 
 ## How the boundary is kept in the code
 
@@ -144,4 +149,5 @@ after seeing them, so the test stays fresh. Details: `evaluation/chat/README.md`
   summarise before the model sees data, not more prompt rules (the prompt-only fixes were flaky in
   our own tests; code fixes held). **This happened in the scale test** (74.3% on 106 teams, 7 of Dana's 11
   questions out of steps): we then built department-level tools ("teams that will run out", "spend by team", "teams
-  with a jump", "all professors' budgets"); the same questions scored 100% (not blind, see above).
+  with a jump", "all professors' budgets"); the same questions scored 100% (not blind, see above). On fresh questions
+  it then scored 74.4%, and after the Dec 5 fixes 86.7% on a second set run once.

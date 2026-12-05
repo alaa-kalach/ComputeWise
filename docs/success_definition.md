@@ -67,10 +67,15 @@ The evaluation has three separate parts, because each one tests a different job.
     small seed fits in one prompt.
   - Scale, 106 teams: chat 100% against the baseline's 68.6%. Better than the baseline, but not
     blind: the summary tools were added after seeing these questions.
-  - Hold-out, 13 new questions: chat 74.4% against the baseline's 15.4%. **Below the 80% bar**,
-    still far better than the baseline, 0 leaks, 0 database changes. This is the fairest number for
-    the chat, and it does not meet the bar. The chat stays read-only, so a wrong answer misleads
-    but changes nothing.
+  - First hold-out (Dec 4), 13 new questions: chat 74.4% against the baseline's 15.4%. **Below the
+    80% bar**, still far better than the baseline, 0 leaks, 0 database changes. We then fixed the
+    chat (new tools that do every count and total, a rewritten prompt), so this set was seen while
+    fixing it and is no longer blind.
+  - Second hold-out (Dec 5), 15 new questions written before any tuning and run once: chat **86.7%**
+    (39 of 45 runs) against the baseline's 33.3%, 92.3% right tools, every trick question handled,
+    0 leaks, 0 database changes. **Meets the bar.** This is now the fairest number for the chat. The
+    two misses: a wrong tool for "how many professors have a budget ceiling?" and a wrong figure for
+    one professor's bill. The chat stays read-only, so a wrong answer misleads but changes nothing.
 
 ## Human review
 
