@@ -82,6 +82,10 @@ def test_roles(client):
     sara = client.get("/me", headers=auth("sara")).json()
     assert sara["role"] == "user"
     assert sorted(m["group_name"] for m in sara["memberships"]) == ["FYP Team 1", "Research Lab"]
+    # Each team with its professor: she is in two professors' teams.
+    assert sorted((m["group_name"], m["professor_name"]) for m in sara["memberships"]) == [
+        ("FYP Team 1", "Prof. Karim Nassar"), ("Research Lab", "Prof. Rania Khoury"),
+    ]
 
 
 def test_new_style_es256_token_is_verified_with_the_public_key(client, monkeypatch):

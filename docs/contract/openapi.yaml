@@ -1522,11 +1522,12 @@ components:
           type: array
           items:
             type: object
-            required: [group_id, group_name, professor_id, status]
+            required: [group_id, group_name, professor_id, professor_name, status]
             properties:
               group_id: {type: string, format: uuid}
               group_name: {type: string}
               professor_id: {type: string, format: uuid}
+              professor_name: {type: string, description: "The team's professor, shown to the student next to the team"}
               status: {$ref: "#/components/schemas/MemberStatus"}
 
     Group:

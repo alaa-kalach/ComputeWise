@@ -116,7 +116,7 @@ function ResetRequest({ initialEmail, onBack }: { initialEmail: string; onBack: 
 }
 
 export function SignIn() {
-  const { signIn, signInAs, error } = useAuth();
+  const { signIn, signInAs, error, notice } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -148,6 +148,7 @@ export function SignIn() {
               {USE_MOCKS ? (
                 <>
                   <p className="lede">Mock mode: pick someone from the seed data. Nothing here touches a real provider.</p>
+                  {notice && <Notice kind="info">{notice}</Notice>}
                   {error && <Notice kind="error">{error}</Notice>}
                   <div className="personas">
                     {PERSONAS.map((p) => (
@@ -161,6 +162,7 @@ export function SignIn() {
                 </>
               ) : (
                 <form onSubmit={submit}>
+                  {notice && !error && <Notice kind="info">{notice}</Notice>}
                   {error && <Notice kind="error">{error}</Notice>}
                   <div className="field">
                     <label htmlFor="email">Email</label>
@@ -190,4 +192,4 @@ export function SignIn() {
       </section>
     </main>
   );
-}
+}

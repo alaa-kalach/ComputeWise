@@ -269,10 +269,11 @@ export function resetWorld(): void {
 }
 
 export function personaMe(p: Persona): Me {
-  const memberships = GROUPS.filter((g) => MEMBERS[g.id].includes(p.key)).map((g) => ({
+  const memberships = GROUPS.filter((g) => !g.archived && MEMBERS[g.id].includes(p.key)).map((g) => ({
     group_id: g.id,
     group_name: g.name,
     professor_id: g.professor_id,
+    professor_name: g.professor_name,
     status: world.suspended.has(`${g.id}:${p.key}`) ? ("suspended" as const) : ("active" as const),
   }));
   return {
@@ -287,4 +288,4 @@ export function personaMe(p: Persona): Me {
   };
 }
 
-export { now };
+export { now };

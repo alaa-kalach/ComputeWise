@@ -100,7 +100,7 @@ export function UserDashboard() {
             return (
               <a key={g.membership.group_id} className="gauge" href={`#g-${g.membership.group_id}`}
                 data-level={budgetLevel(t.remaining, t.funded)}>
-                <span className="gauge-name">{g.membership.group_name}</span>
+                <span className="gauge-name">{g.membership.group_name}{g.membership.professor_name ? ` · ${g.membership.professor_name}` : ""}</span>
                 <span className="gauge-value">{usd(g.budget.available)}</span>
                 <span className="gauge-track" aria-hidden="true">
                   <span style={{ width: `${fraction(t.remaining, t.funded) * 100}%` }} />
@@ -147,7 +147,8 @@ function GroupSection({ group, onChange }: { group: GroupData; onChange: () => P
         <div className="group-title">
           <h2 id={`h-${membership.group_id}`}>{membership.group_name}</h2>
           <span className="muted">
-            {budget.mine ? "Your own limit applies inside the team budget" : "You share the team budget"}
+            {membership.professor_name ? `${membership.professor_name} · ` : ""}
+            {budget.mine ? "your own limit applies inside the team budget" : "you share the team budget"}
           </span>
         </div>
         {suspended ? <Tag tone="out">Suspended</Tag> : <BudgetTag remaining={budget.team.remaining} funded={budget.team.funded} />}

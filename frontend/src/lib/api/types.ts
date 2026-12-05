@@ -13,6 +13,7 @@ export interface Membership {
   group_id: string;
   group_name: string;
   professor_id: string;
+  professor_name: string; // the team's professor, shown next to the team
   status: MemberStatus;
 }
 
@@ -432,4 +433,4 @@ export interface DepartmentCreated extends PlatformDepartment {
 
 export interface DepartmentAdminAdded extends DepartmentAdminPerson {
   invited: boolean;
-}
+}

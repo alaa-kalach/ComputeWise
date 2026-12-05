@@ -5,6 +5,7 @@ import { USE_MOCKS } from "../lib/api/client";
 import type { Role } from "../lib/api/types";
 import { useAuth } from "../lib/auth";
 import { MockTools } from "../mocks/MockTools";
+import { IdleSignOut } from "./IdleSignOut";
 
 const VIEW_TEXT: Record<Role, string> = {
   user: "Student", professor: "Professor", department_admin: "Department", platform_admin: "Platform",
@@ -33,12 +34,13 @@ export function Layout({ children }: { children: ReactNode }) {
           </div>
         )}
         <span className="who">{me.name}</span>
-        <Button size="sm" onClick={signOut}>
+        <Button size="sm" onClick={() => void signOut()}>
           Sign out
         </Button>
       </header>
       <main className="page">{children}</main>
       {USE_MOCKS && <MockTools />}
+      <IdleSignOut />
     </>
   );
-}
+}

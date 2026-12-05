@@ -27,7 +27,9 @@ interface AuthState {
   setView: (role: Role) => void;
   signIn: (email: string, password: string) => Promise<void>;
   signInAs: (personaKey: string) => Promise<void>; // mock mode only
-  signOut: () => Promise<void>;
+  /** `reason`: shown on the sign-in page afterwards (e.g. the automatic sign-out). */
+  signOut: (reason?: string) => Promise<void>;
+  notice: string | null; // why the last sign-out happened, for the sign-in page
   passwordSetup: LinkKind | null; // came from an invite or reset link: must choose a password
   setNewPassword: (password: string) => Promise<string | null>; // an error message, or null
   sendPasswordReset: (email: string) => Promise<string | null>; // an error message, or null
@@ -58,6 +60,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [me, setMe] = useState<Me | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [view, setViewState] = useState<Role | null>(null);
   // Read before the Supabase client exists (it is created in the effect below), because the
   // client clears the address once it has read the link.
@@ -120,6 +123,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signIn = useCallback(
     async (email: string, password: string) => {
       setError(null);
+      setNotice(null);
       const { error: err } = await supabase().auth.signInWithPassword({ email, password });
       if (err) {
         setError(err.message === "Invalid login credentials" ? "Wrong email or password." : err.message);
@@ -134,6 +138,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signInAs = useCallback(
     async (personaKey: string) => {
       const { setMockPersona } = await import("../mocks");
+      setNotice(null);
       setMockPersona(personaKey);
       rememberView(null);
       await loadMe();
@@ -141,7 +146,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [loadMe],
   );
 
-  const signOut = useCallback(async () => {
+  const signOut = useCallback(async (reason?: string) => {
     if (USE_MOCKS) {
       const { setMockPersona } = await import("../mocks");
       setMockPersona(null);
@@ -152,6 +157,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setMe(null);
     setViewState(null);
     setPasswordSetup(null);
+    setNotice(reason ?? null);
   }, []);
 
   // "Forgot password?": Supabase emails a one-time link back to this site; it lands on the
@@ -178,8 +184,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ me, loading, error, view, setView, signIn, signInAs, signOut, passwordSetup, setNewPassword, sendPasswordReset }),
-    [me, loading, error, view, setView, signIn, signInAs, signOut, passwordSetup, setNewPassword, sendPasswordReset],
+    () => ({ me, loading, error, notice, view, setView, signIn, signInAs, signOut, passwordSetup, setNewPassword, sendPasswordReset }),
+    [me, loading, error, notice, view, setView, signIn, signInAs, signOut, passwordSetup, setNewPassword, sendPasswordReset],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

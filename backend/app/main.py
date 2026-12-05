@@ -19,7 +19,7 @@ from app.email import settings as email_settings
 from app.email import unsubscribe as email_unsubscribe
 from app.insight import api as insight_api
 from app.jobs import agent as agent_job
-from app.models import Group, GroupMember, MemberStatus
+from app.models import Group, GroupMember, MemberStatus, Professor, User
 
 app = FastAPI(title="ComputeWise API", version="1.0.0")
 
@@ -41,6 +41,7 @@ class MembershipOut(BaseModel):
     group_id: uuid.UUID
     group_name: str
     professor_id: uuid.UUID
+    professor_name: str  # so a student in several professors' teams sees whose each one is
     status: MemberStatus
 
 
@@ -59,9 +60,11 @@ class MeOut(BaseModel):
 def me(scope: ScopeDep) -> MeOut:
     """Who am I? The frontend calls this after login to pick the layout for the role."""
     rows = scope.session.exec(
-        select(GroupMember, Group)
+        select(GroupMember, Group, User.name)
         .join(Group, Group.id == GroupMember.group_id)
-        .where(GroupMember.user_id == scope.me.id)
+        .join(Professor, Professor.id == Group.professor_id)
+        .join(User, User.id == Professor.user_id)
+        .where(GroupMember.user_id == scope.me.id, Group.archived_at.is_(None))  # type: ignore[union-attr]
         .order_by(Group.name)
     ).all()
     u = scope.me.user
@@ -74,8 +77,9 @@ def me(scope: ScopeDep) -> MeOut:
         department_ids=sorted(scope.me.department_ids),
         professor_id=scope.me.professor_id,
         memberships=[
-            MembershipOut(group_id=g.id, group_name=g.name, professor_id=g.professor_id, status=m.status)
-            for m, g in rows
+            MembershipOut(group_id=g.id, group_name=g.name, professor_id=g.professor_id,
+                          professor_name=prof_name, status=m.status)
+            for m, g, prof_name in rows
         ],
     )
 

@@ -234,6 +234,13 @@ as one adjustment line, its budgets and members end, waiting requests and the as
 about it are rejected, and it disappears from every list and action. Its past spend stays in the
 professor's totals, the reports and the department's billing, and its name can be used again.
 
+### D32. A tab signs itself out after 30 minutes without activity
+A signed-in tab can approve access, issue keys, stop pods and move budgets, so it must not stay
+signed in forever on a shared computer. After **30 minutes** with no mouse, keyboard, touch or
+scrolling, the tab signs out, with a warning 2 minutes before ("Stay signed in"). The page's own
+background refreshes don't count as activity. It works per tab, like the login itself, and the
+time can be changed (or turned off) with `VITE_IDLE_MINUTES`.
+
 ---
 
 ## How the project is run

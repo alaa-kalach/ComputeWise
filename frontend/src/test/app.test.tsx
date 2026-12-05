@@ -107,6 +107,15 @@ describe("C4: user dashboard", () => {
     expect(screen.getByText(/^sk-or-v1-/)).toBeInTheDocument();
   });
 
+  it("names each team's professor", async () => {
+    await signInAs(/Sara Mansour/);
+    const fyp1 = (await screen.findByRole("heading", { name: "FYP Team 1" })).closest("section") as HTMLElement;
+    const lab = screen.getByRole("heading", { name: "Research Lab" }).closest("section") as HTMLElement;
+    expect(within(fyp1).getByText(/^Prof\. Karim Nassar ·/)).toBeInTheDocument();
+    expect(within(lab).getByText(/^Prof\. Rania Khoury ·/)).toBeInTheDocument();
+    expect(screen.getByText("FYP Team 1 · Prof. Karim Nassar")).toBeInTheDocument(); // the summary at the top
+  });
+
   it("shows each professor's budget separately", async () => {
     await signInAs(/Sara Mansour/);
     const hero = await screen.findByRole("heading", { level: 1 });
