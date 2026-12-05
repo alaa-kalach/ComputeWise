@@ -352,8 +352,8 @@ def _apply_budget_setting(scope: Scope, prof: Professor, body: BudgetSettingIO) 
         if totals.allocated > new_funded:
             raise HTTPException(
                 422,
-                f"He has already given his groups ${totals.allocated} this month; "
-                f"the ceiling must leave at least that much (it would leave ${new_funded}).",
+                f"He has already given his groups ${totals.allocated:.2f} this month; "
+                f"the ceiling must leave at least that much (it would leave ${new_funded:.2f}).",
             )
 
     policy = _policy(session, prof.id)

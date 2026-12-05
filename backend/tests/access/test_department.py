@@ -161,6 +161,11 @@ def test_ceiling_cannot_go_below_what_he_already_gave_his_groups(client, session
     # Karim allocated $50 + $50 to his two groups this month.
     r = put(client, PROF_A, mode="ceiling", monthly_amount="99.99")
     assert r.status_code == 422 and "$100" in r.json()["detail"]
+    # Money is shown with two decimals, like the rest of the app (not "$100.0000").
+    assert r.json()["detail"] == (
+        "He has already given his groups $100.00 this month; "
+        "the ceiling must leave at least that much (it would leave $99.99)."
+    )
     assert put(client, PROF_A, mode="ceiling", monthly_amount="100").status_code == 200
     # Rania (tracking) already gave Research Lab $150.
     assert put(client, PROF_B, mode="ceiling", monthly_amount="100").status_code == 422
