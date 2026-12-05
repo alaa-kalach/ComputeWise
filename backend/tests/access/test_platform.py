@@ -127,6 +127,42 @@ def test_an_existing_person_can_be_made_an_admin(client, invites):
     assert r.json()["admins"][0]["name"] == "Prof. Karim Nassar"
 
 
+def test_an_admin_who_was_removed_and_is_added_again_gets_the_new_name(client, invites):
+    first = create(client).json()
+    dept, old = first["id"], first["admins"][0]
+    client.post(f"/platform/departments/{dept}/admins", headers=as_nadim(),
+                json={"email": "second@ee.example.edu", "name": "Second Admin"})
+    assert client.delete(f"/platform/departments/{dept}/admins/{old['user_id']}", headers=as_nadim()).status_code == 204
+    invites.clear()
+
+    again = create(client, name="Mechanical Engineering", admin={"email": NEW_ADMIN["email"], "name": "Lynn I."})
+    assert again.status_code == 201, again.text
+    assert again.json()["admins"][0]["name"] == "Lynn I."  # not "Dr. Hala Mansour"
+    assert again.json()["invited"] is True and invites == [NEW_ADMIN["email"]]
+
+
+def test_an_admin_who_signed_in_and_lost_every_role_gets_the_new_name_without_an_invite(client, invites):
+    first = create(client).json()
+    dept, old = first["id"], first["admins"][0]
+    client.post(f"/platform/departments/{dept}/admins", headers=as_nadim(),
+                json={"email": "second@ee.example.edu", "name": "Second Admin"})
+    assert client.get("/me", headers=as_new_admin()).status_code == 200  # he signs in once
+    assert client.delete(f"/platform/departments/{dept}/admins/{old['user_id']}", headers=as_nadim()).status_code == 204
+    invites.clear()
+
+    again = create(client, name="Mechanical Engineering", admin={"email": NEW_ADMIN["email"], "name": "Lynn I."})
+    assert again.status_code == 201, again.text
+    assert again.json()["admins"][0]["name"] == "Lynn I."
+    assert again.json()["invited"] is False and invites == []  # he already has a login
+
+
+def test_an_admin_of_another_department_keeps_his_name(client):
+    create(client)  # Dr. Hala Mansour runs Electrical Engineering
+    again = create(client, name="Mechanical Engineering", admin={"email": NEW_ADMIN["email"], "name": "Lynn I."})
+    assert again.status_code == 201
+    assert again.json()["admins"][0]["name"] == "Dr. Hala Mansour"  # one person, one name
+
+
 def test_someone_who_already_signed_in_gets_no_invite(client, invites):
     client.get("/me", headers=auth("karim"))  # links his login
     r = create(client, admin={"email": "karim.nassar@cs.example.edu", "name": "Karim"})

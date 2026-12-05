@@ -32,6 +32,7 @@ from sqlmodel import Session, select
 
 from app.core.audit import write_audit
 from app.core.invite import send_invite, send_sign_in_link
+from app.core.people import refresh_unused_account
 from app.core.scoping import ScopeDep
 from app.models import (
     Department,
@@ -183,6 +184,8 @@ def _make_admin(session: Session, scope, dept: Department, person: PersonIn) -> 
         session.flush()
     elif session.get(DepartmentAdmin, (dept.id, user.id)) is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, "Already an admin of this department")
+    else:
+        refresh_unused_account(session, user, person.name)  # an old, unused row: take the new name
     session.add(DepartmentAdmin(department_id=dept.id, user_id=user.id))
     session.flush()
     invited = send_invite(user.email) if user.auth_id is None else False
