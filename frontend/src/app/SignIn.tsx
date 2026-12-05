@@ -8,9 +8,10 @@ import { PERSONAS } from "../mocks/world";
 const ROLE_TEXT = { user: "Student", professor: "Professor", department_admin: "Department", platform_admin: "Platform" } as const;
 
 const POINTS = [
-  "Keys and GPU pods for every team, in one place",
-  "Hard limits checked every 5 minutes",
-  "The budget assistant proposes; a person always decides",
+  "Every team's AI models and GPUs, one budget",
+  "Over budget? Keys are capped and pods stop, automatically",
+  "AI flags the waste. You approve every action",
+  "Ask the AI analyst anything about your spending",
 ];
 
 function IconCheck() {
