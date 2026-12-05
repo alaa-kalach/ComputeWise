@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Button, IconGpu, IconModels, Loading, Notice, Tag } from "../../components/ui";
+import { Button, Flash, IconGpu, IconModels, Loading, Notice, Tag } from "../../components/ui";
 import { listBindings, listCredentials, revokeCredential, setBinding } from "../../lib/api/endpoints";
 import type { Binding, Credential, Provider } from "../../lib/api/types";
 import { usd } from "../../lib/money";
@@ -70,7 +70,7 @@ export function AccountsSection({ professorId, onChange }: { professorId: string
         <Button onClick={() => (setNote(null), setAdding(true))}>Add your own account</Button>
       </div>
 
-      {note && <Notice kind="info">{note}</Notice>}
+      <Flash text={note} onClose={() => setNote(null)} />
       {error && !data && <Notice kind="error">Couldn't load your accounts: {error.message}</Notice>}
       {!data && !error && <Loading what="your accounts" />}
 

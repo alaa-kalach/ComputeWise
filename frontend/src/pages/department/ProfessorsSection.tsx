@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Button, Notice, Tag } from "../../components/ui";
+import { Button, Flash, Tag } from "../../components/ui";
 import { removeProfessor } from "../../lib/api/endpoints";
 import type { BillingRow, Group, Professor, ProfessorAdded } from "../../lib/api/types";
 import { budgetLevel, fraction, usd } from "../../lib/money";
@@ -45,7 +45,7 @@ export function ProfessorsSection({
         </div>
       </div>
 
-      {note && <Notice kind="info">{note}</Notice>}
+      <Flash text={note} onClose={() => setNote(null)} />
 
       {professors.length === 0 ? (
         <p className="panel-empty">No professors yet. Add one to start tracking his spend.</p>

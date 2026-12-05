@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { RequestsSection } from "./RequestsSection";
-import { Button, Loading, Notice } from "../../components/ui";
+import { Button, Flash, Loading, Notice } from "../../components/ui";
 import { TeamNameModal } from "./modals/TeamNameModal";
 import { SyncStaleBanner } from "../../components/SyncStaleBanner";
 import { listPods, listMyKeys, listAccessRequests, getBudgetSummary, getGroupBudget, listGroups } from "../../lib/api/endpoints";
@@ -96,7 +96,7 @@ export function ProfessorDashboard() {
           </div>
           <Button onClick={() => (setTeamNote(null), setCreating(true))}>New team</Button>
         </div>
-        {teamNote && <Notice kind="info">{teamNote}</Notice>}
+        <Flash text={teamNote} onClose={() => setTeamNote(null)} />
         {data.teams.length === 0 ? (
           <p className="panel-empty">You have no teams yet. Create one with New team to start giving budgets.</p>
         ) : (

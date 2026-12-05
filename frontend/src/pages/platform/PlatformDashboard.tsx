@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { Button, Loading, Modal, Notice, Tag } from "../../components/ui";
+import { Button, Flash, Loading, Modal, Notice, Tag } from "../../components/ui";
 import {
   addDepartmentAdmin, createDepartment, deleteDepartment, listDepartments, removeDepartmentAdmin, renameDepartment,
   resendAdminInvite,
@@ -81,8 +81,8 @@ export function PlatformDashboard() {
 
       {(note || problem) && (
         <div className="notices">
-          {note && <Notice kind="info">{note}</Notice>}
-          {problem && <Notice kind="error">{problem}</Notice>}
+          <Flash text={note} onClose={() => setNote(null)} />
+          {problem && <Notice kind="error" onClose={() => setProblem(null)}>{problem}</Notice>}
         </div>
       )}
 

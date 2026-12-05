@@ -142,6 +142,10 @@ code, .mono { font-family: var(--mono); font-size: 13px; }
 .notice-info { background: var(--action-soft); border-color: var(--action); }
 .notice-error { background: var(--out-soft); border-color: var(--out); }
 .notice + .notice { margin-top: var(--s2); }
+.notice-closable { display: flex; align-items: flex-start; gap: var(--s3); }
+.notice-body { flex: 1; }
+.notice-close { flex: none; border: 0; background: none; color: inherit; font-size: 20px; line-height: 1; padding: 0 2px; cursor: pointer; opacity: 0.6; }
+.notice-close:hover, .notice-close:focus-visible { opacity: 1; }
 
 .tag {
   display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600;

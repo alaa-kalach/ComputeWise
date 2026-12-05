@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Button, IconGpu, IconModels, Notice, Tag } from "../../components/ui";
+import { Button, Flash, IconGpu, IconModels, Tag } from "../../components/ui";
 import { revokeCredential, revokeGrant } from "../../lib/api/endpoints";
 import type { Credential, Grant, Professor } from "../../lib/api/types";
 import { usd } from "../../lib/money";
@@ -73,7 +73,7 @@ export function CredentialsSection({
         </div>
       </div>
 
-      {note && <Notice kind="info">{note}</Notice>}
+      <Flash text={note} onClose={() => setNote(null)} />
 
       {active.length === 0 ? (
         <p className="panel-empty">No department accounts yet. Professors can still use their own.</p>

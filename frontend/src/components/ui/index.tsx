@@ -1,6 +1,6 @@
 // Small shared building blocks. Styles are in src/styles.css.
 
-import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from "react";
 
 import { budgetLevel, fraction, usd, type BudgetLevel } from "../../lib/money";
 
@@ -71,12 +71,54 @@ export function Modal({
   );
 }
 
-export function Notice({ kind, children }: { kind: "info" | "warning" | "critical" | "error"; children: ReactNode }) {
+type NoticeKind = "info" | "warning" | "critical" | "error";
+
+export function Notice({
+  kind,
+  children,
+  onClose,
+  ...rest
+}: { kind: NoticeKind; children: ReactNode; onClose?: () => void } & HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={`notice notice-${kind}`} role={kind === "error" || kind === "critical" ? "alert" : "status"}>
-      {children}
+    <div {...rest} className={`notice notice-${kind}${onClose ? " notice-closable" : ""}`}
+      role={kind === "error" || kind === "critical" ? "alert" : "status"}>
+      {onClose ? <div className="notice-body">{children}</div> : children}
+      {onClose && (
+        <button type="button" className="notice-close" aria-label="Dismiss" onClick={onClose}>
+          ×
+        </button>
+      )}
     </div>
   );
+}
+
+/**
+ * A short-lived message after an action ("Team X was created."). It goes away by itself after
+ * a few seconds (longer for longer text), waits while the mouse or keyboard focus is on it, and
+ * can be closed with its × at any time. A new text restarts the clock.
+ */
+export function Flash({ text, onClose, kind = "info" }: { text: string | null; onClose: () => void; kind?: NoticeKind }) {
+  const [held, setHeld] = useState(false);
+  const close = useRef(onClose);
+  close.current = onClose;
+  useEffect(() => {
+    if (!text || held) return;
+    const id = setTimeout(() => close.current(), flashMs(text));
+    return () => clearTimeout(id);
+  }, [text, held]);
+  if (!text) return null;
+  return (
+    <Notice kind={kind} onClose={onClose}
+      onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)}
+      onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}>
+      {text}
+    </Notice>
+  );
+}
+
+/** How long a flash stays: about the time to read it, between 6 and 15 seconds. */
+export function flashMs(text: string): number {
+  return Math.min(15_000, Math.max(6_000, text.length * 70));
 }
 
 export function Tag({ tone, busy, children }: { tone?: "ok" | "low" | "out"; busy?: boolean; children: ReactNode }) {
