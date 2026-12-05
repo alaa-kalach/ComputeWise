@@ -222,8 +222,9 @@ describe("The department's heads-ups and recent activity", () => {
     await openAsDana();
     const fold = screen.getByText("Recent activity").closest("details") as HTMLElement;
     await userEvent.click(screen.getByText("Recent activity"));
+    expect(within(fold).getByRole("button", { name: "24 hours" })).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(within(fold).getByRole("button", { name: "90 days" }));
     expect(await within(fold).findByText(/Changed Prof\. Rania Khoury's ceiling/)).toBeInTheDocument();
     expect(within(fold).getByRole("combobox", { name: "Which professor" })).toBeInTheDocument();
-    expect(within(fold).getByRole("button", { name: "90 days" })).toBeInTheDocument();
   });
 });
