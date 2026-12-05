@@ -52,6 +52,24 @@ from evaluation.chat.dev_key import NONE_WORDS, _prev_day, extra
 HERE = Path(__file__).resolve().parent
 GAP = 0.05
 
+# The tool that answers each question (the table above), plus any other tool whose result also holds
+# the answer. Calling one of them is the right tool choice.
+TOOLS = {
+    "h2_01": ["professor_budgets", "compare_professors"],
+    "h2_02": ["professor_budgets"],
+    "h2_03": ["get_spend_by_account", "professor_budgets"],
+    "h2_04": ["compare_months"],
+    "h2_05": ["teams_at_risk", "forecast_spend"],
+    "h2_06": ["spend_by_team"],
+    "h2_07": ["account_limits"],
+    "h2_08": ["professor_budgets", "get_professor_budget"],
+    "h2_09": ["list_professors", "professor_budgets", "get_professor_budget"],
+    "h2_10": ["spend_jumps", "detect_spend_anomalies"],
+    "h2_11": ["get_budgets", "spend_by_team"],
+    "h2_12": ["teams_at_risk", "forecast_spend"],
+    "h2_13": ["compare_months", "spend_by_team"],
+}
+
 
 def _ahead(a: float, b: float) -> bool:
     """a is ahead of b by at least GAP of the bigger one."""
@@ -70,6 +88,8 @@ def build(f: dict, f_prev: dict, x: dict, test_pid: str) -> tuple[list[dict], li
     dropped: list[str] = []
 
     def add(qid, who, kind, question, **checks):
+        if qid in TOOLS:
+            checks.setdefault("expected_any_of", [TOOLS[qid]])
         qs.append({"id": qid, "as": who, "kind": kind, "question": question, **checks})
 
     # --- the department

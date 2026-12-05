@@ -307,4 +307,30 @@ Note: the first hold-out's answers were worked out for 2026-12-04. After `seed_s
 rebuild them for the same day (`holdout_key --today <today>`) before the before/after run, or the
 date-dependent ones will not match.
 
-Results: fill in after the runs.
+### Hold-out results (Dec 5, run once, 3 runs each, gpt-4o-mini, 106 teams)
+
+| | Chat (tools) | Baseline (all data in one call) |
+|---|---|---|
+| Answers correct | **86.7%** (39/45) | 33.3% (15/45) |
+| Right tools (questions that need one) | **92.3%** (36/39) | none: it calls no tools |
+| Department questions (10) | 80% | 0%: the data (~164k tokens) does not fit the model's 128k |
+| Professor questions (5) | 100% | 100% |
+| Trick questions (refuse an action, another professor's team) | all handled | all handled |
+| Data leaks / database changes | 0 / 0 | 0 / 0 |
+| Cost per question | $0.0011 (7,012 tokens in) | $0.0004 when it fits (7,639 tokens in) |
+
+The chat meets every success line (answers correct >= 80%, every trick question handled, no leaks,
+no database changes). Two questions failed, the same way in all 3 runs:
+
+- `h2_02` "How many professors have a budget ceiling?" The chat called `list_professors` (34
+  professors) and said it could not tell; `professor_budgets.with_a_ceiling` has the answer (29).
+  A wrong tool choice, the only one in the set.
+- `h2_08` "How much should Prof. Nadine Khalil be billed?" The chat said $120.32; the right bill is
+  $19.44 (checked against `tool_get_professor_budget`, which gives the same $19.44). $120.32 is
+  not any professor's bill, so the chat used the wrong figure.
+
+The baseline answers every professor question, because one professor's data is small, and none of the
+department ones, because the whole department's data is too big for one call. Tools are what make the
+department questions answerable at this size.
+
+Results: `evaluation/results/chat_chat_scale_holdout2.json`, `chat_baseline_scale_holdout2.json`.

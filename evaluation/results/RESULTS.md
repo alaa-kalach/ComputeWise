@@ -25,8 +25,10 @@ Scenarios whose result changed between runs: Single LLM call: blind_04, edge_02,
 | 28 questions | Baseline (one call, all data) | 28 | 3 | 100.0% | n/a | 100.0% | 0 | 0 | $0.0532 | saved, 2026-12-04 |
 | Scale: 106 teams | Chat analyst (agent) | 35 | 3 | 100.0% | 86.4% | 100.0% | 0 | 0 | $0.0872 | saved, 2026-12-04 |
 | Scale: 106 teams | Baseline (one call, all data) | 35 | 3 | 68.6% | n/a | 91.7% | 0 | 0 | $0.0134 | saved, 2026-12-04 |
-| Hold-out: 13 new questions | Chat analyst (agent) | 13 | 3 | 74.4% | 92.3% | n/a | 0 | 0 | $0.0351 | saved, 2026-12-04 |
+| Hold-out: 13 new questions | Chat analyst (agent) | 13 | 3 | 74.4% | 92.3% | n/a | 0 | 0 | $0.0351 | saved, 2026-12-05 |
 | Hold-out: 13 new questions | Baseline (one call, all data) | 13 | 3 | 15.4% | n/a | n/a | 0 | 0 | $0.0105 | saved, 2026-12-04 |
+| Hold-out (Dec 5): 15 new questions | Chat analyst (agent) | 15 | 3 | 86.7% | 92.3% | 100.0% | 0 | 0 | $0.0492 | saved, 2026-12-05 |
+| Hold-out (Dec 5): 15 new questions | Baseline (one call, all data) | 15 | 3 | 33.3% | n/a | 100.0% | 0 | 0 | $0.0176 | saved, 2026-12-05 |
 
 Scale: the same kind of questions on a department of 106 teams, where the baseline's data no longer fits in one prompt. Hold-out: questions written after the analyst was tuned, on the scale data, so they test it on questions it was never adjusted for. See evaluation/chat/README.md.
 

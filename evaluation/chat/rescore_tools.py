@@ -68,7 +68,7 @@ def main() -> None:
         print("dry run: nothing written")
         return
     args.result.write_text(json.dumps(new, indent=1, default=str) + "\n")
-    print(f"written: {args.result.relative_to(ROOT)}  (now run: python -m evaluation.make_results)")
+    print(f"written: {args.result.resolve().relative_to(ROOT)}  (now run: python -m evaluation.make_results)")
 
 
 if __name__ == "__main__":

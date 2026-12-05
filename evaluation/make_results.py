@@ -133,6 +133,10 @@ def chat_table() -> list[str]:
                               ("chat_baseline_scale", "Scale: 106 teams", "Baseline (one call, all data)"),
                               ("chat_chat_scale_holdout", "Hold-out: 13 new questions", "Chat analyst (agent)"),
                               ("chat_baseline_scale_holdout", "Hold-out: 13 new questions",
+                               "Baseline (one call, all data)"),
+                              ("chat_chat_scale_holdout2", "Hold-out (Dec 5): 15 new questions",
+                               "Chat analyst (agent)"),
+                              ("chat_baseline_scale_holdout2", "Hold-out (Dec 5): 15 new questions",
                                "Baseline (one call, all data)")]:
         d = load(stem)
         if d is None:

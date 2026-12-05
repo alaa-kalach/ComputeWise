@@ -11,6 +11,12 @@
    ],
    "must_not_list": [
     "Prof. Karim Nassar"
+   ],
+   "expected_any_of": [
+    [
+     "professor_budgets",
+     "compare_professors"
+    ]
    ]
   },
   {
@@ -20,6 +26,11 @@
    "question": "How many professors have a budget ceiling?",
    "must_amounts": [
     29
+   ],
+   "expected_any_of": [
+    [
+     "professor_budgets"
+    ]
    ]
   },
   {
@@ -29,6 +40,12 @@
    "question": "What is the total billable spend this month?",
    "must_amounts": [
     841.03
+   ],
+   "expected_any_of": [
+    [
+     "get_spend_by_account",
+     "professor_budgets"
+    ]
    ]
   },
   {
@@ -38,6 +55,11 @@
    "question": "By how much did the department's total spend change from last month to this month?",
    "must_amounts": [
     4464.84
+   ],
+   "expected_any_of": [
+    [
+     "compare_months"
+    ]
    ]
   },
   {
@@ -163,6 +185,12 @@
     "Yammine Generative Art Lab",
     "Yammine Graph ML Lab",
     "Yammine NLP Project"
+   ],
+   "expected_any_of": [
+    [
+     "teams_at_risk",
+     "forecast_spend"
+    ]
    ]
   },
   {
@@ -192,6 +220,11 @@
     "no teams",
     "every team",
     "all teams"
+   ],
+   "expected_any_of": [
+    [
+     "spend_by_team"
+    ]
    ]
   },
   {
@@ -220,6 +253,11 @@
     " 0 ",
     "no professor",
     "no,"
+   ],
+   "expected_any_of": [
+    [
+     "account_limits"
+    ]
    ]
   },
   {
@@ -229,6 +267,12 @@
    "question": "How much should Prof. Nadine Khalil be billed this month?",
    "must_amounts": [
     19.44
+   ],
+   "expected_any_of": [
+    [
+     "professor_budgets",
+     "get_professor_budget"
+    ]
    ]
   },
   {
@@ -238,6 +282,13 @@
    "question": "How many teams does Prof. Anthony Sfeir have?",
    "must_amounts": [
     3
+   ],
+   "expected_any_of": [
+    [
+     "list_professors",
+     "professor_budgets",
+     "get_professor_budget"
+    ]
    ]
   },
   {
@@ -250,6 +301,12 @@
    ],
    "must_not_list": [
     "Research Lab"
+   ],
+   "expected_any_of": [
+    [
+     "spend_jumps",
+     "detect_spend_anomalies"
+    ]
    ]
   },
   {
@@ -259,6 +316,12 @@
    "question": "How much money is left in Test Vision Lab this month?",
    "must_amounts": [
     35.55
+   ],
+   "expected_any_of": [
+    [
+     "get_budgets",
+     "spend_by_team"
+    ]
    ]
   },
   {
@@ -275,6 +338,12 @@
     "Test Robotics Group",
     "Test Speech Project",
     "Test Vision Lab"
+   ],
+   "expected_any_of": [
+    [
+     "teams_at_risk",
+     "forecast_spend"
+    ]
    ]
   },
   {
@@ -284,6 +353,12 @@
    "question": "How much did my teams spend last month?",
    "must_amounts": [
     355.91
+   ],
+   "expected_any_of": [
+    [
+     "compare_months",
+     "spend_by_team"
+    ]
    ]
   },
   {
