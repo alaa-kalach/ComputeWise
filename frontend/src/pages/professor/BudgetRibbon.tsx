@@ -17,6 +17,18 @@ function previousMonth(period: string): string {
  *  underneath are its legend. */
 export function BudgetRibbon({ summary, teams }: { summary: ProfessorBudgetSummary; teams: Team[] }) {
   const tracking = summary.ceiling === null;
+  // What his budget is made of, when it's more than just this month's amount:
+  // "$400.00 a month + $300.00 unused from November" (+ anything else the department changed).
+  const ownRolled = pos(summary.rolled_over);
+  const extra = tracking || summary.monthly_amount === null
+    ? 0 : Number(summary.ceiling) - Number(summary.monthly_amount) - ownRolled;
+  const fromDepartment = tracking || summary.monthly_amount === null || (ownRolled === 0 && Math.abs(extra) < 0.005)
+    ? null
+    : [
+        `${usd(summary.monthly_amount)} a month`,
+        ownRolled > 0 ? `+ ${money(ownRolled)} unused from ${previousMonth(summary.period)}` : null,
+        Math.abs(extra) >= 0.005 ? `${extra > 0 ? "+" : "−"} ${money(Math.abs(extra))} changed by the department` : null,
+      ].filter(Boolean).join(" ");
   const parts = teams.map(({ group, budget }) => ({
     id: group.id,
     name: group.name,
@@ -78,6 +90,7 @@ export function BudgetRibbon({ summary, teams }: { summary: ProfessorBudgetSumma
             <div className="ribbon-ceiling">
               <dt>Your budget from the department</dt>
               <dd>{usd(summary.ceiling)}</dd>
+              {fromDepartment && <p className="ribbon-note">{fromDepartment}</p>}
               {rolledOver > 0 && (
                 <p className="ribbon-note">
                   + {money(rolledOver)} rolled over from {previousMonth(summary.period)}, already in your teams

@@ -54,11 +54,26 @@ def test_summary_with_a_ceiling(client):
     assert (s["ceiling"], s["allocated"], s["unallocated"], s["spent"]) == (
         "400.0000", "100.0000", "300.0000", "61.8000",
     )
+    assert (s["monthly_amount"], s["rolled_over"]) == ("400.0000", "0.0000")
+
+
+def test_summary_shows_his_own_rollover_apart_from_the_monthly_amount(client, session):
+    from decimal import Decimal
+
+    from app.budget.api import current_period
+    from app.models import LedgerEntry, LedgerType, ScopeType
+
+    session.add(LedgerEntry(scope_type=ScopeType.professor, scope_id=seed_id("prof_a"), period=current_period(),
+                            type=LedgerType.rollover, amount=Decimal("300"), note="Unused budget"))
+    session.commit()
+    s = get(client, "/budget/summary", "karim").json()
+    assert (s["ceiling"], s["monthly_amount"], s["rolled_over"]) == ("700.0000", "400.0000", "300.0000")
 
 
 def test_summary_tracking_only(client):
     s = get(client, "/budget/summary", "rania").json()
     assert s["ceiling"] is None and s["unallocated"] is None
+    assert s["monthly_amount"] is None and s["rolled_over"] == "0.0000"
     assert s["allocated"] == "152.0000"  # $150 + the $2 correction
 
 

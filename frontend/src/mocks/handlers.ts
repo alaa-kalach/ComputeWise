@@ -415,7 +415,9 @@ const routes: [string, RegExp, Route][] = [
     const p = me();
     if (!p.professor_id) fail(403, "Only professors have a budget summary");
     const groups = myGroups(p);
-    const ceiling = world.settings[p.professor_id!]?.monthly_amount ?? null;
+    const monthly = world.settings[p.professor_id!]?.monthly_amount ?? null;
+    const rolled = monthly == null ? 0 : units(world.professorRollover[p.professor_id!] ?? "0");
+    const ceiling = monthly == null ? null : money(units(monthly) + rolled);
     const allocated = teamFunding(groups);
     const spent = -world.ledger
       .filter((r) => groups.includes(r.group_id) && r.type === "spend")
@@ -423,6 +425,8 @@ const routes: [string, RegExp, Route][] = [
     return {
       period: world.period,
       ceiling: ceiling == null ? null : money(units(ceiling)),
+      monthly_amount: monthly == null ? null : money(units(monthly)),
+      rolled_over: money(rolled),
       allocated: money(allocated),
       unallocated: ceiling == null ? null : money(units(ceiling) - allocated),
       spent: money(spent),

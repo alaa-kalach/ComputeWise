@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { App } from "../App";
 import { installMocks, resetWorld, setMockPersona } from "../mocks";
-import { world } from "../mocks/world";
+import { PROF_A, world } from "../mocks/world";
 
 beforeEach(() => {
   installMocks();
@@ -220,5 +220,18 @@ describe("Budget ribbon: last month's rollover", () => {
     const rolled = amount(note.textContent!.split(" rolled")[0]);
     const shown = figure("Spent by your teams") + figure("Left in your teams") + figure("Not given to a team yet");
     expect(shown).toBeCloseTo(figure("Your budget from the department") + rolled, 2);
+  });
+
+  it("breaks his budget down when it includes his own money from last month", async () => {
+    world.professorRollover[PROF_A] = "300";
+    await asKarim();
+    const legend = (label: string) => screen.getByText(label).closest("div")!.querySelector("dd")!.textContent;
+    expect(legend("Your budget from the department")).toBe("$700.00");
+    expect(screen.getByText(/^\$400\.00 a month \+ \$300\.00 unused from [A-Z][a-z]+$/)).toBeInTheDocument();
+  });
+
+  it("says nothing extra when his budget is just this month's amount", async () => {
+    await asKarim();
+    expect(screen.queryByText(/a month \+/)).toBeNull();
   });
 });

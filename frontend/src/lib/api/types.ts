@@ -163,6 +163,8 @@ export interface GroupBudget {
 export interface ProfessorBudgetSummary {
   period: string;
   ceiling: Money | null; // null = tracking only
+  monthly_amount: Money | null; // his monthly amount from the department; null = tracking only
+  rolled_over: Money; // his own unused money carried in from last month (his teams' is separate)
   allocated: Money;
   unallocated: Money | null; // null = tracking only
   spent: Money;

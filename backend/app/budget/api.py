@@ -112,6 +112,8 @@ class GroupBudgetOut(BaseModel):
 class BudgetSummaryOut(BaseModel):
     period: str
     ceiling: Money | None
+    monthly_amount: Money | None  # the department's monthly amount for him; None = tracking only
+    rolled_over: Money  # his own unused money carried in from last month (not his teams')
     allocated: Money
     unallocated: Money | None
     spent: Money
@@ -359,9 +361,15 @@ def budget_summary(scope: ScopeDep) -> BudgetSummaryOut:
     totals = professor_totals(_entries(session, period, group_ids, prof_id), prof_id, group_ids, period)
     policy = _policy(session, ScopeType.professor, prof_id)
     has_ceiling = policy is not None and policy.monthly_amount is not None  # else tracking only (D1)
+    rolled_over = _sum(
+        e for e in _entries(session, period, group_ids, prof_id)
+        if e.scope_type == ScopeType.professor and e.scope_id == prof_id and e.type == LedgerType.rollover
+    )
     return BudgetSummaryOut(
         period=period,
         ceiling=totals.funded if has_ceiling else None,
+        monthly_amount=policy.monthly_amount if has_ceiling else None,
+        rolled_over=rolled_over if has_ceiling else ZERO,
         allocated=totals.allocated,
         unallocated=totals.unallocated if has_ceiling else None,
         spent=totals.spent,

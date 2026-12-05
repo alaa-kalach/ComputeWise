@@ -101,6 +101,8 @@ export interface World {
   period: string;
   /** C6: each professor's budget setting from the department (CEILINGS is only the start value). */
   settings: Record<string, BudgetSetting>;
+  /** A professor's own unused money carried in from last month (none in the seed). */
+  professorRollover: Record<string, string>;
   professors: MockProfessor[];
   /** Task 30: departments as the platform admin sees them. */
   departments: PlatformDepartment[];
@@ -166,6 +168,7 @@ function freshWorld(): World {
   return {
     period: period(),
     settings: Object.fromEntries(Object.entries(CEILINGS).map(([id, c]) => [id, setting(c)])),
+    professorRollover: {},
     professors: [
       { id: PROF_A, user_id: USER_IDS.karim, name: "Prof. Karim Nassar", email: "karim.nassar@cs.example.edu", removed: false },
       { id: PROF_B, user_id: USER_IDS.rania, name: "Prof. Rania Khoury", email: "rania.khoury@cs.example.edu", removed: false },
