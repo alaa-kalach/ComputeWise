@@ -4,6 +4,7 @@
 import { usd } from "../lib/money";
 import { ApiError } from "../lib/api/client";
 import type {
+  BudgetSetting,
   DepartmentAdminAdded,
   DepartmentCreated,
   PlatformDepartment,
@@ -861,6 +862,16 @@ const routes: [string, RegExp, Route][] = [
       world.professors.push(prof);
       world.settings[prof.id] = { mode: "tracking", monthly_amount: null, rollover: true, rollover_cap: null };
     }
+    const setting = body.budget_setting as BudgetSetting | undefined;
+    if (setting) {
+      if (setting.mode === "ceiling" && setting.monthly_amount == null) fail(422, "monthly_amount is required for a ceiling");
+      world.settings[prof.id] = {
+        mode: setting.mode,
+        monthly_amount: setting.monthly_amount == null ? null : money(units(setting.monthly_amount)),
+        rollover: setting.rollover ?? true,
+        rollover_cap: setting.rollover_cap == null ? null : money(units(setting.rollover_cap)),
+      };
+    }
     return { ...professorOut(prof), invited: !known };
   }],
 
@@ -1132,21 +1143,33 @@ const routes: [string, RegExp, Route][] = [
 
   ["GET", /^\/activity$/, (_m, _b, query) => {
     const p = me();
-    if (!p.professor_id) fail(403, "Only professors can see recent activity");
+    const view = query.get("view") ?? (p.professor_id ? "professor" : p.admin ? "department" : null);
+    if (view === "professor" && !p.professor_id) fail(403, "Only professors can see their teams' activity");
+    if (view !== "professor" && !(view === "department" && p.admin)) {
+      fail(403, "Only professors and the department can see recent activity");
+    }
     const days = Number(query.get("days") ?? 30);
-    if (![1, 7, 30].includes(days)) fail(422, "days must be one of (1, 7, 30)");
+    if (![1, 7, 30, 90].includes(days)) fail(422, "days must be one of (1, 7, 30, 90)");
     const now = Date.now();
     const limit = Number(query.get("limit") ?? 15);
-    return GROUPS.filter((g) => !g.archived && ownsGroup(p, g.id)).flatMap((g, i) => [
+    const teams = GROUPS.filter((g) => !g.archived && (view === "department" || ownsGroup(p, g.id)));
+    const lines = teams.flatMap((g, i) => [
       { id: `mock-act-${g.id}-1`, at: new Date(now - (i + 1) * 20 * 60_000).toISOString(),
-        text: "A pod was stopped", group_id: g.id, team_name: g.name, by: "the system" },
+        text: "Stopped Omar Itani's pod (RTX A4000): team budget: less than 5 minutes left",
+        group_id: g.id, team_name: g.name, by: "the system" },
       { id: `mock-act-${g.id}-2`, at: new Date(now - (i + 1) * 3 * 3_600_000).toISOString(),
-        text: "A top-up or correction was added to the budget", group_id: g.id, team_name: g.name, by: p.name },
+        text: "Topped up the team by $20.00: demo week", group_id: g.id, team_name: g.name, by: p.name },
       { id: `mock-act-${g.id}-3`, at: new Date(now - (i + 3) * 86_400_000).toISOString(),
-        text: "A key was revoked", group_id: g.id, team_name: g.name, by: p.name },
+        text: "Revoked Sara Mansour's OpenRouter key", group_id: g.id, team_name: g.name, by: p.name },
       { id: `mock-act-${g.id}-4`, at: new Date(now - (i + 12) * 86_400_000).toISOString(),
-        text: "The team's budget was changed", group_id: g.id, team_name: g.name, by: p.name },
-    ]).filter((a) => now - new Date(a.at).getTime() <= days * 86_400_000)
+        text: "Set the team's budget to $50.00 a month", group_id: g.id, team_name: g.name, by: p.name },
+    ]);
+    if (view === "department") {
+      lines.push({ id: "mock-act-dept-1", at: new Date(now - 2 * 86_400_000).toISOString(),
+        text: "Changed Prof. Rania Khoury's ceiling on CS Department RunPod: $200.00 a month → $120.00 a month",
+        group_id: null as unknown as string, team_name: null as unknown as string, by: p.name });
+    }
+    return lines.filter((a) => now - new Date(a.at).getTime() <= days * 86_400_000)
       .sort((a, b) => b.at.localeCompare(a.at)).slice(0, limit);
   }],
 

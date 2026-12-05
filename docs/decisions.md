@@ -19,7 +19,14 @@ ceiling, no amount means tracking only. It is separate from the **grant ceiling*
 account, which caps what one professor can spend through that one account.
 
 A tracking-only professor is still limited: on department accounts by the grant ceiling, and on
-his own accounts by nothing, because it is his money and the department only observes. At every
+his own accounts by nothing, because it is his money and the department only observes.
+
+The **grant ceiling** is a **monthly** limit on what one professor's teams spend through one
+department account (`app/budget/grants.py`). It is enforced like a team budget: every sync caps his
+keys on that account at what is left of it (split between them past 80%) and stops his pods on it
+when less than 5 minutes of them is left; the pre-launch check and key issuing refuse what it can't
+pay for. The department is told once a month at 80% and at 100% (they show in its Recent
+activity); his teams are told at 100%. Raising the ceiling re-opens his keys at the next sync. At every
 level, what is handed down (professor to teams, team to students) is checked by the backend.
 
 ### D2. Rollover cap: the most that carries over, by default one month's budget

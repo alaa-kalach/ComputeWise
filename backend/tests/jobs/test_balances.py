@@ -84,6 +84,39 @@ def test_budgets_bigger_than_the_money_warn_the_department_once(session):
     assert len(warnings(session)) == 1
 
 
+def test_the_warning_names_the_teams_behind_the_total(session):
+    WORLD.balances[Provider.openrouter] = D("1")
+    WORLD.balances[Provider.runpod] = D("1")
+    check_account_balances(session, T0)
+    (warning,) = warnings(session)
+    # Seed: Research Lab $114.80 left (Prof. B), FYP Team 1 $79.20, FYP Team 2 $9 (Prof. A).
+    assert "Research Lab (Prof. Rania Khoury) $114.80" in warning.reason
+    assert "FYP Team 1 (Prof. Karim Nassar) $79.20" in warning.reason
+    assert "Balances read Nov 20, 12:00 UTC" in warning.reason
+
+
+def test_a_waiting_warning_shows_the_latest_balances(session):
+    WORLD.balances[Provider.openrouter] = D("1")
+    WORLD.balances[Provider.runpod] = D("1")
+    check_account_balances(session, T0)
+    WORLD.balances[Provider.runpod] = D("3")
+    check_account_balances(session, T0 + timedelta(minutes=61))
+    (warning,) = warnings(session)
+    assert warning.status == "pending"
+    assert "($4.00)" in warning.reason and "13:01 UTC" in warning.reason  # not the $2.00 it was raised with
+
+
+def test_a_waiting_warning_closes_itself_once_the_money_covers_the_budgets(session):
+    WORLD.balances[Provider.openrouter] = D("1")
+    WORLD.balances[Provider.runpod] = D("1")
+    check_account_balances(session, T0)
+    WORLD.balances[Provider.runpod] = D("1000")
+    check_account_balances(session, T0 + timedelta(minutes=61))
+    (warning,) = warnings(session)
+    assert warning.status == "approved" and warning.result["resolved"] is True
+    assert warning.decided_by is None  # nobody decided: the problem went away
+
+
 def test_an_invoiced_account_never_runs_dry_so_nobody_is_warned(session):
     WORLD.balances[Provider.openrouter] = D("1")
     WORLD.balances[Provider.runpod] = D("1")

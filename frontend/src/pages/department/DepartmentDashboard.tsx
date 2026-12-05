@@ -15,6 +15,7 @@ import type { SyncResult } from "../../lib/api/types";
 import { usd } from "../../lib/money";
 import { useAsync } from "../../lib/useAsync";
 import { EscalationsSlot } from "../professor/EscalationsSlot";
+import { RecentActivity } from "../professor/RecentActivity";
 import { WeeklyReport } from "../reports/WeeklyReport";
 import { AskAnalyst } from "../reports/AskAnalyst";
 import { ProposalReport } from "../reports/ProposalReport";
@@ -153,6 +154,8 @@ export function DepartmentDashboard() {
       <BillingSection key={`bill-${version}`} periods={periods} />
 
       <WeeklyReport key={`week-${version}`} email="weekly_department" refreshKey={changes} />
+
+      <RecentActivity view="department" professors={data.professors} refreshKey={changes + version} />
 
       <ProposalReport key={`proposals-${version}`} refreshKey={changes} />
 

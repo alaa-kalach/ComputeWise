@@ -22,6 +22,11 @@ The team's pods already running have not been billed for the coming hour yet (th
 records spend every 5 minutes), so 1 hour of each of them (GPU + running storage) is set
 aside first: a second pod can't be paid for with money the first one is about to spend.
 
+Grant ceiling (budget/grants.py): when the group's professor uses a department account with a
+monthly ceiling, what is left of that ceiling must also cover 1 hour of the pod, after 1 hour of
+every pod he has running on that account (in any of his teams). A second advisory lock, on the
+grant, keeps two of his teams from passing that check at the same moment.
+
 One launch or start at a time per group: the check, the RunPod call and the commit run under
 a Postgres advisory lock on the group (lock_group_for_launch). Without it, two requests at
 the same moment both pass the check before either pod is recorded. The lock is
@@ -67,6 +72,7 @@ from app.adapters import (
     get_adapter,
 )
 from app.adapters.runpod import GpuOffer, InsufficientBalance, NoCapacity, PodStatus, hourly_rates
+from app.budget.grants import grant_use, professor_group_ids
 from app.budget.ledger import available_to_user, period_of, team_totals, user_totals
 from app.core.audit import write_audit
 from app.core.money import Money, money_str, quantize
@@ -74,6 +80,7 @@ from app.core.scoping import Scope, ScopeDep
 from app.jobs.sync_health import SYNC_STALE_AFTER, last_sync_run_at, sync_is_stale
 from app.models import (
     BudgetPolicy,
+    Group,
     GroupMember,
     IssuedResource,
     LedgerEntry,
@@ -242,6 +249,33 @@ def lock_group_for_launch(session: Session, group_id: uuid.UUID) -> None:
     )
 
 
+def lock_grant_for_launch(session: Session, credential_id: uuid.UUID, professor_id: uuid.UUID) -> None:
+    """Like lock_group_for_launch, for one professor's grant on one account. Always taken
+    AFTER the group lock, so two requests can't wait for each other."""
+    session.execute(
+        text("SELECT pg_advisory_xact_lock(:ns, hashtext(:grant))"),
+        {"ns": POD_LAUNCH_LOCK_NS + 1, "grant": f"{credential_id}:{professor_id}"},
+    )
+
+
+def grant_left_for_pods(session: Session, credential_id: uuid.UUID, professor_id: uuid.UUID) -> tuple[Decimal, Decimal, int] | None:
+    """What is left of the professor's grant ceiling on this account this month, the hourly
+    cost of his pods running on it, and how many. None = no grant ceiling."""
+    use = grant_use(session, credential_id, professor_id, period_of(utcnow()))
+    if use is None:
+        return None
+    groups = professor_group_ids(session, professor_id)
+    pods = session.exec(
+        select(IssuedResource).where(
+            IssuedResource.group_id.in_(groups),  # type: ignore[attr-defined]
+            IssuedResource.credential_id == credential_id,
+            IssuedResource.provider == Provider.runpod,
+            IssuedResource.status == ResourceStatus.running,
+        )
+    ).all() if groups else []
+    return use.left, sum((_hourly(p) for p in pods), Decimal(0)), len(pods)
+
+
 def require_fresh_sync(session: Session) -> None:
     """LaunchRefused("sync_stale") unless a sync run finished in the last 15 minutes."""
     last = last_sync_run_at(session)
@@ -256,10 +290,12 @@ def require_fresh_sync(session: Session) -> None:
     )
 
 
-def prelaunch_check(session: Session, group_id: uuid.UUID, user_id: uuid.UUID, hourly: Decimal) -> None:
+def prelaunch_check(session: Session, group_id: uuid.UUID, user_id: uuid.UUID, hourly: Decimal,
+                    *, credential_id: uuid.UUID | None = None, professor_id: uuid.UUID | None = None) -> None:
     """LaunchRefused("sync_stale") while the sync is stale; then LaunchRefused("budget") unless
     the budget covers MIN_HOURS of this pod, after setting aside MIN_HOURS of every pod the
-    team already has running."""
+    team already has running; then, with credential_id and professor_id, LaunchRefused
+    ("grant_ceiling") unless the professor's grant ceiling on that account covers it too."""
     require_fresh_sync(session)
     needed = hourly * MIN_HOURS
     reserved, running = running_pods_hourly(session, group_id)
@@ -270,6 +306,25 @@ def prelaunch_check(session: Session, group_id: uuid.UUID, user_id: uuid.UUID, h
         raise LaunchRefused(
             "budget",
             f"Not enough budget: this pod needs ${money_str(needed)} for 1 hour; ${money_str(shown)} is left{after}.",
+            needed,
+            shown,
+        )
+    if credential_id is None or professor_id is None:
+        return
+    grant = grant_left_for_pods(session, credential_id, professor_id)
+    if grant is None:
+        return
+    left, grant_reserved, grant_running = grant
+    left -= grant_reserved * MIN_HOURS
+    if left < needed:
+        shown = max(left, Decimal(0))
+        after = (f" after 1 hour of his {grant_running} running pod{'s' if grant_running != 1 else ''} on it"
+                 if grant_running else "")
+        raise LaunchRefused(
+            "grant_ceiling",
+            f"Your professor's monthly limit on the department's RunPod account is almost used up: this pod "
+            f"needs ${money_str(needed)} for 1 hour; ${money_str(shown)} of the limit is left{after}. "
+            "Tell your professor; the department can raise the limit.",
             needed,
             shown,
         )
@@ -308,6 +363,9 @@ def list_gpus(group_id: uuid.UUID, scope: ScopeDep) -> list[GpuOptionOut]:
     ).first() is not None
     reserved, _ = running_pods_hourly(scope.session, group.id)
     remaining = available_budget(scope.session, group.id, scope.me.id if is_member else None) - reserved * MIN_HOURS
+    grant = grant_left_for_pods(scope.session, cred.credential_id, group.professor_id)
+    if grant is not None:
+        remaining = min(remaining, grant[0] - grant[1] * MIN_HOURS)
     out: list[GpuOptionOut] = []
     try:
         for cloud in ("community", "secure"):
@@ -467,7 +525,9 @@ def launch_pod(body: PodLaunchIn, scope: ScopeDep) -> Any:
         # Held from here to the commit below: a launch or start arriving meanwhile in this
         # group waits, then sees this pod as running.
         lock_group_for_launch(session, group.id)
-        prelaunch_check(session, group.id, me.id, rates.running)
+        lock_grant_for_launch(session, cred.credential_id, group.professor_id)
+        prelaunch_check(session, group.id, me.id, rates.running,
+                        credential_id=cred.credential_id, professor_id=group.professor_id)
 
         spec = {
             "gpu_type_id": body.gpu_type_id, "cloud": body.cloud, "gpu_count": body.gpu_count,
@@ -637,7 +697,10 @@ def start_pod(pod_id: uuid.UUID, scope: ScopeDep) -> Any:
         session.refresh(res)  # a start of this same pod may have committed while we waited
         if res.status != ResourceStatus.stopped:
             raise LaunchRefused("not_stopped", "Only a stopped pod can be started.")
-        prelaunch_check(session, res.group_id, res.user_id, _hourly(res))
+        professor_id = session.get(Group, res.group_id).professor_id  # type: ignore[union-attr]
+        lock_grant_for_launch(session, res.credential_id, professor_id)
+        prelaunch_check(session, res.group_id, res.user_id, _hourly(res),
+                        credential_id=res.credential_id, professor_id=professor_id)
         adapter.resume(res.external_ref)
     except LaunchRefused as refused:
         session.rollback()  # nothing to save; releases the group lock now

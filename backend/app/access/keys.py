@@ -28,10 +28,13 @@ from app.access.credentials import adapter_for_credential, resolve_credential
 from app.access.pods import available_budget
 from app.access.requests import require_approved_access
 from app.adapters import AdapterError, IssueRequest, ProviderUnavailable, ResourceNotFound, get_adapter
+from app.budget.grants import grant_use
+from app.budget.ledger import period_of
 from app.core.audit import write_audit
 from app.core.money import Money, quantize
 from app.core.scoping import ScopeDep
 from app.models import Group, IssuedResource, Provider, ResourceStatus, UsageSnapshot, User
+from app.models.base import utcnow
 
 log = logging.getLogger(__name__)
 router = APIRouter(tags=["access"])
@@ -78,6 +81,17 @@ def get_my_key(body: KeyRequest, scope: ScopeDep) -> IssuedKeyOut:
         raise HTTPException(status.HTTP_409_CONFLICT, "No budget is left in this group, so a key can't be issued. Tell your professor.")
 
     cred = resolve_credential(session, group.professor_id, Provider.openrouter)  # 409 if none
+    # A department account with a monthly ceiling for this professor: never more than what is
+    # left of it (budget/grants.py). The watchdog keeps the limit in step afterwards.
+    grant = grant_use(session, cred.credential_id, group.professor_id, period_of(utcnow()))
+    if grant is not None:
+        limit = min(limit, quantize(max(grant.left, Decimal(0))))
+        if limit <= Decimal(0):
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                "Your professor's monthly limit on the department's OpenRouter account is used up, so a key "
+                "can't be issued. Tell your professor; the department can raise the limit.",
+            )
     adapter = get_adapter(Provider.openrouter, cred.secret)
     name = f"cw-{str(group.id)[:8]}-{str(me.id)[:8]}"  # same naming as pods (D17)
     try:

@@ -85,12 +85,13 @@ export function GrantModal({
         )
       )}
       <div className="field">
-        <label htmlFor="grant-ceiling">Ceiling (USD)</label>
+        <label htmlFor="grant-ceiling">Monthly ceiling (USD)</label>
         <input id="grant-ceiling" className="input" type="number" min="0" step="1" value={ceiling}
           onChange={(e) => setCeiling(e.target.value)} placeholder="No ceiling" />
         <span className="hint">
-          The most his teams may spend on this account. Leave empty for no ceiling. It applies even to a professor on
-          tracking only.
+          The most his teams may spend through this account each month. When it is reached, his keys on it are capped
+          and his pods on it stop until next month or until you raise it. Leave empty for no ceiling. It applies even
+          to a professor on tracking only.
         </span>
       </div>
       {error && <Notice kind="error">{error}</Notice>}

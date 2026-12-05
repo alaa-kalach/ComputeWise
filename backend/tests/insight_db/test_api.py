@@ -351,14 +351,16 @@ def _log(session, action, target_type, target_id, actor=None, details=None):
 
 def test_activity_lists_only_my_teams_newest_first(client, session):
     _log(session, "pod.stop", "group", FYP1, actor=seed_id("u_karim"))
-    _log(session, "ledger.adjustment", "group", FYP2, actor=seed_id("u_karim"), details={"group_id": str(FYP2)})
+    _log(session, "ledger.adjustment", "group", FYP2, actor=seed_id("u_karim"),
+         details={"group_id": str(FYP2), "kind": "top_up", "amount": "20", "note": "demo week"})
     _log(session, "pod.stop", "group", LAB)  # Rania's team: not mine
     r = client.get("/activity", headers=auth("karim"))
     assert r.status_code == 200
     rows = r.json()
     # the seed already has some audit events, so look at the two newest rows only
     assert [x["team_name"] for x in rows[:2]] == ["FYP Team 2", "FYP Team 1"]
-    assert rows[0]["text"].startswith("A top-up") and rows[0]["by"] == "Prof. Karim Nassar"
+    assert rows[0]["text"] == "Topped up the team by $20.00: demo week"  # how much, and why
+    assert rows[0]["by"] == "Prof. Karim Nassar"
     assert all(x["team_name"] != "Research Lab" for x in rows)
 
 
@@ -368,9 +370,25 @@ def test_activity_leaves_out_noise_and_system_is_named(client, session):
     rows = client.get("/activity", headers=auth("karim")).json()
     assert rows[0]["text"] == "The team was warned about its budget"  # the newest; pod.state_sync is not shown
     assert rows[0]["by"] == "the system"
-    from app.insight.api import ACTIVITY_TEXT
 
-    assert all(x["text"] in ACTIVITY_TEXT.values() for x in rows)
+
+def test_activity_names_the_pod_and_the_reason(client, session):
+    from app.core.audit import write_audit
+
+    write_audit(session, None, "pod.stop", "issued_resource", seed_id("res_omar_pod"),
+                {"group_id": FYP1, "user_id": seed_id("u_omar"), "by": "watchdog",
+                 "reason": "team budget: less than 5 minutes left"})
+    session.flush()
+    (row,) = [x for x in client.get("/activity?days=1", headers=auth("karim")).json() if x["text"].startswith("Stopped")]
+    assert row["text"] == "Stopped Omar Itani's pod (RTX A4000): team budget: less than 5 minutes left"
+    assert row["team_name"] == "FYP Team 1" and row["by"] == "the system"
+
+
+def test_activity_shows_the_budget_assistants_proposals(client, session):
+    propose(session, "propose_pod_stop", str(seed_id("res_omar_pod")), professor=PROF_A, team=FYP1)
+    session.commit()
+    texts = [x["text"] for x in client.get("/activity?days=1", headers=auth("karim")).json()]
+    assert "The budget assistant proposed to stop a pod" in texts
 
 
 def test_activity_keeps_to_the_chosen_range(client, session):
@@ -393,9 +411,46 @@ def test_activity_keeps_to_the_chosen_range(client, session):
     assert len(day) < len(week) < len(month)  # each range adds the older event
     cutoff = (now - timedelta(days=1)).isoformat()
     assert all(at >= cutoff[:19] for at in day)
-    assert client.get("/activity?days=3", headers=auth("karim")).status_code == 422  # only 1, 7 or 30
+    assert client.get("/activity?days=3", headers=auth("karim")).status_code == 422  # only 1, 7, 30 or 90
+    assert client.get("/activity?days=90", headers=auth("karim")).status_code == 200  # as far as the analyst reads
 
 
-def test_activity_is_for_professors_only(client, session):
+def test_activity_is_not_for_students(client, session):
     assert client.get("/activity", headers=auth("omar")).status_code == 403
-    assert client.get("/activity", headers=auth("dana")).status_code == 403
+    assert client.get("/activity?view=department", headers=auth("omar")).status_code == 403
+    assert client.get("/activity?view=department", headers=auth("karim")).status_code == 403  # not an admin
+
+
+# ---------------------------------------------------------------- recent activity (department dashboard)
+def test_the_department_sees_every_professors_teams(client, session):
+    _log(session, "pod.stop", "group", FYP1, actor=seed_id("u_karim"))
+    _log(session, "pod.stop", "group", LAB, actor=seed_id("u_rania"))
+    rows = client.get("/activity?days=1", headers=auth("dana")).json()
+    teams = {x["team_name"] for x in rows}
+    assert {"FYP Team 1", "Research Lab"} <= teams
+    (lab,) = [x for x in rows if x["team_name"] == "Research Lab"]
+    assert lab["professor_name"] == "Prof. Rania Khoury"
+
+
+def test_the_department_sees_its_own_actions_too(client, session):
+    from app.models import CredentialGrant
+
+    grant = session.exec(select(CredentialGrant).where(
+        CredentialGrant.credential_id == seed_id("cred_dept_rp"), CredentialGrant.professor_id == PROF_B)).one()
+    r = client.patch(f"/credentials/{seed_id('cred_dept_rp')}/grants/{grant.id}", headers=auth("dana"),
+                     json={"ceiling_usd": "120"})
+    assert r.status_code == 200
+    rows = client.get("/activity?days=1", headers=auth("dana")).json()
+    assert rows[0]["text"] == "Changed Prof. Rania Khoury's ceiling on CS Department RunPod: $200.00 a month → $120.00 a month"
+    assert rows[0]["professor_name"] == "Prof. Rania Khoury" and rows[0]["by"] == "Dana Haddad"
+    # ...and Rania never sees department actions in her own list
+    assert all("ceiling" not in x["text"] for x in client.get("/activity?days=1", headers=auth("rania")).json())
+
+
+def test_the_department_can_look_at_one_professor(client, session):
+    _log(session, "pod.stop", "group", FYP1, actor=seed_id("u_karim"))
+    _log(session, "pod.stop", "group", LAB, actor=seed_id("u_rania"))
+    rows = client.get(f"/activity?days=1&professor_id={PROF_B}", headers=auth("dana")).json()
+    assert rows and all(x["professor_name"] == "Prof. Rania Khoury" for x in rows)
+    other = "00000000-0000-0000-0000-000000000001"
+    assert client.get(f"/activity?professor_id={other}", headers=auth("dana")).status_code == 404

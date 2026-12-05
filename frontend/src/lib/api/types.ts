@@ -82,7 +82,7 @@ export interface PodLaunch {
 
 export interface LaunchRefused {
   detail: string;
-  reason: "budget" | "unavailable" | "no_capacity" | "not_stopped" | "sync_stale"; // sync_stale: no sync run in 15 min
+  reason: "budget" | "grant_ceiling" | "unavailable" | "no_capacity" | "not_stopped" | "sync_stale"; // sync_stale: no sync run in 15 min
   needed_usd: Money | null;
   remaining_usd: Money | null;
 }
@@ -357,7 +357,8 @@ export interface Grant {
   credential_id: string;
   professor_id: string;
   professor_name: string;
-  ceiling_usd: Money | null; // null = no ceiling
+  ceiling_usd: Money | null; // a MONTHLY limit on this account; null = no ceiling
+  spent_this_month_usd?: Money; // what his teams spent through this account this month
   status: "active" | "revoked";
 }
 
@@ -400,12 +401,15 @@ export interface AnalystAnswer {
   stopped: "done" | "max_steps";
 }
 // ---- Recent activity on the professor dashboard (GET /activity) ----
+export type ActivityView = "professor" | "department";
+
 export interface ActivityItem {
   id: string;
   at: string; // ISO time
-  text: string; // one plain sentence, e.g. "A pod was stopped"
+  text: string; // one plain sentence with who and how much, e.g. "Topped up the team by $20.00: demo week"
   group_id: string | null;
   team_name: string | null;
+  professor_name?: string | null; // whose team or grant it was about (the department view shows it)
   by: string; // a person's name, or "the system"
 }
 
@@ -433,4 +437,4 @@ export interface DepartmentCreated extends PlatformDepartment {
 
 export interface DepartmentAdminAdded extends DepartmentAdminPerson {
   invited: boolean;
-}
+}

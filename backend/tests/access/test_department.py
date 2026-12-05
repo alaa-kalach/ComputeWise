@@ -2,6 +2,7 @@
 only (D1). The Week 2 "done when": the department sets a professor's ceiling or tracking
 only, and only the department can."""
 
+import uuid
 from decimal import Decimal
 
 import pytest
@@ -91,6 +92,26 @@ def test_add_new_professor(client, session, invites):
     assert len(audits(session, "professor.add")) == 1
 
     assert client.post("/professors", headers=auth("dana"), json={"email": NEW, "name": "x"}).status_code == 409
+
+
+def test_add_a_professor_with_his_budget_in_one_step(client, session, invites):
+    body = {"email": NEW, "name": "Prof. New",
+            "budget_setting": {"mode": "ceiling", "monthly_amount": "250", "rollover": True, "rollover_cap": None}}
+    r = client.post("/professors", headers=auth("dana"), json=body)
+    assert r.status_code == 201, r.text
+    assert r.json()["budget_setting"] == {"mode": "ceiling", "monthly_amount": "250.0000", "rollover": True,
+                                          "rollover_cap": None}
+    # His money for this month is there at once, and both steps are in the audit log.
+    alloc = session.exec(select(LedgerEntry).where(
+        LedgerEntry.scope_id == uuid.UUID(r.json()["id"]), LedgerEntry.type == LedgerType.allocation)).one()
+    assert alloc.amount == Decimal("250")
+    assert len(audits(session, "professor.add")) == 1 and audits(session, "budget.update")
+
+
+def test_a_bad_budget_adds_nobody_and_invites_nobody(client, session, invites):
+    body = {"email": NEW, "name": "Prof. New", "budget_setting": {"mode": "ceiling"}}  # no amount
+    assert client.post("/professors", headers=auth("dana"), json=body).status_code == 422
+    assert invites == [] and audits(session, "professor.add") == []
 
 
 def test_existing_user_becomes_professor_without_invite(client, invites):

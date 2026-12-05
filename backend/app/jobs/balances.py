@@ -15,7 +15,10 @@ its last answer is an hour old):
   2. Add up what is left of the budgets of the teams that spend through those accounts and
      compare it with the money on them.
   3. Budgets bigger than the money: escalate_to_department (EscalationService: once per
-     24 hours, and the department decides).
+     24 hours, and the department acknowledges it). The evidence lists the teams with the most
+     budget left, so the total can be checked on the dashboard. While the warning is still
+     waiting, every check rewrites its numbers ("read at ..."), so it never shows stale
+     balances; once the accounts cover the budgets again, it closes itself as resolved.
 
 A POSTPAID account is invoiced afterwards and cannot run dry, so a department that has one
 is never warned. The department sees every balance in the Credentials section.
@@ -39,10 +42,13 @@ from app.models import (
     AuditLog,
     CredentialStatus,
     Group,
+    Escalation,
     LedgerEntry,
     OwnerType,
+    Professor,
     ProfessorProviderBinding,
     ProviderCredential,
+    User,
 )
 
 BALANCE_ACTION = "balance.check"
@@ -103,18 +109,41 @@ def _usd(x: Decimal) -> str:
     return f"${x:,.2f}"
 
 
-def _budgets_on(session: Session, credential_ids: list[uuid.UUID], period: str) -> Decimal:
-    """What is left of the budgets of every team whose professor uses one of these accounts."""
+@dataclass(frozen=True)
+class TeamLeft:
+    team: str
+    professor: str
+    left: Decimal
+
+
+def _teams_on(session: Session, credential_ids: list[uuid.UUID], period: str) -> list[TeamLeft]:
+    """What is left of the budget of every team whose professor uses one of these accounts,
+    most first. Deleted teams and removed professors are left out: they can't spend."""
     professors = session.exec(
         select(ProfessorProviderBinding.professor_id).where(
             ProfessorProviderBinding.credential_id.in_(credential_ids)  # type: ignore[attr-defined]
         )
     ).all()
     if not professors:
-        return ZERO
-    groups = session.exec(select(Group.id).where(Group.professor_id.in_(set(professors)))).all()  # type: ignore[attr-defined]
-    rows = session.exec(select(LedgerEntry).where(LedgerEntry.period == period)).all()
-    return sum((max(ZERO, team_totals(rows, g, period).remaining) for g in groups), ZERO)
+        return []
+    rows = session.exec(
+        select(Group, User.name)
+        .join(Professor, Professor.id == Group.professor_id)
+        .join(User, User.id == Professor.user_id)
+        .where(
+            Group.professor_id.in_(set(professors)),  # type: ignore[attr-defined]
+            Group.archived_at.is_(None),  # type: ignore[union-attr]
+            Professor.removed_at.is_(None),  # type: ignore[union-attr]
+        )
+    ).all()
+    entries = session.exec(select(LedgerEntry).where(LedgerEntry.period == period)).all()
+    teams = [TeamLeft(g.name, name, max(ZERO, team_totals(entries, g.id, period).remaining)) for g, name in rows]
+    return sorted((t for t in teams if t.left > ZERO), key=lambda t: (-t.left, t.team))
+
+
+def _budgets_on(session: Session, credential_ids: list[uuid.UUID], period: str) -> Decimal:
+    """What is left of the budgets of every team whose professor uses one of these accounts."""
+    return sum((t.left for t in _teams_on(session, credential_ids, period)), ZERO)
 
 
 def check_account_balances(session: Session, now: datetime) -> BalanceResult:
@@ -157,6 +186,41 @@ def check_account_balances(session: Session, now: datetime) -> BalanceResult:
     return result
 
 
+TOP_TEAMS = 5  # teams named in the evidence; the rest are summed
+
+
+def _target_for(department_id: uuid.UUID) -> str:
+    return f"account-balance:{department_id}"
+
+
+def _pending_warning(session: Session, department_id: uuid.UUID) -> Escalation | None:
+    return session.exec(
+        select(Escalation).where(
+            Escalation.kind == "escalate_to_department",
+            Escalation.target == _target_for(department_id),
+            Escalation.status == "pending",
+        )
+    ).first()
+
+
+def _reason(creds: list[ProviderCredential], stored: dict[uuid.UUID, StoredBalance],
+            money: Decimal, teams: list[TeamLeft]) -> str:
+    budgets = sum((t.left for t in teams), ZERO)
+    read_at = max(s.checked_at for s in stored.values())
+    per_account = ", ".join(f"{c.label} {_usd(stored[c.id].balance_usd)}" for c in creds)
+    named = ", ".join(f"{t.team} ({t.professor}) {_usd(t.left)}" for t in teams[:TOP_TEAMS])
+    rest = teams[TOP_TEAMS:]
+    if rest:
+        named += f", and {len(rest)} more team{'s' if len(rest) != 1 else ''} {_usd(sum((t.left for t in rest), ZERO))}"
+    return (
+        f"ISSUE: The budgets still unspent by the teams ({_usd(budgets)}) are bigger than the money on the department's provider accounts ({_usd(money)}).\n"
+        f"EVIDENCE: Balances read {read_at:%b} {read_at.day}, {read_at:%H:%M} UTC: {per_account} (Department accounts). "
+        f"Budget left this month: {named} (each professor's team cards).\n"
+        "PROPOSED ACTION: Add credit to the accounts, or ask the professors to lower team budgets, before the accounts run dry.\n"
+        "IF IGNORED: A team can be under its budget and still lose its keys and pods when an account has no money left."
+    )
+
+
 def _warn_if_budgets_exceed_money(session: Session, department_id: uuid.UUID,
                                   creds: list[ProviderCredential], period: str) -> bool:
     ids = [c.id for c in creds]
@@ -166,19 +230,27 @@ def _warn_if_budgets_exceed_money(session: Session, department_id: uuid.UUID,
     if any(not s.prepaid for s in stored.values()):
         return False  # an invoiced account cannot run dry
     money = sum((s.balance_usd for s in stored.values()), ZERO)
-    budgets = _budgets_on(session, ids, period)
+    teams = _teams_on(session, ids, period)
+    budgets = sum((t.left for t in teams), ZERO)
+    pending = _pending_warning(session, department_id)
+
     if budgets <= money:
+        if pending is not None:  # fixed (credit added or budgets lowered): close it, nothing to do
+            pending.status, pending.decided_at = "approved", datetime.now(timezone.utc)
+            pending.result = {"resolved": True, "money_usd": str(money), "budgets_usd": str(budgets)}
+            session.add(pending)
+            write_audit(session, None, "escalation.resolve", "escalation", pending.id,
+                        {"kind": pending.kind, "target": pending.target})
         return False
 
-    per_account = ", ".join(f"{c.label} {_usd(stored[c.id].balance_usd)}" for c in creds)
-    reason = (
-        f"ISSUE: The budgets still unspent by the teams ({_usd(budgets)}) are bigger than the money on the department's provider accounts ({_usd(money)}).\n"
-        f"EVIDENCE: Balances: {per_account}. Budgets count what each team has left this month.\n"
-        "PROPOSED ACTION: Add credit to the accounts, or lower team budgets, before the accounts run dry.\n"
-        "IF IGNORED: A team can be under its budget and still lose its keys and pods when an account has no money left."
-    )
+    reason = _reason(creds, stored, money, teams)
+    if pending is not None:  # still waiting: show today's numbers, not the ones it was raised with
+        if pending.reason != reason:
+            pending.reason = reason
+            session.add(pending)
+        return False
     _, created = escalation_service(session).create(
-        kind="escalate_to_department", target=f"account-balance:{department_id}", reason=reason,
+        kind="escalate_to_department", target=_target_for(department_id), reason=reason,
         professor_id=None, department_id=str(department_id),
     )
     return created

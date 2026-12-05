@@ -115,4 +115,4 @@ def test_the_delete_shows_in_recent_activity(client):
     gid = new_funded_team(client, "Short-lived")
     assert client.delete(f"/groups/{gid}", headers=auth("karim")).status_code == 204
     items = client.get("/activity", headers=auth("karim"), params={"days": 1}).json()
-    assert items[0]["text"] == "The team was deleted" and items[0]["team_name"] == "Short-lived"
+    assert items[0]["text"].startswith("Deleted the team") and items[0]["team_name"] == "Short-lived"

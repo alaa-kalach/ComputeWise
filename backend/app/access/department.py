@@ -112,6 +112,8 @@ class ProfessorIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     email: str = Field(max_length=320)
     name: str = Field(min_length=1, max_length=200)
+    # His budget from the department, set in the same step. Left out = tracking only (D1).
+    budget_setting: BudgetSettingIO | None = None
 
     @field_validator("email")
     @classmethod
@@ -212,8 +214,8 @@ def list_professors(scope: ScopeDep) -> list[ProfessorOut]:
 @router.post("", response_model=ProfessorAddedOut, status_code=status.HTTP_201_CREATED)
 def add_professor(body: ProfessorIn, scope: ScopeDep) -> ProfessorAddedOut:
     """A known email gets the professor role (or gets it back after a removal); a new email
-    creates the user and sends a Supabase invite. Starts as tracking only until the
-    department sets a ceiling."""
+    creates the user and sends a Supabase invite. With budget_setting, his ceiling (or
+    tracking only) is saved in the same transaction; without it he starts as tracking only."""
     session = scope.session
     dept = _require_admin_department(scope)
 
@@ -237,6 +239,9 @@ def add_professor(body: ProfessorIn, scope: ScopeDep) -> ProfessorAddedOut:
         prof = Professor(department_id=dept, user_id=user.id)
     session.add(prof)
     session.flush()
+    if body.budget_setting is not None:
+        # Before the invite: a refused budget (422) must not leave an invite behind.
+        _apply_budget_setting(scope, prof, body.budget_setting)
 
     invited = send_invite(user.email) if new_user else False
     write_audit(
@@ -296,8 +301,16 @@ def remove_professor(professor_id: uuid.UUID, scope: ScopeDep) -> Response:
 
 @router.put("/{professor_id}/budget-setting", response_model=ProfessorOut)
 def set_budget_setting(professor_id: uuid.UUID, body: BudgetSettingIO, scope: ScopeDep) -> ProfessorOut:
-    session = scope.session
     prof = _require_admin_of(scope, professor_id)
+    _apply_budget_setting(scope, prof, body)
+    scope.session.commit()
+    return _out(scope.session, prof)
+
+
+def _apply_budget_setting(scope: Scope, prof: Professor, body: BudgetSettingIO) -> None:
+    """Save the professor's ceiling or tracking only, with this month's ledger line and an
+    audit entry. Doesn't commit: the caller does (setting it, or adding the professor)."""
+    session = scope.session
     period = period_of(utcnow())
 
     entries = list(session.exec(select(LedgerEntry).where(LedgerEntry.period == period, (
@@ -359,8 +372,6 @@ def set_budget_setting(professor_id: uuid.UUID, body: BudgetSettingIO, scope: Sc
             {"old": old.model_dump(), "new": new.model_dump(),
              "ledger_entry": {"type": new_entry.type, "amount": new_entry.amount} if new_entry else None},
         )
-    session.commit()
-    return _out(session, prof)
 
 
 # ====================================================================== Sync now (C6)

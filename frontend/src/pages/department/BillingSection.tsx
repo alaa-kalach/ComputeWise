@@ -61,7 +61,7 @@ export function BillingSection({ periods }: { periods: string[] }) {
         </div>
         <div className="toolbar">
           <label className="sr-only" htmlFor="billing-period">Month</label>
-          <select id="billing-period" className="select" value={period} onChange={(e) => setPeriod(e.target.value)}>
+          <select id="billing-period" className="select select-chevron" value={period} onChange={(e) => setPeriod(e.target.value)}>
             {[...periods].reverse().map((p) => <option key={p} value={p}>{monthName(p)}</option>)}
           </select>
           <Button busy={busy} onClick={csv}>Download CSV</Button>

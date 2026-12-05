@@ -32,6 +32,20 @@ function parseReason(reason: string): { label: string; text: string }[] {
     });
 }
 
+/** "Needs the department" is a heads-up, not a proposal: there is nothing to approve or reject,
+ *  only to acknowledge. The hourly check closes it by itself once the problem is gone. */
+const NOTICE_KIND: EscalationKind = "escalate_to_department";
+
+export function decidedText(e: Pick<Escalation, "kind" | "status" | "result">): string {
+  if (e.kind === NOTICE_KIND && e.status === "approved") {
+    return e.result?.resolved === true ? "Resolved" : "Acknowledged";
+  }
+  return STATUS_TEXT[e.status];
+}
+
+/** How many decided items "Recent decisions" shows. */
+export const HISTORY_SIZES = [5, 10, 25] as const;
+
 function sentence(s: string): string {
   const t = s.toLowerCase();
   return t.charAt(0).toUpperCase() + t.slice(1);
@@ -49,6 +63,7 @@ export function EscalationsSlot({ refreshKey = 0, onDecided }: { refreshKey?: nu
   const [busy, setBusy] = useState<string | null>(null);
   const [failed, setFailed] = useState<{ id: string; text: string } | null>(null);
   const [rejecting, setRejecting] = useState<Escalation | null>(null);
+  const [historySize, setHistorySize] = useState<number>(HISTORY_SIZES[0]);
 
   const approve = async (e: Escalation) => {
     setBusy(e.id);
@@ -65,7 +80,8 @@ export function EscalationsSlot({ refreshKey = 0, onDecided }: { refreshKey?: nu
   };
 
   const pending = (data ?? []).filter((e) => e.status === "pending");
-  const decided = (data ?? []).filter((e) => e.status !== "pending").slice(0, 5);
+  const allDecided = (data ?? []).filter((e) => e.status !== "pending");
+  const decided = allDecided.slice(0, historySize);
 
   return (
     <section className="group" aria-labelledby="h-alerts">
@@ -89,12 +105,14 @@ export function EscalationsSlot({ refreshKey = 0, onDecided }: { refreshKey?: nu
               <div className="item-title">{TITLE[e.kind]}</div>
               <div className="item-meta">Suggested {shortDate(e.created_at)}</div>
             </div>
-            {e.kind === "escalate_to_department" ? (
-              <Button size="sm" variant="primary" busy={busy === e.id} onClick={() => approve(e)}>Got it</Button>
+            {e.kind === NOTICE_KIND ? (
+              <Button size="sm" variant="primary" busy={busy === e.id} onClick={() => approve(e)}>Acknowledge</Button>
             ) : (
-              <Button size="sm" variant="primary" busy={busy === e.id} onClick={() => approve(e)}>Approve</Button>
+              <>
+                <Button size="sm" variant="primary" busy={busy === e.id} onClick={() => approve(e)}>Approve</Button>
+                <Button size="sm" onClick={() => setRejecting(e)}>Reject</Button>
+              </>
             )}
-            <Button size="sm" onClick={() => setRejecting(e)}>Reject</Button>
           </div>
           <dl className="evidence">
             {parseReason(e.reason).map((l, i) => (
@@ -110,7 +128,18 @@ export function EscalationsSlot({ refreshKey = 0, onDecided }: { refreshKey?: nu
 
       {decided.length > 0 && (
         <>
-          <h3 className="muted">Recent decisions</h3>
+          <div className="decisions-head">
+            <h3 className="muted">Recent decisions</h3>
+            {allDecided.length > HISTORY_SIZES[0] && (
+              <div className="segmented" role="group" aria-label="How many recent decisions">
+                {HISTORY_SIZES.map((n) => (
+                  <button key={n} type="button" aria-pressed={n === historySize} onClick={() => setHistorySize(n)}>
+                    Last {n}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
           {decided.map((e) => (
             <div key={e.id} className="item">
               <div className="row">
@@ -122,7 +151,7 @@ export function EscalationsSlot({ refreshKey = 0, onDecided }: { refreshKey?: nu
                   </div>
                 </div>
                 <Tag tone={e.status === "approved" ? "ok" : e.status === "failed" ? "out" : undefined}>
-                  {STATUS_TEXT[e.status]}
+                  {decidedText(e)}
                 </Tag>
               </div>
               {e.status === "failed" && typeof e.result?.error === "string" && (

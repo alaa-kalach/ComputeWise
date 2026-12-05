@@ -72,7 +72,8 @@ class GrantOut(BaseModel):
     credential_id: uuid.UUID
     professor_id: uuid.UUID
     professor_name: str
-    ceiling_usd: Money | None
+    ceiling_usd: Money | None  # a MONTHLY limit on what he spends through this account
+    spent_this_month_usd: Money = Decimal(0)  # what his teams spent through it this month
     status: GrantStatus
 
 
@@ -304,13 +305,21 @@ def _active_grant(session: Session, credential_id: uuid.UUID, professor_id: uuid
     ).first()
 
 
-def _grant_out(grant: CredentialGrant, professor_name: str) -> GrantOut:
+def _grant_out(grant: CredentialGrant, professor_name: str, session: Session | None = None) -> GrantOut:
+    spent = Decimal(0)
+    if session is not None and grant.status == GrantStatus.active:
+        from app.budget.grants import grant_spent_this_month  # here: budget imports the models only
+        from app.budget.ledger import period_of
+        from app.models.base import utcnow
+
+        spent = grant_spent_this_month(session, grant, period_of(utcnow()))
     return GrantOut(
         id=grant.id,
         credential_id=grant.credential_id,
         professor_id=grant.professor_id,
         professor_name=professor_name,
         ceiling_usd=grant.ceiling_usd,
+        spent_this_month_usd=spent,
         status=grant.status,
     )
 
@@ -339,7 +348,7 @@ def _credential_out(scope: Scope, creds: list[ProviderCredential]) -> list[Crede
         for grant, name in rows:
             cred = by_id[grant.credential_id]
             if _admin_of(scope, cred) or grant.professor_id == scope.me.professor_id:
-                grants[grant.credential_id].append(_grant_out(grant, name))
+                grants[grant.credential_id].append(_grant_out(grant, name, scope.session))
     balances = {}
     admin_ids = [c.id for c in creds if _admin_of(scope, c)]
     if admin_ids:
@@ -533,13 +542,14 @@ def grant_credential(credential_id: uuid.UUID, body: GrantIn, scope: ScopeDep) -
     _bind_if_unbound(session, scope.me, prof.id, cred)
     session.commit()
     session.refresh(grant)
-    return _grant_out(grant, _professor_name(session, prof.id))
+    return _grant_out(grant, _professor_name(session, prof.id), session)
 
 
 @router.patch("/credentials/{credential_id}/grants/{grant_id}", response_model=GrantOut)
 def update_grant(credential_id: uuid.UUID, grant_id: uuid.UUID, body: GrantPatch, scope: ScopeDep) -> GrantOut:
-    """Change a grant's ceiling (null = no ceiling). Enforcement against the new ceiling is
-    the watchdog's job (B6); lowering it below what was spent doesn't undo spend."""
+    """Change a grant's monthly ceiling (null = no ceiling). The next sync applies it (keys
+    capped or re-opened, pods stopped; budget/grants.py); lowering it below what was spent
+    doesn't undo spend. A new ceiling re-arms the 80% and 100% notices."""
     session = scope.session
     cred = scope.require_credential(credential_id)
     _require_grant_admin(scope, cred)
@@ -558,7 +568,7 @@ def update_grant(credential_id: uuid.UUID, grant_id: uuid.UUID, body: GrantPatch
         )
         session.commit()
         session.refresh(grant)
-    return _grant_out(grant, _professor_name(session, grant.professor_id))
+    return _grant_out(grant, _professor_name(session, grant.professor_id), session)
 
 
 @router.delete("/credentials/{credential_id}/grants/{grant_id}", status_code=status.HTTP_204_NO_CONTENT)

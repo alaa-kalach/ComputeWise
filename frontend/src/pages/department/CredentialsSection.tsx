@@ -21,6 +21,15 @@ export function balanceText(c: Pick<Credential, "balance_usd" | "balance_prepaid
   return `Balance ${usd(c.balance_usd)}${when}`;
 }
 
+/** "Ceiling $150 a month · $12.30 used" (the sync caps his keys and stops his pods on this
+ *  account when it is reached), or "No ceiling · $12.30 spent this month". */
+export function grantText(g: Pick<Grant, "ceiling_usd" | "spent_this_month_usd">): string {
+  const spent = g.spent_this_month_usd ?? "0";
+  if (!g.ceiling_usd) return `No ceiling · ${usd(spent)} spent this month`;
+  const reached = Number(spent) >= Number(g.ceiling_usd);
+  return `Ceiling ${usd(g.ceiling_usd)} a month · ${usd(spent)} used${reached ? " (reached)" : ""}`;
+}
+
 type Pending =
   | { kind: "revoke"; credential: Credential }
   | { kind: "end"; credential: Credential; grant: Grant }
@@ -92,7 +101,7 @@ export function CredentialsSection({
                         <div className="row">
                           <div className="grow">
                             <div className="item-title">{g.professor_name}</div>
-                            <div className="item-meta">{g.ceiling_usd ? `Ceiling ${usd(g.ceiling_usd)}` : "No ceiling"}</div>
+                            <div className="item-meta">{grantText(g)}</div>
                           </div>
                           <Button size="sm" onClick={() => (setNote(null), setGranting({ credential: c, grant: g }))}
                             aria-label={`Change ${g.professor_name}'s ceiling on ${c.label}`}>

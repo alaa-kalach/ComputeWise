@@ -31,14 +31,17 @@ describe("Recent activity: how far back", () => {
     expect(within(range).getByRole("button", { name: "7 days" })).toHaveAttribute("aria-pressed", "true");
 
     // 7 days: the revoked keys (3 and 4 days ago) are in, the budget changes (12 and 13 days ago) are not
-    expect(await within(fold).findAllByText("A key was revoked")).toHaveLength(2);
-    expect(within(fold).queryByText("The team's budget was changed")).toBeNull();
+    expect(await within(fold).findAllByText("Revoked Sara Mansour's OpenRouter key")).toHaveLength(2);
+    expect(within(fold).queryByText("Set the team's budget to $50.00 a month")).toBeNull();
 
     await userEvent.click(within(range).getByRole("button", { name: "30 days" }));
-    expect(await within(fold).findAllByText("The team's budget was changed")).toHaveLength(2);
+    expect(await within(fold).findAllByText("Set the team's budget to $50.00 a month")).toHaveLength(2);
 
     await userEvent.click(within(range).getByRole("button", { name: "24 hours" }));
-    expect(await within(fold).findAllByText("A pod was stopped")).toHaveLength(2);
-    expect(within(fold).queryByText("A key was revoked")).toBeNull();
+    expect(await within(fold).findAllByText("Stopped Omar Itani's pod (RTX A4000): team budget: less than 5 minutes left")).toHaveLength(2);
+    expect(within(fold).queryByText("Revoked Sara Mansour's OpenRouter key")).toBeNull();
+
+    // 90 days: as far back as the analyst reads
+    expect(within(range).getByRole("button", { name: "90 days" })).toBeInTheDocument();
   });
 });

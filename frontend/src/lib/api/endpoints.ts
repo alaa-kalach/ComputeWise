@@ -4,6 +4,7 @@ import { api, apiText } from "./client";
 import type {
   AccessRequest,
   ActivityItem,
+  ActivityView,
   GpuOption,
   Group,
   GroupBudget,
@@ -135,14 +136,16 @@ export const setEmailSetting = (kind: WeeklyEmailKind, on: boolean) =>
 export const unsubscribe = (u: string, k: string, s: string) =>
   api<UnsubscribeResult>("POST", "/email/unsubscribe", { u, k, s });
 
-// The latest things that happened to a professor's teams (professors only).
-export const listActivity = (limit = 15, days = 30) =>
-  api<ActivityItem[]>("GET", `/activity${q({ limit: String(limit), days: String(days) })}`);
+// The latest things that happened: a professor's own teams, or (view "department") the whole
+// department, optionally one professor of it.
+export const listActivity = (limit = 15, days = 30, view?: ActivityView, professor_id?: string) =>
+  api<ActivityItem[]>("GET", `/activity${q({ limit: String(limit), days: String(days), view, professor_id })}`);
 
 // The department dashboard.
 export const listProfessors = () => api<Professor[]>("GET", "/professors");
-export const addProfessor = (email: string, name: string) =>
-  api<ProfessorAdded>("POST", "/professors", { email, name });
+// budget_setting is saved in the same step; left out, he starts as tracking only.
+export const addProfessor = (email: string, name: string, budget_setting?: BudgetSetting) =>
+  api<ProfessorAdded>("POST", "/professors", { email, name, budget_setting });
 export const removeProfessor = (id: string) => api<void>("DELETE", `/professors/${id}`);
 export const setProfessorBudget = (id: string, setting: BudgetSetting) =>
   api<Professor>("PUT", `/professors/${id}/budget-setting`, setting);

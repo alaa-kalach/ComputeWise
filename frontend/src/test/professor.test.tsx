@@ -54,7 +54,7 @@ describe("Professor dashboard", () => {
     await userEvent.click(summary);
     expect(fold.open).toBe(true);
     const list = within(fold);
-    expect((await list.findAllByText("A pod was stopped")).length).toBeGreaterThan(0);
+    expect((await list.findAllByText(/^Stopped .*pod/)).length).toBeGreaterThan(0);
     expect(list.getAllByText(/FYP Team 1/).length).toBeGreaterThan(0);
   });
 

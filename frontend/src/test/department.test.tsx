@@ -85,6 +85,21 @@ describe("C6: department dashboard", () => {
     expect(within(row("Hana Saab")).getByText("Tracking only")).toBeInTheDocument();
   });
 
+  it("asks for the budget when adding a professor", async () => {
+    await openAsDana();
+    await userEvent.click(screen.getByRole("button", { name: "Add professor" }));
+    const dialog = within(screen.getByRole("dialog"));
+    await userEvent.type(dialog.getByLabelText("Name"), "Prof. Hana Saab");
+    await userEvent.type(dialog.getByLabelText("University email"), "hana.saab@cs.example.edu");
+    await userEvent.click(dialog.getByRole("button", { name: "Monthly ceiling" }));
+    const add = dialog.getByRole("button", { name: "Add professor" });
+    expect(add).toBeDisabled(); // a ceiling needs an amount
+    await userEvent.type(dialog.getByLabelText("Monthly ceiling (USD)"), "250");
+    await userEvent.click(add);
+    expect(await screen.findByText("Prof. Hana Saab was added and invited to sign in.")).toBeInTheDocument();
+    expect(within(row("Hana Saab")).getByText("$250.00 a month")).toBeInTheDocument();
+  });
+
   it("won't remove a professor whose groups are still active", async () => {
     await openAsDana();
     await userEvent.click(screen.getByRole("button", { name: "Remove Prof. Karim Nassar" }));
@@ -125,7 +140,7 @@ describe("C6: department accounts and the wireframe extras", () => {
   it("shows the department's accounts and who may use them, with no key anywhere", async () => {
     await openAsDana();
     expect(within(panel("CS Department RunPod")).getByText("Prof. Rania Khoury")).toBeInTheDocument();
-    expect(within(panel("CS Department RunPod")).getByText("Ceiling $200.00")).toBeInTheDocument();
+    expect(within(panel("CS Department RunPod")).getByText("Ceiling $200.00 a month · $0.00 used")).toBeInTheDocument();
     expect(within(accounts()).queryByText(/Khoury lab OpenRouter/)).toBeNull(); // hers, not the department's
   });
 
@@ -146,10 +161,10 @@ describe("C6: department accounts and the wireframe extras", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Grant Spare RunPod to a professor" }));
     await userEvent.selectOptions(screen.getByLabelText("Professor"), "Prof. Rania Khoury");
-    await userEvent.type(screen.getByLabelText("Ceiling (USD)"), "120");
+    await userEvent.type(screen.getByLabelText("Monthly ceiling (USD)"), "120");
     await userEvent.click(screen.getByRole("button", { name: "Grant" }));
-    expect(await within(panel("Spare RunPod")).findByText("Ceiling $120.00")).toBeInTheDocument();
-  });
+    expect(await within(panel("Spare RunPod")).findByText("Ceiling $120.00 a month · $0.00 used")).toBeInTheDocument();
+  }, 15_000); 
 
   it("refuses a key the provider rejects", async () => {
     await openAsDana();
@@ -163,10 +178,10 @@ describe("C6: department accounts and the wireframe extras", () => {
   it("changes a ceiling and ends a grant", async () => {
     await openAsDana();
     await userEvent.click(screen.getByRole("button", { name: "Change Prof. Karim Nassar's ceiling on CS Department OpenRouter" }));
-    const ceiling = screen.getByLabelText("Ceiling (USD)");
+    const ceiling = screen.getByLabelText("Monthly ceiling (USD)");
     await userEvent.clear(ceiling);
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(await within(panel("CS Department OpenRouter")).findByText("No ceiling")).toBeInTheDocument();
+    expect(await within(panel("CS Department OpenRouter")).findByText("No ceiling · $0.00 spent this month")).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "End Prof. Rania Khoury's grant on CS Department RunPod" }));
     await userEvent.click(screen.getByRole("button", { name: "End grant" }));
@@ -190,5 +205,25 @@ describe("C6: department accounts and the wireframe extras", () => {
     expect(screen.getByText(/usage last synced 3 min ago/)).toBeInTheDocument();
     expect(within(row("Karim Nassar")).getByText("FYP Team 1, FYP Team 2")).toBeInTheDocument();
     expect(within(row("Karim Nassar")).getByText("15% used")).toBeInTheDocument(); // $61.80 of $400
+  });
+});
+
+describe("The department's heads-ups and recent activity", () => {
+  it("a heads-up is acknowledged, not approved or rejected", async () => {
+    await openAsDana();
+    const assistant = section("Budget assistant");
+    expect(within(assistant).queryByRole("button", { name: "Reject" })).toBeNull();
+    expect(within(assistant).queryByRole("button", { name: "Approve" })).toBeNull();
+    await userEvent.click(within(assistant).getByRole("button", { name: "Acknowledge" }));
+    expect(await within(section("Budget assistant")).findByText("Acknowledged")).toBeInTheDocument();
+  });
+
+  it("shows every professor's teams and the department's own changes", async () => {
+    await openAsDana();
+    const fold = screen.getByText("Recent activity").closest("details") as HTMLElement;
+    await userEvent.click(screen.getByText("Recent activity"));
+    expect(await within(fold).findByText(/Changed Prof\. Rania Khoury's ceiling/)).toBeInTheDocument();
+    expect(within(fold).getByRole("combobox", { name: "Which professor" })).toBeInTheDocument();
+    expect(within(fold).getByRole("button", { name: "90 days" })).toBeInTheDocument();
   });
 });

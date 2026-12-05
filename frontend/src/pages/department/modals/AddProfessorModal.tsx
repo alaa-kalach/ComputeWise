@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Button, Modal, Notice } from "../../../components/ui";
 import { addProfessor } from "../../../lib/api/endpoints";
 import type { ProfessorAdded } from "../../../lib/api/types";
+import { useBudgetSettingForm } from "./BudgetSettingModal";
 
 /** A10/C6: add a professor by email. A new email gets an account and a sign-in invite. */
 export function AddProfessorModal({
@@ -18,6 +19,7 @@ export function AddProfessorModal({
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const budget = useBudgetSettingForm(null, open); // starts on tracking only each time it opens
 
   useEffect(() => {
     if (open) {
@@ -31,7 +33,7 @@ export function AddProfessorModal({
     setBusy(true);
     setError(null);
     try {
-      await onDone(await addProfessor(email.trim(), name.trim()));
+      await onDone(await addProfessor(email.trim(), name.trim(), budget.setting));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn't add the professor");
     } finally {
@@ -47,13 +49,12 @@ export function AddProfessorModal({
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button variant="primary" busy={busy} disabled={!name.trim() || !email.trim()} onClick={save}>
+          <Button variant="primary" busy={busy} disabled={!name.trim() || !email.trim() || !budget.valid} onClick={save}>
             Add professor
           </Button>
         </>
       }
     >
-      <p>He starts as tracking only. Set a ceiling afterwards if the department funds him.</p>
       <div className="field">
         <label htmlFor="prof-name">Name</label>
         <input id="prof-name" className="input" value={name} maxLength={200}
@@ -65,6 +66,8 @@ export function AddProfessorModal({
           onChange={(e) => setEmail(e.target.value)} placeholder="hana.saab@cs.example.edu" />
         <span className="hint">Someone new gets an invite to sign in.</span>
       </div>
+      <h3 className="modal-subhead">Budget from the department</h3>
+      {budget.fields}
       {error && <Notice kind="error">{error}</Notice>}
     </Modal>
   );

@@ -10,6 +10,11 @@
            design's formula), so a top-up re-opens capped keys on the next sync
     revoked credential or grant: its keys are disabled and its running pods stopped, at once
            (the revoke hook below) and again on every sync for whatever the hook couldn't reach
+    grant ceiling: a professor's monthly limit on one department account (budget/grants.py).
+           His keys on it are capped at what is left of it (split between them past 80%, like
+           the team budget), and his pods on it stop when less than 5 minutes of them is left.
+           The department is told once a month at 80% and at 100% (audit "grant.warn",
+           "grant.exhausted"), his teams once at 100%. Raising the ceiling re-arms both.
 
 Hard limits never wait for a human: this is plain code, not the agent. A user's own
 sub-budget (D9) counts too, with the same 5-minute rule: his pods stop when HE has less than
@@ -35,10 +40,12 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from typing import TYPE_CHECKING, Any
 
+from sqlalchemy import or_
 from sqlmodel import Session, select
 
 from app.access.credentials import CredentialRevoked, on_credential_revoked
 from app.adapters import AdapterError, ProviderAdapter, ResourceNotFound, get_adapter
+from app.budget.grants import GrantUse, grant_use
 from app.budget.ledger import (
     FUNDING,
     ZERO,
@@ -84,7 +91,10 @@ WARN_ACTION = "budget.warn"  # 80%
 # Pods stop once less than this much of them is left: one sync cycle (D4: every 5 minutes).
 STOP_MARGIN_HOURS = Decimal(5) / Decimal(60)
 STOP_REASON = "{whose} budget: less than 5 minutes left"
+GRANT_STOP_REASON = "grant ceiling: less than 5 minutes left"
 EXHAUSTED_ACTION = "budget.exhausted"  # 100%
+GRANT_WARN_ACTION = "grant.warn"  # 80% of a grant ceiling
+GRANT_EXHAUSTED_ACTION = "grant.exhausted"  # 100% (or pods stopped by it)
 
 
 @dataclass
@@ -147,6 +157,7 @@ class Lookup:
         self._adapters: dict[uuid.UUID, ProviderAdapter | None] = {}
         self._professor_of: dict[uuid.UUID, uuid.UUID | None] = {}
         self._reasons: dict[tuple[uuid.UUID, uuid.UUID | None], str | None] = {}
+        self._grants: dict[tuple[uuid.UUID, uuid.UUID | None], GrantUse | None] = {}
 
     def adapter(self, credential_id: uuid.UUID) -> ProviderAdapter | None:
         """The adapter for the credential a resource was issued under, EVEN IF it was revoked:
@@ -171,6 +182,18 @@ class Lookup:
         if key not in self._reasons:
             self._reasons[key] = self._reason(res.credential_id, professor_id)
         return self._reasons[key]
+
+    def grant_key(self, res: IssuedResource) -> tuple[uuid.UUID, uuid.UUID | None]:
+        return (res.credential_id, self.professor_of(res.group_id))
+
+    def grant(self, res: IssuedResource, period: str, entries: list[LedgerEntry]) -> GrantUse | None:
+        """This month's use of the grant ceiling behind this resource; None = no grant limit."""
+        key = self.grant_key(res)
+        if key not in self._grants:
+            cred_id, professor_id = key
+            self._grants[key] = None if professor_id is None else grant_use(
+                self.session, cred_id, professor_id, period, entries)
+        return self._grants[key]
 
     def _reason(self, credential_id: uuid.UUID, professor_id: uuid.UUID | None) -> str | None:
         cred = self.session.get(ProviderCredential, credential_id)
@@ -353,8 +376,8 @@ def sweep_revoked(session: Session, lookup: Lookup, result: WatchdogResult) -> N
 
 def enforce_budgets(session: Session, period: str, lookup: Lookup, result: WatchdogResult) -> None:
     """Warn at 80%, stop pods with less than 5 minutes of them left, cap keys at 100%, and
-    keep every live key's limit in step."""
-    entries = session.exec(select(LedgerEntry).where(LedgerEntry.period == period)).all()
+    keep every live key's limit in step. The same for each grant ceiling (budget/grants.py)."""
+    entries = list(session.exec(select(LedgerEntry).where(LedgerEntry.period == period)).all())
     by_group: dict[uuid.UUID, list[LedgerEntry]] = defaultdict(list)
     for e in entries:
         if e.group_id is not None:
@@ -365,8 +388,22 @@ def enforce_budgets(session: Session, period: str, lookup: Lookup, result: Watch
         for p in session.exec(select(BudgetPolicy).where(BudgetPolicy.scope_type == ScopeType.user)).all()
     }
     resources: dict[uuid.UUID, list[IssuedResource]] = defaultdict(list)
-    for res in session.exec(select(IssuedResource).where(IssuedResource.status.in_(ACTIONABLE))).all():  # type: ignore[attr-defined]
+    live = session.exec(select(IssuedResource).where(IssuedResource.status.in_(ACTIONABLE))).all()  # type: ignore[attr-defined]
+    for res in live:
         resources[res.group_id].append(res)
+
+    # A grant ceiling spans all of the professor's teams on that account: count its live keys
+    # and running pods across them, before going team by team.
+    grant_keys: dict[tuple, int] = defaultdict(int)
+    grant_pods: dict[tuple, list[IssuedResource]] = defaultdict(list)
+    for res in live:
+        if lookup.cut_off_reason(res) is not None or lookup.grant(res, period, entries) is None:
+            continue
+        if res.provider is Provider.openrouter:
+            grant_keys[lookup.grant_key(res)] += 1
+        elif res.status == ResourceStatus.running:
+            grant_pods[lookup.grant_key(res)].append(res)
+    stopped_by_grant: dict[tuple, set[uuid.UUID]] = defaultdict(set)  # grant -> teams whose pods it stopped
 
     for group in session.exec(select(Group).where(Group.archived_at.is_(None))).all():  # type: ignore[union-attr]
         rows = by_group[group.id]
@@ -394,23 +431,104 @@ def enforce_budgets(session: Session, period: str, lookup: Lookup, result: Watch
             available = available_to_user(team, user)
             if share is not None and res.provider is Provider.openrouter:
                 available = min(available, share)
+            grant = lookup.grant(res, period, entries)
+            if grant is not None and res.provider is Provider.openrouter:
+                available = min(available, max(ZERO, grant.left))
+                grant_share = key_share(grant.totals, grant_keys[lookup.grant_key(res)])
+                if grant_share is not None:
+                    available = min(available, grant_share)
             try:
                 if res.provider is Provider.openrouter:
                     snap = last_snapshot(session, res.id)
                     apply_key_limit(session, res, adapter, snap.cumulative_usd if snap else ZERO, available, result)
                 elif res.status == ResourceStatus.running:
-                    # The team's margin counts all its running pods; a user's own budget only his.
+                    # The team's margin counts all its running pods; a user's own budget only his;
+                    # a grant ceiling every running pod of the professor on that account.
                     user_low = user is not None and runs_out_within_margin(
                         user.remaining, [p for p in running_pods if p.user_id == res.user_id])
-                    if team_low or user_low:
-                        reason = STOP_REASON.format(whose="team" if team_low else "user")
+                    grant_low = grant is not None and runs_out_within_margin(
+                        grant.left, grant_pods[lookup.grant_key(res)])
+                    if team_low or user_low or grant_low:
+                        reason = (STOP_REASON.format(whose="team" if team_low else "user")
+                                  if team_low or user_low else GRANT_STOP_REASON)
                         stop_pod(session, res, adapter, by="watchdog", reason=reason)
                         result.pods_stopped += 1
                         stopped_by_team += team_low
+                        if not (team_low or user_low):
+                            stopped_by_grant[lookup.grant_key(res)].add(group.id)
             except AdapterError as e:
                 result.errors.append(f"enforce {res.id}: {type(e).__name__}")
                 log.warning("watchdog: could not act on %s (%s)", res.id, type(e).__name__)
         _pods_stopped_notice(session, group, team, stopped_by_team, result)
+
+    _grant_alerts(session, period, entries, stopped_by_grant, result)
+
+
+def _grant_alerts(session: Session, period: str, entries: list[LedgerEntry],
+                  stopped_by_grant: dict[tuple, set[uuid.UUID]], result: WatchdogResult) -> None:
+    """Once a month per grant: "grant.warn" at 80% for the department, "grant.exhausted" at 100%
+    (or once it stopped pods) for the department and the professor's teams that use the account.
+    A new or changed ceiling re-arms both. Every active grant with a ceiling is checked, even one
+    whose pods are all stopped already."""
+    grants = session.exec(
+        select(CredentialGrant).where(
+            CredentialGrant.status == GrantStatus.active,
+            CredentialGrant.ceiling_usd.is_not(None),  # type: ignore[union-attr]
+        )
+    ).all()
+    for g in grants:
+        key = (g.credential_id, g.professor_id)
+        use = grant_use(session, g.credential_id, g.professor_id, period, entries)
+        if use is None:
+            continue
+        exhausted = use.left <= ZERO or bool(stopped_by_grant.get(key))
+        warning = use.ceiling > ZERO and use.spent >= use.ceiling * Decimal("0.8")
+        if not (exhausted or warning):
+            continue
+        action = GRANT_EXHAUSTED_ACTION if exhausted else GRANT_WARN_ACTION
+        changed = session.exec(
+            select(AuditLog.at).where(or_(
+                (AuditLog.action == "credential.grant")
+                & (AuditLog.details["grant_id"].astext == str(use.grant_id)),  # type: ignore[index]
+                (AuditLog.action == "grant.update") & (AuditLog.target_id == str(use.grant_id)),
+            )).order_by(AuditLog.at.desc())  # type: ignore[attr-defined]
+        ).first()
+        since = max([period_start(period)] + ([changed] if changed else []))
+        already = session.exec(
+            select(AuditLog.id).where(
+                AuditLog.action == action, AuditLog.target_type == "credential_grant",
+                AuditLog.target_id == str(use.grant_id), AuditLog.at >= since,
+            )
+        ).first()
+        if already is not None:
+            continue
+        credential_id, professor_id = key
+        cred = session.get(ProviderCredential, credential_id)
+        write_audit(
+            session, None, action, "credential_grant", use.grant_id,
+            {"credential_id": credential_id, "professor_id": professor_id, "period": period,
+             "ceiling": use.ceiling, "spent": use.spent, "account": cred.label if cred else None},
+        )
+        if not exhausted:
+            continue
+        account = cred.label if cred else "the department account"
+        teams = session.exec(
+            select(IssuedResource.group_id).join(Group, Group.id == IssuedResource.group_id).where(
+                Group.professor_id == professor_id, Group.archived_at.is_(None),  # type: ignore[union-attr]
+                IssuedResource.credential_id == credential_id,
+                IssuedResource.status.in_((*ACTIONABLE, ResourceStatus.stopped)),  # type: ignore[attr-defined]
+            )
+        ).all()
+        for group_id in sorted(set(teams)):
+            session.add(Notification(
+                group_id=group_id, level="critical",
+                message=(
+                    f"Your professor's monthly limit of {_usd(use.ceiling)} on {account} is used up "
+                    f"({_usd(use.spent)} spent). Keys and pods on that account are capped or stopped until "
+                    "next month, or until the department raises the limit. Files on stopped pods are kept."
+                ),
+            ))
+            result.warnings += 1
 
 
 # ====================================================================== the revoke hook
@@ -432,4 +550,4 @@ def cut_off_on_revoke(session: Session, actor: CurrentUser | None, event: Creden
         try:
             cut_off(session, res, adapter, reason=event.action, actor=actor)
         except AdapterError as e:
-            log.warning("revoke: could not cut off %s now (%s); the next sync will", res.id, type(e).__name__)
+            log.warning("revoke: could not cut off %s now (%s); the next sync will", res.id, type(e).__name__)

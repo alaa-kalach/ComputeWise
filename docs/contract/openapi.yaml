@@ -498,6 +498,9 @@ paths:
               properties:
                 email: {type: string, format: email}
                 name: {type: string, maxLength: 200}
+                budget_setting:
+                  $ref: "#/components/schemas/BudgetSetting"
+                  description: His budget, saved in the same step. Left out = tracking only.
       responses:
         "201":
           description: Added
@@ -690,16 +693,23 @@ paths:
   /activity:
     get:
       tags: [escalations]
-      summary: Recent activity on my teams (professors only)
+      summary: Recent activity (professors and the department)
       description: |
-        The latest things that happened to the professor's own teams in the last `days` days
-        (24 hours, 7 days or 30 days), newest first, at most `limit` of them, each as one
-        plain sentence (a pod was stopped, a top-up was added,
-        a proposal was approved...). Read from the audit log; syncs and logins are left out.
-        The department admin and students get 403.
+        The latest things that happened in the last `days` days (24 hours, 7, 30 or 90 days),
+        newest first, at most `limit` of them, each as one plain sentence that says who and how
+        much ("Topped up the team by $20.00: demo week", "Stopped Omar Itani's pod (RTX A4000):
+        team budget: less than 5 minutes left"). Read from the audit log; syncs and logins are
+        left out.
+        view=professor (default for a professor): his own teams.
+        view=department (default for an admin who is not a professor): every team of his
+        department(s), plus professors, their budgets, accounts, grants and grant ceilings
+        reached. professor_id narrows it to one professor (404 outside the department).
+        Students get 403.
       parameters:
-        - {name: limit, in: query, required: false, schema: {type: integer, minimum: 1, maximum: 50, default: 15}}
-        - {name: days, in: query, required: false, schema: {type: integer, enum: [1, 7, 30], default: 30}}
+        - {name: limit, in: query, required: false, schema: {type: integer, minimum: 1, maximum: 100, default: 15}}
+        - {name: days, in: query, required: false, schema: {type: integer, enum: [1, 7, 30, 90], default: 30}}
+        - {name: view, in: query, required: false, schema: {type: string, enum: [professor, department]}}
+        - {name: professor_id, in: query, required: false, schema: {type: string, format: uuid}}
       responses:
         "200":
           description: Activity
@@ -716,6 +726,7 @@ paths:
                     text: {type: string}
                     group_id: {type: [string, "null"], format: uuid}
                     team_name: {type: [string, "null"]}
+                    professor_name: {type: [string, "null"]}
                     by: {type: string, description: "A person's name, or \"the system\""}
         "401": {$ref: "#/components/responses/Unauthorized"}
         "403": {$ref: "#/components/responses/NotAllowed"}
@@ -1533,7 +1544,10 @@ components:
         credential_id: {type: string, format: uuid}
         professor_id: {type: string, format: uuid}
         professor_name: {type: string}
-        ceiling_usd: {$ref: "#/components/schemas/MoneyOrNull"}
+        ceiling_usd:
+          $ref: "#/components/schemas/MoneyOrNull"
+          description: Monthly limit on what the professor's teams spend through this account; null = no limit.
+        spent_this_month_usd: {$ref: "#/components/schemas/Money"}
         status: {type: string, enum: [active, revoked]}
     Binding:
       type: object
@@ -1594,7 +1608,7 @@ components:
       required: [detail, reason]
       properties:
         detail: {type: string}
-        reason: {type: string, enum: [budget, unavailable, no_capacity, not_stopped, sync_stale]}
+        reason: {type: string, enum: [budget, grant_ceiling, unavailable, no_capacity, not_stopped, sync_stale]}
         needed_usd: {$ref: "#/components/schemas/MoneyOrNull"}
         remaining_usd: {$ref: "#/components/schemas/MoneyOrNull"}
 
@@ -1846,4 +1860,4 @@ components:
       required: [detail, unallocated]
       properties:
         detail: {type: string, examples: ["That's more than you have left to give: $280.00."]}
-        unallocated: {$ref: "#/components/schemas/Money", description: What he can still give}
+        unallocated: {$ref: "#/components/schemas/Money", description: What he can still give}
