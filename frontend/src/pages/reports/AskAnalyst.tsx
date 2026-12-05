@@ -215,22 +215,26 @@ export function AskAnalyst({ role }: { role: AnalystRole }) {
  *  React elements (never as raw HTML), and leave any other text exactly as written. */
 export function Formatted({ text }: { text: string }) {
   const blocks: ReactNode[] = [];
-  let list: { ordered: boolean; items: string[] } | null = null;
+  // `start`: the number the model wrote on a numbered list's first item. A "- " list between
+  // "1." and "2." ends the numbered list, so the next one must start at 2, not again at 1.
+  let list: { ordered: boolean; start: number; items: string[] } | null = null;
   const flush = () => {
     if (!list) return;
     const items = list.items.map((it, i) => <li key={i}>{inline(it)}</li>);
-    blocks.push(list.ordered ? <ol key={blocks.length}>{items}</ol> : <ul key={blocks.length}>{items}</ul>);
+    blocks.push(list.ordered
+      ? <ol key={blocks.length} start={list.start}>{items}</ol>
+      : <ul key={blocks.length}>{items}</ul>);
     list = null;
   };
   for (const raw of text.split("\n")) {
     const line = raw.trim();
     const bullet = /^[-*•]\s+(.*)$/.exec(line);
-    const numbered = /^\d+[.)]\s+(.*)$/.exec(line);
+    const numbered = /^(\d+)[.)]\s+(.*)$/.exec(line);
     if (bullet || numbered) {
       const ordered = !!numbered;
       if (list && list.ordered !== ordered) flush();
-      list ??= { ordered, items: [] };
-      list.items.push((bullet ?? numbered)![1]);
+      list ??= { ordered, start: numbered ? Number(numbered[1]) : 1, items: [] };
+      list.items.push(bullet ? bullet[1] : numbered![2]);
       continue;
     }
     flush();

@@ -109,4 +109,11 @@ describe("Formatted answers", () => {
     expect(container.querySelector("img")).toBeNull();
     expect(container.textContent).toContain("<img src=x onerror=alert(1)>");
   });
+
+  it("keeps counting when a - list sits between numbered items (1, 2, 3, not 1, 1, 1)", () => {
+    const { container } = render(<Formatted text={
+      "1. **FYP Team 1**:\n- Sara stopped a pod.\n2. **FYP Team 2**:\n- No pods were stopped.\n3. **FYP Team 3**:\n- No pods were stopped."} />);
+    expect([...container.querySelectorAll("ol")].map((ol) => ol.getAttribute("start"))).toEqual(["1", "2", "3"]);
+    expect(container.querySelectorAll("ul li")).toHaveLength(3);
+  });
 });
