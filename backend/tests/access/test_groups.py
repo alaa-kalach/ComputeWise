@@ -115,6 +115,32 @@ def test_add_new_user_creates_account_and_invites(client, session, invites):
     assert me.status_code == 200 and [m["group_name"] for m in me.json()["memberships"]] == ["FYP Team 1"]
 
 
+def test_adding_a_removed_student_again_uses_the_new_name_and_invites_again(client, session, invites):
+    email = "again.student@students.example.edu"
+    add = lambda name: client.post(f"/groups/{FYP1}/members", headers=auth("karim"), json={"email": email, "name": name})
+    first = add("Old Name")
+    assert first.status_code == 201 and invites == [email]
+    user = session.exec(select(User).where(User.email == email)).one()
+    assert client.delete(f"/groups/{FYP1}/members/{user.id}", headers=auth("karim")).status_code == 204
+
+    again = add("New Name")
+    assert again.status_code == 201 and again.json()["invited"] is True
+    assert invites == [email, email]  # a new invite went out
+    session.expire_all()
+    users = session.exec(select(User).where(User.email == email)).all()
+    assert len(users) == 1 and users[0].name == "New Name"  # not "Old Name"
+
+
+def test_a_student_in_another_team_is_never_renamed_by_adding_him(client, session, invites):
+    email = "shared.student@students.example.edu"
+    assert client.post(f"/groups/{FYP2}/members", headers=auth("karim"), json={"email": email, "name": "Real Name"}).status_code == 201
+    invites.clear()
+    r = client.post(f"/groups/{FYP1}/members", headers=auth("karim"), json={"email": email, "name": "Other Name"})
+    assert r.status_code == 201 and r.json()["invited"] is False and invites == []
+    session.expire_all()
+    assert session.exec(select(User).where(User.email == email)).one().name == "Real Name"
+
+
 def test_no_invite_without_service_key(client):
     # The real send_invite with no SUPABASE_SERVICE_ROLE_KEY sends nothing.
     r = client.post(f"/groups/{FYP1}/members", headers=auth("karim"), json={"email": "x@ex.edu", "name": "X"})

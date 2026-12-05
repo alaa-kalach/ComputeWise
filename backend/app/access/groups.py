@@ -30,7 +30,8 @@ from app.access.credentials import adapter_for_credential
 from app.adapters import AdapterError, ResourceNotFound
 from app.core.audit import write_audit
 from app.core.auth import CurrentUser
-from app.core.invite import send_invite
+from app.core.invite import send_invite, send_sign_in_link
+from app.core.people import refresh_unused_account
 from app.core.scoping import ScopeDep
 from app.budget.ledger import ZERO, adjustment_entry, period_of, team_totals
 from app.models import (
@@ -302,6 +303,8 @@ def add_member(group_id: uuid.UUID, body: MemberIn, scope: ScopeDep) -> MemberAd
 
     user = session.exec(select(User).where(func.lower(User.email) == body.email)).first()
     new_user = user is None
+    # A student removed from every team keeps his users row: adding him again is a fresh start.
+    reinvite = user is not None and refresh_unused_account(session, user, body.name)
     if user is None:
         name = (body.name or "").strip()
         if not name:
@@ -317,7 +320,7 @@ def add_member(group_id: uuid.UUID, body: MemberIn, scope: ScopeDep) -> MemberAd
     member = GroupMember(group_id=group.id, user_id=user.id)
     session.add(member)
     session.flush()
-    invited = send_invite(user.email) if new_user else False
+    invited = (send_invite(user.email) or send_sign_in_link(user.email)) if (new_user or reinvite) else False
     write_audit(
         session, scope.me, "member.add", "group", group.id,
         {"user_id": user.id, "email": user.email, "new_user": new_user, "invited": invited},
